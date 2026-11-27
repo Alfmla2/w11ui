@@ -1,52 +1,80 @@
-﻿name: Sync W10UI from abbodi1406
+name: Sync W10UI from abbodi1406
 
 on:
   schedule:
-    # Проверять обновления раз в сутки в 06:00 UTC (09:00 МСК)
-    - cron: '0 6 * * *'
-  workflow_dispatch: # Позволяет запускать проверку вручную кнопкой на GitHub
+    - cron: '0 6 * * *'   # 06:00 UTC = 09:00 МСК
+  workflow_dispatch:
 
 permissions:
-  contents: write # Разрешаем боту записывать обновления в ваш репозиторий
+  contents: write
+
+concurrency:
+  group: sync-upstream
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Клонируем ваш репозиторий
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Скачиваем актуальные файлы W10UI от abbodi1406
         run: |
-          curl -fsSL https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.cmd -o W10UI.cmd
-          curl -fsSL https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.ini -o W10UI.ini
+          curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors \
+            -o W10UI.cmd https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.cmd
+          curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors \
+            -o W10UI.ini https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.ini
 
       - name: Скачиваем и распаковываем актуальный wimlib (x64) с wimlib.net
+        shell: bash
         run: |
-          WIMLIB_REL=$(curl -fsSL https://wimlib.net/ | grep -oE 'downloads/wimlib-[^"'\'']+windows-x86_64-bin\.zip' | head -n 1)
+          set -euo pipefail
+          CURL=(curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors
+                --connect-timeout 30 --max-time 600 -A 'Mozilla/5.0 (X11; Linux x86_64)')
 
-          if [ -n "$WIMLIB_REL" ]; then
-            echo "Найдена ссылка: https://wimlib.net"
-            curl -fsSL "https://wimlib.net" -o /tmp/wimlib.zip
-            mkdir -p /tmp/wimlib_extract
-            unzip -q /tmp/wimlib.zip -d /tmp/wimlib_extract
+          # 1) HTML качаем отдельно: реальная ошибка сети будет видна в логе
+          "${CURL[@]}" https://wimlib.net/ -o /tmp/wimlib_index.html ||
+            "${CURL[@]}" https://wimlib.net/downloads/index.html -o /tmp/wimlib_index.html
 
-            cp /tmp/wimlib_extract/wimlib-imagex.exe ./
-            cp /tmp/wimlib_extract/libwim-*.dll ./
-            rm -rf /tmp/wimlib.zip /tmp/wimlib_extract
-          else
-            echo "Не удалось найти ссылку на wimlib"
-            exit 1
+          # 2) ссылка (относительная или абсолютная)
+          REL=$(grep -oE '(https?://wimlib\.net/)?downloads/wimlib-[0-9.]+-windows-x86_64-bin\.zip' \
+                /tmp/wimlib_index.html | head -n 1 || true)
+
+          # 2b) фолбэк: собираем URL из "Current release: wimlib-X.Y.Z"
+          if [ -z "$REL" ]; then
+            VER=$(grep -oE 'wimlib-[0-9]+\.[0-9]+\.[0-9]+' /tmp/wimlib_index.html | head -n 1 | sed 's/wimlib-//')
+            [ -n "$VER" ] && REL="downloads/wimlib-${VER}-windows-x86_64-bin.zip"
           fi
+          if [ -z "$REL" ]; then
+            echo "::error::Не удалось найти ссылку на wimlib"; head -c 500 /tmp/wimlib_index.html; exit 1
+          fi
+
+          case "$REL" in
+            http*) URL="$REL" ;;
+            *)     URL="https://wimlib.net/${REL#/}" ;;
+          esac
+          echo "Найдена ссылка: $URL"
+
+          # 3) качаем ИМЕННО архив и проверяем, что это ZIP, а не HTML
+          "${CURL[@]}" "$URL" -o /tmp/wimlib.zip
+          unzip -tqq /tmp/wimlib.zip
+
+          mkdir -p /tmp/wimlib_extract
+          unzip -oq /tmp/wimlib.zip -d /tmp/wimlib_extract
+          find /tmp/wimlib_extract -type f \( -name 'wimlib-imagex.exe' -o -name 'libwim-*.dll' \) \
+            -exec cp -f {} ./ \;
+          test -f wimlib-imagex.exe
+          ls -l wimlib-imagex.exe libwim-*.dll
+          echo "WIMLIB_URL=$URL" >> "$GITHUB_ENV"
 
       - name: Сохраняем изменения, если они есть
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@://github.com"
-          git add W10UI.cmd W10UI.ini wimlib-imagex.exe libwim-*.dll
-          if ! git diff --staged --quiet; then
-            git commit -m "Update original W10UI and wimlib"
-            git push
-          else
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- W10UI.cmd W10UI.ini wimlib-imagex.exe libwim-*.dll
+          if git diff --staged --quiet; then
             echo "Новых обновлений нет"
+          else
+            git commit -m "Update original W10UI and wimlib (${WIMLIB_URL##*/})"
+            git push
           fi
