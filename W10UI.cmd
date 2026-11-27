@@ -1,4151 +1,765 @@
-@setlocal DisableDelayedExpansion
-@set uiv=v10.67
-@echo off
-:: enable debug mode, you must also set target and repo (if updates are not beside the script)
-set _Debug=0
 
-:: when changing below options, recommended to set the new values between = and " marks
 
-:: target distribution, wim file or offline image
-:: leave it blank to update current online os, or automatically detect wim file next to the script
-set "Target="
 
-:: updates location
-:: leave it blank to automatically detect the current script directory
-set "Repo="
 
-:: dism.exe tool custom path (if Host OS is Win8.1 or earlier and no Win10 ADK installed)
-set "DismRoot=dism.exe"
+  
+
+<!DOCTYPE html>
+<html
+  lang="en"
+  
+  data-color-mode="auto" data-light-theme="light" data-dark-theme="dark"
+  data-a11y-animated-images="system" data-a11y-link-underlines="true"
+  data-css-features="site_disable_smooth_scrolling"
+  >
+
+
+
+
+  <head>
+    <meta charset="utf-8">
+  <link rel="dns-prefetch" href="https://github.githubassets.com">
+  <link rel="dns-prefetch" href="https://avatars.githubusercontent.com">
+  <link rel="dns-prefetch" href="https://github-cloud.s3.amazonaws.com">
+  <link rel="dns-prefetch" href="https://user-images.githubusercontent.com/">
+  <link rel="preconnect" href="https://github.githubassets.com" crossorigin>
+  <link rel="preconnect" href="https://avatars.githubusercontent.com">
+
+<script type="importmap">{"imports":{"react":"https://github.githubassets.com/assets/react-fa5e2e82e6e0ecc0.js","react-dom":"https://github.githubassets.com/assets/react-dom-c7f52540bb6b77ed.js","react-dom/client":"https://github.githubassets.com/assets/react-dom-client-35b308126995de85.js","react-is":"https://github.githubassets.com/assets/react-is-e0b593954b4706d8.js","react/compiler-runtime":"https://github.githubassets.com/assets/react-compiler-runtime-4610bd6d3de9c049.js","react/jsx-dev-runtime":"https://github.githubassets.com/assets/react-jsx-dev-runtime-ea55d68667d559e5.js","react/jsx-runtime":"https://github.githubassets.com/assets/react-jsx-runtime-4915cb0f5b3aff04.js","scheduler":"https://github.githubassets.com/assets/scheduler-58b860b049ca307c.js"}}</script>
+<meta name="react-profiling" content="0" data-turbo-transient="true" />
+<meta name="react-import-map" content="react,react-dom,react-dom/client,react-dom/profiling,react-is,react/compiler-runtime,react/jsx-dev-runtime,react/jsx-runtime,scheduler@b8488ee2c322" data-turbo-track="reload" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/react-fa5e2e82e6e0ecc0.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/react-compiler-runtime-4610bd6d3de9c049.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/scheduler-58b860b049ca307c.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/react-dom-c7f52540bb6b77ed.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/react-dom-client-35b308126995de85.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/react-is-e0b593954b4706d8.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/react-jsx-runtime-4915cb0f5b3aff04.js" />
+
+  
+
+
+  <link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/light-3ee16b3ea60adc77.css" /><link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/light_high_contrast-bb77a780db30c175.css" /><link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/dark-534def0b30583f22.css" /><link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/dark_high_contrast-0f67518b61ff9e26.css" /><link data-color-theme="light" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/light-3ee16b3ea60adc77.css" /><link data-color-theme="light_high_contrast" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/light_high_contrast-bb77a780db30c175.css" /><link data-color-theme="light_colorblind" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/light_colorblind-a3fc42605ecb973d.css" /><link data-color-theme="light_colorblind_high_contrast" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/light_colorblind_high_contrast-a4417ebfed3b3564.css" /><link data-color-theme="light_tritanopia" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/light_tritanopia-cd0282c71cf6cab4.css" /><link data-color-theme="light_tritanopia_high_contrast" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/light_tritanopia_high_contrast-fd231b6399aee2e1.css" /><link data-color-theme="dark" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/dark-534def0b30583f22.css" /><link data-color-theme="dark_high_contrast" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/dark_high_contrast-0f67518b61ff9e26.css" /><link data-color-theme="dark_colorblind" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/dark_colorblind-ea8fec6ab8fcff79.css" /><link data-color-theme="dark_colorblind_high_contrast" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/dark_colorblind_high_contrast-befeaee2f3868d6c.css" /><link data-color-theme="dark_tritanopia" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/dark_tritanopia-75c9b953d3b12c11.css" /><link data-color-theme="dark_tritanopia_high_contrast" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/dark_tritanopia_high_contrast-69cdeb2c6ce70c0a.css" /><link data-color-theme="dark_dimmed" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/dark_dimmed-49fcae0aded7216e.css" /><link data-color-theme="dark_dimmed_high_contrast" crossorigin="anonymous" media="all" rel="stylesheet" data-href="https://github.githubassets.com/assets/dark_dimmed_high_contrast-73b6fab9940cb9b1.css" />
 
-:: enable .NET 3.5 feature
-set Net35=1
+  <style type="text/css">
+    :root {
+      --tab-size-preference: 4;
+    }
 
-:: optional, custom "folder" path for microsoft-windows-netfx3-ondemand-package.cab
-set "Net35Source="
+    pre, code {
+      tab-size: var(--tab-size-preference);
+    }
+  </style>
 
-:: Cleanup OS images to "compress" superseded components (might take long time to complete)
-set Cleanup=0
-
-:: Rebase OS images to "remove" superseded components (warning: break "Reset this PC" feature for Win10 v1809 or earlier)
-:: require first to set Cleanup=1
-:: change to 2 to run rebase after each LCU for builds 26052 and later
-set ResetBase=0
-
-:: update winre.wim if detected inside install.wim
-set WinRE=1
-
-:: Force updating winre.wim with Cumulative Update regardless if SafeOS update detected
-:: auto enabled for builds 22000-26050, change to 2 to disable
-set LCUwinre=0
-
-:: Expand Cumulative Update and install from loose files via update.mum
-:: applicable only for builds 22621 and later
-:: for builds 26052 and later:
-:: - auto enabled
-:: - change to 2 or 3 to disable and add highest LCU msu only
-:: - auto set to 3 for insider builds with baseline KB5122055
-:: - auto set to 3 if LCU msu contain MumX v2
-set LCUmsuExpand=0
-
-:: update ISO boot files bootmgr/memtest/efisys.bin from Cumulative Update
-:: this also update new UEFI CA 2023 boot files if detected
-set UpdtBootFiles=0
-
-:: 1 = do not install EdgeChromium with Enablement Package or Cumulative Update
-:: 2 = alternative workaround to avoid EdgeChromium with Cumulative Update only
-set SkipEdge=0
-
-:: do not install Edge WebView with Cumulative Update
-set SkipWebView=0
-
-:: install Enablement Package for LTSC editions (EnterpriseS variants, or Server)
-:: change to 1 to install applicable EP (for builds 26100 and later)
-:: change to 2 to force install inapplicable EP (e.g. for LTSC 2021)
-set LtscAddEP=0
-
-:: optional, set directory for temporary extracted files (default is on the same drive as the script)
-set "_CabDir=W10UItemp"
-
-:: optional, set mount directory for updating wim files (default is on the same drive as the script)
-set "MountDir=W10UImount"
-set "WinreMount=W10UImountre"
-
-:: start the process directly once you execute the script, as long as the other options are correctly set
-set AutoStart=0
-
-:: detect and use wimlib-imagex.exe for exporting wim files / processing msu wim files, instead dism.exe
-set UseWimlib=0
-
-:: ### Options for wim or distribution target only ###
-
-:: change install.wim image creation time to match last modification time (require wimlib-imagex.exe)
-set WimCreateTime=0
-
-:: add drivers to install.wim and boot.wim / winre.wim
-set AddDrivers=0
-
-:: custom folder path for drivers - default is "Drivers" folder next to the script
-:: the folder must contain subfolder for each drivers target:
-:: ALL   / drivers will be added to all wim files
-:: OS    / drivers will be added to install.wim only
-:: WinPE / drivers will be added to boot.wim / winre.wim only
-set "Drv_Source=\Drivers"
-
-:: ### Options for distribution target only ###
-
-:: convert install.wim to install.esd
-:: warning: the process will consume very high amount of CPU and RAM resources
-set wim2esd=0
-
-:: split install.wim into multiple install.swm files
-:: note: if both options are 1, install.esd takes precedence over split install.swm
-set wim2swm=0
-
-:: create new iso file
-:: require either of: Win10 ADK, oscdimg.exe, cdimage.exe, Windows Powershell
-set ISO=1
-
-:: folder path for iso file, leave it blank to create ISO in the script current directory
-set "ISODir="
-
-:: delete DVD distribution folder after creating updated ISO
-set Delete_Source=0
-
-:: ###################################################################
-:: # NORMALLY THERE IS NO NEED TO CHANGE ANYTHING BELOW THIS COMMENT #
-:: ###################################################################
-
-set "_cmdf=%~f0"
-if exist "%SystemRoot%\Sysnative\cmd.exe" (
-setlocal EnableDelayedExpansion
-start %SystemRoot%\Sysnative\cmd.exe /c ""!_cmdf!" %*"
-exit /b
-)
-if exist "%SystemRoot%\SysArm32\cmd.exe" if /i %PROCESSOR_ARCHITECTURE%==AMD64 (
-setlocal EnableDelayedExpansion
-start %SystemRoot%\SysArm32\cmd.exe /c ""!_cmdf!" %*"
-exit /b
-)
-
-set u_msulcu=0
-set u_winre=0
-set _offdu=0
-set _embd=0
-set _keep=0
-set cmd_target=
-set cmd_tmpdir=
-set cmd_source=
-set _args=
-set _args=%*
-if not defined _args goto :NoProgArgs
-set _keep=%~1
-set "cmd_target=%~2"
-set "cmd_tmpdir=%~3"
-set "cmd_source=%~4"
-
-:NoProgArgs
-set "SysPath=%SystemRoot%\System32"
-if exist "%SystemRoot%\Sysnative\reg.exe" (set "SysPath=%SystemRoot%\Sysnative")
-set "Path=%SysPath%;%SystemRoot%;%SysPath%\Wbem;%SysPath%\WindowsPowerShell\v1.0\"
-set "xOS=amd64"
-if /i "%PROCESSOR_ARCHITECTURE%"=="arm64" set "xOS=arm64"
-if /i "%PROCESSOR_ARCHITECTURE%"=="x86" if "%PROCESSOR_ARCHITEW6432%"=="" set "xOS=x86"
-if /i "%PROCESSOR_ARCHITEW6432%"=="amd64" set "xOS=amd64"
-if /i "%PROCESSOR_ARCHITEW6432%"=="arm64" set "xOS=arm64"
-set "_Null=1>nul 2>nul"
-set "_err===== ERROR ===="
-set "_psc=powershell -nop -c"
-set winbuild=1
-for /f "tokens=6 delims=[]. " %%# in ('ver') do set winbuild=%%#
-set _cwmi=0
-for %%# in (wmic.exe) do @if not "%%~$PATH:#"=="" (
-cmd /c "wmic path Win32_ComputerSystem get CreationClassName /value" 2>nul | find /i "ComputerSystem" 1>nul && set _cwmi=1
-)
-set _pwsh=1
-for %%# in (powershell.exe) do @if "%%~$PATH:#"=="" set _pwsh=0
-cmd /c "%_psc% "$ExecutionContext.SessionState.LanguageMode"" | find /i "FullLanguage" 1>nul || (set _pwsh=0)
-if %_cwmi% equ 0 if %_pwsh% equ 0 goto :E_PWS
-reg.exe query HKU\S-1-5-19 %_Null% || goto :E_Admin
-set "_oscdimg=%SysPath%\oscdimg.exe"
-set "_sbs=Microsoft\Windows\CurrentVersion\SideBySide\Configuration"
-set "_SxS=HKLM\SOFTWARE\%_sbs%"
-set "_CBS=Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages"
-set "_batf=%~f0"
-set "_batp=%_batf:'=''%"
-set "_log=%~dpn0"
-set "_work=%~dp0"
-set "_work=%_work:~0,-1%"
-for /f "skip=2 tokens=2*" %%a in ('reg.exe query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v Desktop') do call set "_dsk=%%b"
-if exist "%PUBLIC%\Desktop\desktop.ini" set "_dsk=%PUBLIC%\Desktop"
-set psfnet=0
-if exist "%SystemRoot%\Microsoft.NET\Framework\v4.0.30319\ngen.exe" set psfnet=1
-if %_pwsh% equ 0 set psfnet=0
-for %%# in (E F G H I J K L M N O P Q R S T U V W X Y Z) do (
-set "_adr%%#=%%#"
-)
-if %_cwmi% equ 1 for /f "tokens=2 delims==:" %%# in ('"wmic path Win32_Volume where (DriveLetter is not NULL) get DriveLetter /value" ^| findstr ^=') do (
-if defined _adr%%# set "_adr%%#="
-)
-if %_cwmi% equ 1 for /f "tokens=2 delims==:" %%# in ('"wmic path Win32_LogicalDisk where (DeviceID is not NULL) get DeviceID /value" ^| findstr ^=') do (
-if defined _adr%%# set "_adr%%#="
-)
-if %_cwmi% equ 0 for /f "tokens=1 delims=:" %%# in ('%_psc% "(([WMISEARCHER]'Select * from Win32_Volume where DriveLetter is not NULL').Get()).DriveLetter; (([WMISEARCHER]'Select * from Win32_LogicalDisk where DeviceID is not NULL').Get()).DeviceID"') do (
-if defined _adr%%# set "_adr%%#="
-)
-for %%# in (E F G H I J K L M N O P Q R S T U V W X Y Z) do (
-if not defined _sdr (if defined _adr%%# set "_sdr=%%#:")
-)
-if not defined _sdr set psfnet=0
-set "_Pkt=31bf3856ad364e35"
-set "_OurVer=25.10.0.0"
-set "_SupCmp=microsoft-client-li..pplementalservicing"
-set "_EdgCmp=microsoft-windows-e..-firsttimeinstaller"
-set "_CedCmp=microsoft-windows-edgechromium"
-set "_EwvCmp=microsoft-edge-webview"
-set "_EsuCmp=microsoft-windows-s..edsecurityupdatesai"
-set "_SupIdn=Microsoft-Client-Licensing-SupplementalServicing"
-set "_EdgIdn=Microsoft-Windows-EdgeChromium-FirstTimeInstaller"
-set "_CedIdn=Microsoft-Windows-EdgeChromium"
-set "_EwvIdn=Microsoft-Edge-WebView"
-set "_EsuIdn=Microsoft-Windows-Security-SPP-Component-ExtendedSecurityUpdatesAI"
-set "du_sys=ServicingCommon.dll"
-set "du_rec=wlanapi.dll, mobilenetworking.dll"
-set "du_mig=unbcl.dll"
-set "du_tmp=UpdateAgent.dll, Facilitator.dll, %du_sys%, %du_rec%"
-setlocal EnableDelayedExpansion
-
-if %_Debug% equ 0 (
-  set "_Nul1=1>nul"
-  set "_Nul2=2>nul"
-  set "_Nul6=2^>nul"
-  set "_Nul3=1>nul 2>nul"
-  set "_Pause=pause >nul"
-  set "_Goto=goto :mainmenu"
-  goto :Begin
-)
-  set "_Nul1="
-  set "_Nul2="
-  set "_Nul6="
-  set "_Nul3="
-  set "_Pause="
-  set "_Goto=exit /b"
-copy /y nul "!_work!\#.rw" %_Null% && (if exist "!_work!\#.rw" del /f /q "!_work!\#.rw") || (set "_log=!_dsk!\%~n0")
-set "_suf="
-if %_Debug% neq 0 if exist "!_log!_Debug.log" (
-set /a _suf=%random%
-)
-echo.
-echo Running W10UI %uiv% in Debug Mode...
-echo The window will be closed when finished
-@echo on
-@prompt $G
-@call :Begin >"!_log!_tmp.log" 2>&1 &cmd /u /c type "!_log!_tmp.log">"!_log!_Debug!_suf!.log"&del "!_log!_tmp.log"
-@title %ComSpec%
-@exit /b
-
-:Begin
-title Installer for Windows NT 10.0 Updates
-set "_dLog=%SystemRoot%\Logs\DISM"
-cd /d "!_work!"
-set psfcpp=0
-if exist "PSFExtractor.exe" set psfcpp=1&set _exe="!_work!\PSFExtractor.exe"
-if exist "bin\PSFExtractor.exe" set psfcpp=1&set _exe="!_work!\bin\PSFExtractor.exe"
-if not defined _sdr set psfcpp=0
-set _reMSU=0
-set psfwim=0
-set _delta=msdelta.dll
-set stcexp=0
-set _exp=expand.exe
-if exist "bin\expand.exe" if exist "bin\dpx.dll" (set stcexp=1&set _exp="!_work!\bin\expand.exe")
-if exist "expand.exe" if exist "dpx.dll" (set stcexp=1&set _exp="!_work!\expand.exe")
-if not exist "W10UI.ini" goto :proceed
-find /i "[W10UI-Configuration]" W10UI.ini %_Nul1% || goto :proceed
-setlocal DisableDelayedExpansion
-for %%# in (
-target
-repo
-dismroot
-net35
-net35source
-cleanup
-resetbase
-winre
-lcuwinre
-lcumsuexpand
-updtbootfiles
-skipedge
-skipwebview
-usewimlib
-wimcreatetime
-LtscAddEP
-_cabdir
-mountdir
-winremount
-wim2esd
-wim2swm
-iso
-isodir
-delete_source
-autostart
-adddrivers
-drv_source
-) do (
-call :ReadINI %%#
-)
-setlocal EnableDelayedExpansion
-goto :proceed
-
-:ReadINI
-find /i "%1 " W10UI.ini >nul || goto :eof
-for /f "skip=2 tokens=1* delims==" %%A in ('find /i "%1 " W10UI.ini') do call set "%1=%%~B"
-goto :eof
-
-:proceed
-set _configured=0
-if %_Debug% neq 0 set autostart=1
-if "!repo!"=="" set "repo=!_work!"
-if "!dismroot!"=="" set "DismRoot=dism.exe"
-if "!_cabdir!"=="" set "_CabDir=W10UItemp"
-if "!mountdir!"=="" set "MountDir=W10UImount"
-if "!winremount!"=="" set "WinreMount=W10UImountre"
-if "%Net35%"=="" set Net35=1
-if "%Cleanup%"=="" set Cleanup=0
-if "%ResetBase%"=="" set ResetBase=0
-if "%WinRE%"=="" set WinRE=1
-if "%LCUwinre%"=="" set LCUwinre=0
-if "%LCUmsuExpand%"=="" set LCUmsuExpand=0
-if "%UpdtBootFiles%"=="" set UpdtBootFiles=0
-if "%SkipEdge%"=="" set SkipEdge=0
-if "%SkipWebView%"=="" set SkipWebView=0
-if "%UseWimlib%"=="" set UseWimlib=0
-if "%WimCreateTime%"=="" set WimCreateTime=0
-if "%LtscAddEP%"=="" set LtscAddEP=0
-if "%ISO%"=="" set ISO=1
-if "%AutoStart%"=="" set AutoStart=0
-if "%Delete_Source%"=="" set Delete_Source=0
-if "%AddDrivers%"=="" set AddDrivers=0
-if "%Drv_Source%"=="" set "Drv_Source=\Drivers"
-if "%wim2esd%"=="" set wim2esd=0
-if "%wim2swm%"=="" set wim2swm=0
-set u_msulcu=%LCUmsuExpand%
-set u_winre=%LCUwinre%
-set _wimlib=
-set _wlib=0
-for %%# in (wimlib-imagex.exe) do @if not "%%~$PATH:#"=="" (
-set _wimlib=wimlib-imagex.exe
-)
-if not defined _wimlib (
-if exist "wimlib-imagex.exe" set _wimlib="!_work!\wimlib-imagex.exe"
-if exist "bin\wimlib-imagex.exe" set _wimlib="!_work!\bin\wimlib-imagex.exe"
-if /i %xOS%==amd64 if exist "bin\bin64\wimlib-imagex.exe" set _wimlib="!_work!\bin\bin64\wimlib-imagex.exe"
-)
-if defined _wimlib (
-if %UseWimlib% equ 1 set _wlib=1
-) else (
-set WimCreateTime=0
-)
-if "!Drv_Source!"=="\Drivers" set "Drv_Source=!_work!\Drivers"
-set "DrvSrcALL="
-set "DrvSrcOS="
-set "DrvSrcPE="
-if %AddDrivers% neq 0 if exist "!Drv_Source!\" (
-cd /d "!Drv_Source!"
-if exist ALL\ dir /b /s "ALL\*.inf" %_Nul3% && set "DrvSrcALL=!Drv_Source!\ALL"
-if exist OS\ dir /b /s "OS\*.inf" %_Nul3% && set "DrvSrcOS=!Drv_Source!\OS"
-if exist WinPE\ dir /b /s "WinPE\*.inf" %_Nul3% && set "DrvSrcPE=!Drv_Source!\WinPE"
-cd /d "!_work!"
-)
-set _ADK=0
-set "showdism=Host OS"
-set "_dism2=%dismroot% /English /NoRestart /ScratchDir"
-if /i not "!dismroot!"=="dism.exe" (
-set _ADK=1
-set "showdism=%dismroot%"
-set _dism2="%dismroot%" /English /NoRestart /ScratchDir
-set "dsv=!dismroot:\=\\!"
-call :DismVer
-) else (
-set "dsv=%SysPath%\dism.exe"
-set "dsv=!dsv:\=\\!"
-call :DismVer
-)
-set _drv=%~d0
-if /i "%_cabdir:~0,5%"=="W10UI" set "_cabdir=%_drv%\W10UItemp"
-set _ntf=NTFS
-if /i not "%_drv%"=="%SystemDrive%" if %_cwmi% equ 1 for /f "tokens=2 delims==" %%# in ('"wmic volume where DriveLetter='%_drv%' get FileSystem /value"') do set "_ntf=%%#"
-if /i not "%_drv%"=="%SystemDrive%" if %_cwmi% equ 0 for /f %%# in ('%_psc% "(([WMISEARCHER]'Select * from Win32_Volume where DriveLetter=\"%_drv%\"').Get()).FileSystem"') do set "_ntf=%%#"
-if /i not "%_ntf%"=="NTFS" set _drv=%SystemDrive%
-if /i "%mountdir:~0,5%"=="W10UI" set "mountdir=%_drv%\W10UImount"
-if /i "%winremount:~0,5%"=="W10UI" set "winremount=%_drv%\W10UImountre"
-if "%_cabdir:~-1%"=="\" set "_cabdir=!_cabdir:~0,-1!"
-if "%_cabdir:~-1%"==":" set "_cabdir=!_cabdir!\"
-if not "!_cabdir!"=="!_cabdir: =!" set "_cabdir=!_cabdir: =!"
-if "%mountdir:~-1%"=="\" set "mountdir=!mountdir:~0,-1!"
-if "%mountdir:~-1%"==":" set "mountdir=!mountdir!\"
-if not "!mountdir!"=="!mountdir: =!" set "mountdir=!mountdir: =!"
-set "mountdir=!mountdir!_%random%"
-set "winremount=!winremount!_%random%"
-set "_cabdir=!_cabdir!_%random%"
-set cmd_repo=1
-if defined cmd_target if defined cmd_tmpdir if exist "!cmd_target!\Windows\regedit.exe" (
-if not "!repo!"=="!_work!" (if not exist "!repo!\*Windows1*-KB*.*" if not exist "!repo!\SSU-*-*.*" set "repo=!_work!")
-if not exist "!repo!\*Windows1*-KB*.*" if not exist "!repo!\SSU-*-*.*" set cmd_repo=0
-)
-if defined cmd_target if defined cmd_tmpdir if exist "!cmd_target!\Windows\regedit.exe" if %cmd_repo%==1 (
-if %_Debug% neq 0 echo "!cmd_target!"
-set "Target=!cmd_target!"
-set "_cabdir=!cmd_tmpdir!"
-if defined cmd_source if exist "!cmd_source!\setup.exe" (
-  if exist "!cmd_source!\sxs\*netfx3*.cab" set "Net35Source=!cmd_source!\sxs"
-  set _offdu=1
-  cd /d "!cmd_source!"
-  cd ..
-  set "cmd_dvd=!cd!"
-  cd /d "!_work!"
-  )
-set AutoStart=1
-set _embd=1
-)
-if %_embd% equ 0 if exist "!_cabdir!\" (
-echo.
-echo ============================================================
-echo Cleaning temporary extraction folder...
-echo ============================================================
-echo.
-rmdir /s /q "!_cabdir!\" %_Nul1%
-)
-set _init=1
-if %_Debug% equ 0 if %autostart% neq 0 set "_Goto=exit /b"
-
-:checktarget
-set basekbn=
-set basepkg=
-set tmpssu=
-set isomin=0
-set _fixEP=0
-set _actEP=0
-set _SrvEdt=0
-set _DNF=0
-set directcab=0
-set dvd=0
-set wim=0
-set offline=0
-set online=0
-set copytarget=0
-set imgcount=0
-set wimfiles=0
-set keep=0
-set targetname=0
-set _skpd=0
-set _skpp=0
-set uupboot=0
-set peTarget=0
-set pe_lcu=0
-set msumumx=0
-if not defined _all set _all=1
-if %_init%==1 if "!target!"=="" if exist "*.wim" (for /f "tokens=* delims=" %%# in ('dir /b /a:-d "*.wim" ^| findstr /i /v "Windows1.*\-KB"') do set "target=!_work!\%%~nx#")
-if "!target!"=="" set "target=%SystemDrive%"
-if "%target:~-1%"=="\" set "target=!target:~0,-1!"
-if /i "!target!"=="%SystemDrive%" (
-if /i %xOS%==x86 (set arch=x86) else if /i %xOS%==amd64 (set arch=x64) else (set arch=arm64)
-if %_init%==1 (goto :check) else (goto :mainmenu)
-)
-if /i "%target:~-4%"==".wim" (
-if exist "!target!" (
-  set wim=1
-  for %%# in ("!target!") do set "targetname=%%~nx#"&setlocal DisableDelayedExpansion&set "targetpath=%%~dp#"&setlocal EnableDelayedExpansion
-  )
-) else (
-if exist "!target!\sources\install.wim" set dvd=1
-if exist "!target!\Windows\regedit.exe" set offline=1
-)
-if %offline%==0 if %wim%==0 if %dvd%==0 (if %_init%==1 (set "target=%SystemDrive%"&goto :check) else (set "MESSAGE=Specified location is not valid"&goto :E_Target))
-if %offline%==1 (
-dir /b /ad "!target!\Windows\Servicing\Version\10.0.*" %_Nul3% || (
-dir /b /ad "!target!\Windows\Servicing\Version\11.0.*" %_Nul3% || (set "MESSAGE=Detected target offline image is not Windows NT 10.0"&goto :E_Target)
-)
-for /f "tokens=3 delims=." %%# in ('dir /b /ad "!target!\Windows\Servicing\Version\1*"') do set _build=%%#
-set "mountdir=!target!"
-set arch=x86
-if exist "!target!\Windows\Servicing\Packages\*~amd64~~*.mum" set arch=x64
-if exist "!target!\Windows\Servicing\Packages\*~arm64~~*.mum" set arch=arm64
-dir /b /s "!target!\Windows\Servicing\Version\amd64_installed" %_Nul3% && set arch=x64
-dir /b /s "!target!\Windows\Servicing\Version\arm64_installed" %_Nul3% && set arch=arm64
-if exist "!target!\Windows\System32\wpeinit.exe" set peTarget=1
-)
-if %wim%==1 (
-echo.
-echo ============================================================
-echo Please wait...
-echo ============================================================
-cd /d "!targetpath!"
-dism.exe /english /get-wiminfo /wimfile:"%targetname%" /index:1 | find /i "Version : 10." %_Nul1% || (
-dism.exe /english /get-wiminfo /wimfile:"%targetname%" /index:1 | find /i "Version : 11." %_Nul1% || (set "MESSAGE=Detected wim version is not Windows NT 10.0"&goto :E_Target)
-)
-for /f "tokens=4 delims=:. " %%# in ('dism.exe /english /get-wiminfo /wimfile:"%targetname%" /index:1 ^| find /i "Version :"') do set _build=%%#
-for /f "tokens=2 delims=: " %%# in ('dism.exe /english /get-wiminfo /wimfile:"%targetname%" /index:1 ^| find /i "Architecture"') do set arch=%%#
-for /f "tokens=2 delims=: " %%# in ('dism.exe /english /get-wiminfo /wimfile:"%targetname%" ^| find /i "Index"') do set imgcount=%%#
-for /L %%# in (1,1,!imgcount!) do (
-  for /f "tokens=1* delims=: " %%i in ('dism.exe /english /get-wiminfo /wimfile:"%targetname%" /index:%%# ^| findstr /b /c:"Name"') do set name%%#="%%j"
-  )
-set "indices=*"
-set wimfiles=1
-dism.exe /english /get-wiminfo /wimfile:"%targetname%" /index:1 | find /i ": WindowsPE" %_Nul1% && set peTarget=1
-cd /d "!_work!"
-)
-if %dvd%==1 (
-echo.
-echo ============================================================
-echo Please wait...
-echo ============================================================
-copy /y nul "!target!\#.rw" %_Nul3% && (del /f /q "!target!\#.rw" %_Nul3%) || (set copytarget=1)
-cd /d "!target!"
-dism.exe /english /get-wiminfo /wimfile:"sources\install.wim" /index:1 | find /i "Version : 10." %_Nul1% || (
-dism.exe /english /get-wiminfo /wimfile:"sources\install.wim" /index:1 | find /i "Version : 11." %_Nul1% || (set "MESSAGE=Detected install.wim version is not Windows NT 10.0"&goto :E_Target)
-)
-for /f "tokens=4 delims=:. " %%# in ('dism.exe /english /get-wiminfo /wimfile:"sources\install.wim" /index:1 ^| find /i "Version :"') do set _build=%%#
-for /f "tokens=2 delims=: " %%# in ('dism.exe /english /get-wiminfo /wimfile:"sources\install.wim" /index:1 ^| find /i "Architecture"') do set arch=%%#
-for /f "tokens=2 delims=: " %%# in ('dism.exe /english /get-wiminfo /wimfile:"sources\install.wim" ^| find /i "Index"') do set imgcount=%%#
-for /f "tokens=2 delims=: " %%# in ('dism.exe /english /get-wiminfo /wimfile:"sources\boot.wim" ^| find /i "Index"') do set bootimg=%%#
-for /L %%# in (1,1,!imgcount!) do (
-  for /f "tokens=1* delims=: " %%i in ('dism.exe /english /get-wiminfo /wimfile:"sources\install.wim" /index:%%# ^| findstr /b /c:"Name"') do set name%%#="%%j"
-  )
-set "targetname=install.wim"
-set "indices=*"
-set wimfiles=1
-set peTarget=1
-cd /d "!_work!"
-)
-if %_init%==1 (goto :check) else (goto :mainmenu)
-
-:check
-if /i "!target!"=="%SystemDrive%" (
-if /i %xOS%==x86 (set arch=x86) else if /i %xOS%==amd64 (set arch=x64) else (set arch=arm64)
-set _build=%winbuild%
-reg.exe query %_SxS% /v W10UIclean %_Nul3% && (set onlineclean=1)
-reg.exe query %_SxS% /v W10UIrebase %_Nul3% && (set onlineclean=1)
-)
-if not defined onlineclean goto :main1board
-
-:main0board
-set _elr=0
-@cls
-echo ====================== W10UI %uiv% =======================
-echo.
-echo Detected pending "Cleanup System Image" for Current OS:
-echo.
-echo [1] Execute Cleanup
-echo.
-echo [2] Skip Cleanup and continue
-echo.
-echo ============================================================
-choice /c 129 /n /m "Choose a menu option, or press 9 to exit: "
-set _elr=%errorlevel%
-if %_elr%==3 goto :eof
-if %_elr%==2 (
-set onlineclean=
-reg.exe delete %_SxS% /v W10UIclean /f %_Nul3%
-reg.exe delete %_SxS% /v W10UIrebase /f %_Nul3%
-goto :main1board
-)
-if %_elr%==1 (
-reg.exe query %_SxS% /v W10UIclean %_Nul3% && (set online=1&set cleanup=1)
-reg.exe query %_SxS% /v W10UIrebase %_Nul3% && (set online=1&set cleanup=1&set resetbase=1)
-goto :main2board
-)
-goto :main0board
-
-:main1board
-call :counter
-set "brep=!repo!"
-if %_sum%==0 set "repo="
-if /i not "!dismroot!"=="dism.exe" if exist "!dismroot!" goto :mainmenu
-goto :checkadk
-
-:mainboard
-if %winbuild% lss 10240 if /i "!target!"=="%SystemDrive%" (%_Goto%)
-if %winbuild% lss 10240 if %_ADK% equ 0 (%_Goto%)
-if "!target!"=="" (%_Goto%)
-if "!repo!"=="" (%_Goto%)
-if "%repo:~-1%"=="\" set "repo=!repo:~0,-1!"
-if "!_cabdir!"=="" (%_Goto%)
-if "!mountdir!"=="" (%_Goto%)
-if /i "!target!"=="%SystemDrive%" (set dismtarget=/online&set "mountdir=!target!"&set online=1&set _build=%winbuild%) else (set dismtarget=/image:"!mountdir!")
-
-:main2board
-if %_embd% neq 0 (
-echo.
-) else if %autostart% neq 0 (
-echo.
-) else (
-@cls
-)
-echo ============================================================
-echo Running W10UI %uiv%
-echo ============================================================
-if %online%==1 (
-net stop trustedinstaller %_Nul3%
-net stop wuauserv %_Nul3%
-del /f /q %systemroot%\Logs\CBS\* %_Nul3%
-)
-if not exist "%_dLog%\" mkdir "%_dLog%" %_Nul3%
-if %_embd% equ 0 (
-del /f /q %_dLog%\* %_Nul3%
-del /f /q %systemroot%\Logs\MoSetup\* %_Nul3%
-)
-if not exist "%SystemRoot%\temp\" mkdir "%SystemRoot%\temp" %_Nul3%
-del /f /q %SystemRoot%\temp\*.mum* %_Nul3%
-if defined onlineclean (
-if exist "%SystemRoot%\WinSxS\pending.xml" (
-  echo.
-  echo ============================================================
-  echo ERROR: you must restart the system first before cleaning up
-  echo ============================================================
-  echo.
-  echo.
-  echo Press any key to exit.
-  %_Pause%
-  goto :eof
-  )
-set verb=0
-set "mountdir=!target!"
-set "mumtarget=!target!"
-set dismtarget=/online
-set _build=%winbuild%
-reg.exe delete %_SxS% /v W10UIclean /f %_Nul3%
-reg.exe delete %_SxS% /v W10UIrebase /f %_Nul3%
-if not exist "!_cabdir!\" mkdir "!_cabdir!"
-call :cleanup
-goto :fin
-)
-set "mumpkgs=Package_for_ServicingStack Package_for_DotNetRollup"
-if %_build% lss 26052 set "mumpkgs=%mumpkgs% Package_for_WindowsExperienceFeaturePack Package_for_RollupFix"
-set handle2=0
-set c_pkg=
-set c_ver=0
-set c_num=0
-set s_pkg=
-set ssvr_aa=0
-set ssvr_bl=0
-set ssvr_mj=0
-set ssvr_mn=0
-set savc=0&set savr=1&set rbvr=0
-if %_build% geq 18362 (set savc=3&set savr=3)
-if %_build% geq 25380 (set rbvr=1)
-if %Cleanup% equ 0 set ResetBase=0
-if %_build% geq 22000 if %_build% lss 26052 (
-if %LCUwinre% equ 2 (set LCUwinre=0) else (set LCUwinre=1)
-)
-if %_build% geq 26052 (
-if %peTarget% equ 1 call :boot_lcu
-)
-if %pe_lcu% equ 1 (
-if %offline%==1 (set LCUmsuExpand=3&set u_msulcu=3)
-if %wim%==1 (set LCUmsuExpand=3&set u_msulcu=3)
-)
-if %_build% lss 22621 set LCUmsuExpand=0
-if %_build% geq 26052 (
-if %LCUmsuExpand% equ 2 (set LCUmsuExpand=0) else if %LCUmsuExpand% equ 3 (set LCUmsuExpand=0) else if %LCUmsuExpand% equ 9 (set LCUmsuExpand=0) else (set LCUmsuExpand=1)
-if exist "!repo!\*Windows1*-KB5122055*.msu" (set LCUmsuExpand=0&set u_msulcu=3)
-)
-if %online%==0 if %_build% geq 26052 if exist "!repo!\*Windows1*-KB*%arch%*.msu" (
-if not exist "!_cabdir!\mum_x\" mkdir "!_cabdir!\mum_x"
-for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.msu"') do (set "package=%%#"&call :scanmsu)
-if exist "!_cabdir!\mum_x\" rmdir /s /q "!_cabdir!\mum_x\" %_Nul1%
-)
-if %msumumx% equ 1 (
-if %_embd% equ 0 if %LCUmsuExpand% equ 1 echo.&echo Turbo MumX v2 Container detected. LCUmsuExpand will be disabled.
-set LCUmsuExpand=0&set u_msulcu=3
-)
-if %_build% geq 26052 (
-if %u_msulcu% equ 2 if %ResetBase% equ 2 set ResetBase=1
-if %u_msulcu% equ 3 if %ResetBase% equ 2 set ResetBase=1
-)
-if %_build% geq 20348 set SkipEdge=0
-if %_build% geq 26080 set SkipWebView=0
-if %_build% geq 27965 set Net35=0
-if %wimfiles% equ 0 (
-set WinRE=0
-set LCUwinre=0
-set WimCreateTime=0
-)
-if %dvd%==0 (
-set wim2esd=0
-set wim2swm=0
-set ISO=0
-set Delete_Source=0
-)
-for %%# in (
-AutoStart
-Net35
-Cleanup
-ResetBase
-WinRE
-LCUwinre
-LCUmsuExpand
-UpdtBootFiles
-SkipEdge
-SkipWebView
-AddDrivers
-UseWimlib
-WimCreateTime
-LtscAddEP
-wim2esd
-wim2swm
-ISO
-Delete_Source
-) do (
-if !%%#! neq 0 set _configured=1
-)
-for %%# in (
-u_msulcu
-u_winre
-) do (
-if !%%#! neq 0 set _configured=1
-)
-if /i not "!dismroot!"=="dism.exe" set _configured=1
-if %_embd% equ 0 if %_configured% equ 1 (
-echo.
-echo ============================================================
-echo Configured Options...
-echo ============================================================
-echo.
-  if %Net35% neq 0 (
-  echo Net35
-  if not "!Net35Source!"=="" echo Net35Source
-  )
-  if %u_msulcu% neq 0 (echo LCUmsuExpand %u_msulcu%) else (if %LCUmsuExpand% neq 0 echo LCUmsuExpand %LCUmsuExpand%)
-  if %Cleanup% neq 0 echo Cleanup
-  if %Cleanup% neq 0 if %ResetBase% neq 0 (if %_build% geq 26052 (echo ResetBase %ResetBase%) else (echo ResetBase))
-  for %%# in (
-  UpdtBootFiles
-  SkipEdge
-  SkipWebView
-  AddDrivers
-  AutoStart
-  UseWimlib
-  ) do (
-  if !%%#! neq 0 echo %%#
-  )
-  if %LtscAddEP% neq 0 echo LtscAddEP %LtscAddEP%
-  if %wimfiles%==1 (
-  if %WimCreateTime% neq 0 echo WimCreateTime
-  if %WinRE% neq 0 echo WinRE
-  if %u_winre% neq 0 (echo LCUwinre %u_winre%) else (if %LCUwinre% neq 0 echo LCUwinre %LCUwinre%)
-  )
-  if %dvd%==1 (
-  if %wim2esd% neq 0 echo wim2esd
-  if %wim2esd% equ 0 if %wim2swm% neq 0 echo wim2swm
-  if %ISO% neq 0 echo ISO
-  if not "!ISODir!"=="" echo ISODir
-  if %Delete_Source% neq 0 echo Delete_Source
-  )
-  if /i not "!DismRoot!"=="dism.exe" echo DismRoot
-)
-if %dvd%==1 if %copytarget%==1 (
-echo.
-echo ============================================================
-echo Copying DVD Drive contents to work directory...
-echo ============================================================
-if exist "!_work!\DVD10UI\" rmdir /s /q "!_work!\DVD10UI\" %_Nul1%
-robocopy "!target!" "!_work!\DVD10UI" /E /A-:R >nul
-set "target=!_work!\DVD10UI"
-)
-call :extract
-if %_sum%==0 goto :fin
-goto :igonline
-
-:boot_lcu
-if %offline%==1 (
-if exist "!target!\Windows\Servicing\Packages\Package_for_RollupFix*.mum" findstr /i Baseline "!target!\Windows\Servicing\Packages\Package_for_RollupFix*.mum" %_Nul1% || set pe_lcu=1
-if exist "!target!\Windows\Servicing\MumX\Package_for_RollupFix*.mumx*" set pe_lcu=1
-goto :eof
-)
-if %wim%==1 set "_w_=!target!"
-if %dvd%==1 set "_w_=!target!\sources\boot.wim"
-if %_wlib% equ 0 for /f %%# in ('dism.exe /English /List-Image /ImageFile:"!_w_!" /Index:1 ^| findstr /i "Package_for_RollupFix.*.mum"') do (
-%_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '!_w_!' '%%#' '%SystemRoot%\temp\%%~nx#'"
-)
-if %_wlib% equ 1 for /f %%# in ('^"!_wimlib! dir "!_w_!" 1 --path=Windows\Servicing ^| findstr /i "Package_for_RollupFix.*.mum"^"') do (
-!_wimlib! extract "!_w_!" 1 %%# --dest-dir="%SystemRoot%\temp" --no-acls --no-attributes %_Nul3%
-)
-if exist "%SystemRoot%\temp\Package_for_RollupFix*.mum" findstr /i Baseline "%SystemRoot%\temp\Package_for_RollupFix*.mum" %_Nul1% || set pe_lcu=1
-if exist "%SystemRoot%\temp\Package_for_RollupFix*.mumx*" set pe_lcu=1
-del /f /q %SystemRoot%\temp\*.mum* %_Nul3%
-goto :eof
-
-:scanmsu
-expand.exe -d -f:*Windows*.psf "!repo!\!package!" %_Nul2% | findstr /i %arch%\.psf %_Nul3% && goto :eof
-if %_wlib% equ 1 !_wimlib! dir "!repo!\!package!" %_Nul2% | findstr /i %arch%\.mumx %_Nul3% && (call :checkmsu)
-if %_wlib% equ 0 dism.exe /English /List-Image /ImageFile:"!repo!\!package!" /Index:1 %_Nul2% | findstr /i %arch%\.mumx %_Nul3% && (call :checkmsu)
-goto :eof
-
-:checkmsu
-if not defined msg_mumx if %_embd% equ 0 (
-echo.
-echo ============================================================
-echo Checking LCU MumX version...
-echo ============================================================
-echo.
-)
-set msg_mumx=1
-set loc_mumx=1
-if exist "!_cabdir!\mum_x\*.mumx*" del /f /q "!_cabdir!\mum_x\*.mumx*" %_Nul1%
-if %_wlib% equ 1 !_wimlib! extract "!repo!\!package!" 1 *Windows*.mumx* --dest-dir="!_cabdir!\mum_x" --nullglob %_Null%
-if %_wlib% equ 0 for /f "tokens=1 delims=\" %%# in ('dism.exe /English /List-Image /ImageFile:"!repo!\!package!" /Index:1 ^| findstr /i /r "%arch%\.mumx"') do %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '!repo!\!package!' '%%#' '!_cabdir!\mum_x\%%#'"
-if exist "!_cabdir!\mum_x\*.mumx.???" for /f "tokens=* delims=" %%# in ('dir /b /on "!_cabdir!\mum_x\*.mumx.???"') do (
-if %_pwsh% equ 1 %_psc% "$bb = Get-Content '!_cabdir!\mum_x\%%#' -Encoding Byte -Total 216; if ('77 85 77 88' -eq $bb[208..211]) {$bb[215].ToString()} else {'1'}" | findstr 1 %_Nul1% || (set msumumx=1&set loc_mumx=2)
-if %_pwsh% equ 0 if %_wlib% equ 1 !_wimlib! info "!_cabdir!\mum_x\%%#" --header | findstr /i WIM_HDR_FLAG_COMPRESSION %_Nul1% || (set msumumx=1&set loc_mumx=2)
-)
-if exist "!_cabdir!\mum_x\*.mumx" for /f "tokens=* delims=" %%# in ('dir /b /on "!_cabdir!\mum_x\*.mumx"') do (
-if %_pwsh% equ 1 %_psc% "$bb = Get-Content '!_cabdir!\mum_x\%%#' -Encoding Byte -Total 8; $bb[7].ToString()" | findstr 1 %_Nul1% || (set msumumx=1&set loc_mumx=2)
-)
-if %_embd% equ 0 echo %package% [MumX v%loc_mumx%]
-goto :eof
-
-:igonline
-if %online%==0 goto :igoffline
-call :doupdate
-if %net35%==1 call :enablenet35
-goto :fin
-
-:igoffline
-if %offline%==0 goto :igwim
-call :doupdate
-if %net35%==1 call :enablenet35
-if %_offdu%==1 if not exist "!_cabdir!\cmd_dvd\#.tag" (
-  mkdir "!_cabdir!\cmd_dvd" %_Nul3%
-  copy /y nul "!_cabdir!\cmd_dvd\#.tag" %_Nul3%
-  call :doBootFiles "!cmd_dvd!"
-  if %UpdtBootFiles% equ 1 (
-  if exist "!mountdir!\Windows\Boot\EFI\winsipolicy.p7b" if exist "!cmd_dvd!\efi\microsoft\boot\winsipolicy.p7b" copy /y "!mountdir!\Windows\Boot\EFI\winsipolicy.p7b" "!cmd_dvd!\efi\microsoft\boot\" %_Nul3%
-  if exist "!mountdir!\Windows\Boot\EFI\CIPolicies\" if exist "!cmd_dvd!\efi\microsoft\boot\cipolicies\" xcopy /CERY "!mountdir!\Windows\Boot\EFI\CIPolicies" "!cmd_dvd!\efi\microsoft\boot\cipolicies\" %_Nul3%
-  )
-)
-if not defined isoupdate goto :fin
-if %_offdu%==1 if not exist "!_cabdir!\du\" (
-  mkdir "!_cabdir!\du" %_Nul3%
-  for %%i in (!isoupdate!) do expand.exe -r -f:* "!repo!\%%~i" "!_cabdir!\du" %_Nul1%
-  if %_build% geq 26100 if exist "!mountdir!\Windows\System32\ServicingCommon.dll" if not exist "!_cabdir!\du\ServicingCommon.dll" copy /y "!mountdir!\Windows\System32\ServicingCommon.dll" "!_cabdir!\du\" %_Nul3%
-  if %_build% geq 26100 if exist "!mountdir!\Windows\System32\migwiz\unbcl.dll" if not exist "!_cabdir!\du\unbcl.dll" copy /y "!mountdir!\Windows\System32\migwiz\unbcl.dll" "!_cabdir!\du\" %_Nul3%
-  if exist "!mountdir!\Windows\WinSxS\Manifests\*_microsoft-windows-winpe-oc-setup_*.manifest" (
-  if exist "!mountdir!\sources\setup.exe" if exist "!_cabdir!\du\setup.exe" del /f /q "!_cabdir!\du\setup.exe" %_Nul3%
-  if %_build% geq 26052 if exist "!mountdir!\sources\setuphost.exe" if exist "!_cabdir!\du\setuphost.exe" del /f /q "!_cabdir!\du\setuphost.exe" %_Nul3%
-  )
-  xcopy /CRUY "!_cabdir!\du" "!cmd_source!\" %_Nul3%
-  if exist "!_cabdir!\du\*.ini" xcopy /CRY "!_cabdir!\du\*.ini" "!cmd_source!\" %_Nul3%
-  for /f %%# in ('dir /b /ad "!_cabdir!\du\*-*" %_Nul6%') do if exist "!cmd_source!\%%#\*.mui" copy /y "!_cabdir!\du\%%#\*" "!cmd_source!\%%#\" %_Nul3%
-  if exist "!_cabdir!\du\replacementmanifests\" xcopy /CERY "!_cabdir!\du\replacementmanifests" "!cmd_source!\replacementmanifests\" %_Nul3%
-)
-if exist "!mountdir!\sources\setup.exe" if not exist "!mountdir!\Windows\WinSxS\Manifests\*_microsoft-windows-winpe-oc-setup_*.manifest" (
-  if not exist "!_cabdir!\du\" (
-  mkdir "!_cabdir!\du" %_Nul3%
-  for %%i in (!isoupdate!) do expand.exe -r -f:* "!repo!\%%~i" "!_cabdir!\du" %_Nul1%
-  )
-  if %_build% geq 26100 if exist "!mountdir!\Windows\System32\ServicingCommon.dll" if not exist "!_cabdir!\du\ServicingCommon.dll" copy /y "!mountdir!\Windows\System32\ServicingCommon.dll" "!_cabdir!\du\" %_Nul3%
-  if %_build% geq 26100 if exist "!mountdir!\Windows\System32\migwiz\unbcl.dll" if not exist "!_cabdir!\du\unbcl.dll" copy /y "!mountdir!\Windows\System32\migwiz\unbcl.dll" "!_cabdir!\du\" %_Nul3%
-  robocopy "!_cabdir!\du" "!mountdir!\sources" /XL /XX /XO %_Nul3%
-  if exist "!_cabdir!\du\*.ini" xcopy /CRY "!_cabdir!\du\*.ini" "!mountdir!\sources\" %_Nul3%
-)
-goto :fin
-
-:igwim
-if %wim%==0 goto :igdvd
-if "%indices%"=="*" set "indices="&for /L %%# in (1,1,!imgcount!) do set "indices=!indices! %%#"
-call :mount "%targetname%"
-if /i not "%targetname%"=="winre.wim" (if exist "!_work!\winre.wim" del /f /q "!_work!\winre.wim" %_Nul1%)
-if %WimCreateTime% equ 1 (
-cd /d "!targetpath!"
-call :wimTime "%targetname%"
-)
-goto :fin
-
-:igdvd
-if %dvd%==0 goto :fin
-for %%# in (%du_tmp%, %du_mig%) do (
-if exist "%SystemRoot%\temp\%%#" del /f /q "%SystemRoot%\temp\%%#" %_Nul3%
-)
-if "%indices%"=="*" set "indices="&for /L %%# in (1,1,!imgcount!) do set "indices=!indices! %%#"
-call :mount sources\install.wim
-if exist "!_work!\winre.wim" del /f /q "!_work!\winre.wim" %_Nul1%
-if %WimCreateTime% equ 1 (
-cd /d "!target!\sources"
-call :wimTime install.wim
-)
-set keep=0&set imgcount=%bootimg%&set "indices="&for /L %%# in (1,1,!imgcount!) do set "indices=!indices! %%#"
-call :mount sources\boot.wim
-if not defined isoupdate goto :dvdproceed
-echo.
-echo ============================================================
-echo Adding setup dynamic update^(s^)...
-echo ============================================================
-echo.
-mkdir "!_cabdir!\du" %_Nul3%
-for %%i in (!isoupdate!) do (
-echo %%~i
-expand.exe -r -f:* "!repo!\%%~i" "!_cabdir!\du" %_Nul1%
-)
-if %_build% geq 26100 if exist "%SystemRoot%\temp\ServicingCommon.dll" if not exist "!_cabdir!\du\ServicingCommon.dll" copy /y "%SystemRoot%\temp\ServicingCommon.dll" "!_cabdir!\du\" %_Nul3%
-if %_build% geq 26100 if exist "%SystemRoot%\temp\unbcl.dll" if not exist "!_cabdir!\du\unbcl.dll" copy /y "%SystemRoot%\temp\unbcl.dll" "!_cabdir!\du\" %_Nul3%
-if %uupboot%==0 (
-if exist "!_cabdir!\du\setup.exe" del /f /q "!_cabdir!\du\setup.exe" %_Nul3%
-if %_build% geq 26052 if exist "!_cabdir!\du\setuphost.exe" del /f /q "!_cabdir!\du\setuphost.exe" %_Nul3%
-)
-if %uupboot%==1 xcopy /CRUY "!_cabdir!\du" "!target!\sources\" %_Nul3%
-if %uupboot%==0 xcopy /CDRUY "!_cabdir!\du" "!target!\sources\" %_Nul3%
-if %uupboot%==0 for /f %%# in ('dir /b /a:-d "!_cabdir!\du\*.*" %_Nul6%') do call :du_fix %%#
-if exist "!_cabdir!\du\*.ini" xcopy /CRY "!_cabdir!\du\*.ini" "!target!\sources\" %_Nul3%
-for /f %%# in ('dir /b /ad "!_cabdir!\du\*-*" %_Nul6%') do if exist "!target!\sources\%%#\*.mui" copy /y "!_cabdir!\du\%%#\*" "!target!\sources\%%#\" %_Nul3%
-if exist "!_cabdir!\du\replacementmanifests\" xcopy /CERY "!_cabdir!\du\replacementmanifests" "!target!\sources\replacementmanifests\" %_Nul3%
-rmdir /s /q "!_cabdir!\du\" %_Nul3%
-
-:dvdproceed
-xcopy /CRY "!target!\efi\microsoft\boot\fonts" "!target!\boot\fonts\" %_Nul1%
-if %_DNF%==1 if exist "!target!\sources\sxs\*netfx3*.cab" (del /f /q "!target!\sources\sxs\*netfx3*.cab" %_Nul1%)
-cd /d "!target!\sources"
-for /f %%# in ('dir /b /a:-d install.wim') do set "_size=000000%%~z#"
-cd /d "!_work!"
-if "%_size%" lss "0000004194304000" set wim2swm=0
-if %wim2esd%==0 if %wim2swm%==0 goto :fin
-if %wim2esd%==0 if %wim2swm%==1 goto :swm
-echo.
-echo ============================================================
-echo Converting install.wim to install.esd ...
-echo ============================================================
-cd /d "!target!"
-for /f "tokens=2 delims=: " %%# in ('dism.exe /english /get-wiminfo /wimfile:"sources\install.wim" ^| find /i "Index"') do set imgcount=%%#
-if %_wlib% equ 1 (
-echo.
-!_wimlib! export sources\install.wim all sources\install.esd --compress=LZMS --solid
-call set errcode=!errorlevel!
-) else (
-if %_all% equ 0 for /L %%# in (1,1,%imgcount%) do %_dism2%:"!_cabdir!" /Export-Image /SourceImageFile:sources\install.wim /SourceIndex:%%# /DestinationImageFile:sources\install.esd /Compress:Recovery
-if %_all% equ 1 %_dism2%:"!_cabdir!" /Export-Image /SourceImageFile:sources\install.wim /All /DestinationImageFile:sources\install.esd /Compress:Recovery
-call set errcode=!errorlevel!
-)
-if %errcode% equ 0 (if exist "sources\install.esd" del /f /q sources\install.wim %_Nul1%) else (del /f /q sources\install.esd %_Nul3%)
-cd /d "!_work!"
-goto :fin
-
-:swm
-echo.
-echo ============================================================
-echo Splitting install.wim into install.swm^(s^)...
-echo ============================================================
-cd /d "!target!"
-if %_wlib% equ 1 (
-echo.
-!_wimlib! split sources\install.wim sources\install.swm 3500
-call set errcode=!errorlevel!
-) else (
-%_dism2%:"!_cabdir!" /Split-Image /ImageFile:sources\install.wim /SWMFile:sources\install.swm /FileSize:3500
-call set errcode=!errorlevel!
-)
-if %errcode% equ 0 (if exist "sources\install*.swm" del /f /q sources\install.wim %_Nul1%) else (del /f /q sources\install*.swm %_Nul3%)
-cd /d "!_work!"
-goto :fin
-
-:du_fix
-if /i not %~x1==.dll if /i not %~x1==.exe if /i not %~x1==.sys goto :eof
-set "_fil1=!_cabdir!\du\%1"
-set "_fil2=!target!\sources\%1"
-if not exist "!_fil2!" goto :eof
-set _ver1s=0&set _ver2s=0
-set "cfil1=!_fil1:\=\\!"
-set "cfil2=!_fil2:\=\\!"
-if %_cwmi% equ 1 (
-for /f "tokens=5 delims==." %%a in ('wmic datafile where "name='!cfil1!'" get Version /value ^| find "="') do set /a "_ver1s=%%a"
-for /f "tokens=5 delims==." %%a in ('wmic datafile where "name='!cfil2!'" get Version /value ^| find "="') do set /a "_ver2s=%%a"
-)
-if %_cwmi% equ 0 (
-for /f "tokens=4 delims=." %%a in ('%_psc% "([WMI]'CIM_DataFile.Name=''!cfil1!''').Version"') do set /a "_ver1s=%%a"
-for /f "tokens=4 delims=." %%a in ('%_psc% "([WMI]'CIM_DataFile.Name=''!cfil2!''').Version"') do set /a "_ver2s=%%a"
-)
-if %_ver1s% gtr %_ver2s% copy /y "!_fil1!" "!target!\sources\" %_Nul3%
-goto :eof
-
-:wimTime
-if %_pwsh% equ 0 goto :eof
-set "_wimfile=%~1"
-if exist "wim.xml" del /f /q wim.xml
-!_wimlib! info "%_wimfile%" --extract-xml wim.xml
-if not exist "wim.xml" goto :eof
-echo.
-echo ============================================================
-echo Modifying %_wimfile% image creation time ...
-echo ============================================================
-echo.
-if %keep%==1 (
-  for /f "tokens=2 delims=: " %%# in ('dism.exe /english /get-wiminfo /wimfile:"%_wimfile%" ^| find /i "Index"') do set imgcount=%%#
-  set "indices="&for /L %%# in (1,1,!imgcount!) do set "indices=!indices! %%#"
-)
-for %%# in (%indices%) do (
-  for /f "tokens=1,2" %%A in ('%_psc% "$x = [xml](Get-Content 'wim.xml'); $d = ($x.WIM.IMAGE | where { $_.INDEX -eq %%# }).LASTMODIFICATIONTIME; echo ($d.HIGHPART+' '+$d.LOWPART)"') do (call set "HIGHPART=%%A"&call set "LOWPART=%%B")
-  !_wimlib! info "%_wimfile%" %%# --image-property CREATIONTIME/HIGHPART=!HIGHPART! --image-property CREATIONTIME/LOWPART=!LOWPART! %_Nul1%
-)
-if exist "wim.xml" del /f /q wim.xml
-goto :eof
-
-:extract
-set _bit=%arch%
-if /i %arch%==arm64 set _bit=arm
-if /i %arch%==x86 (set efifile=bootia32.efi&set sss=x86) else if /i %arch%==x64 (set efifile=bootx64.efi&set sss=amd64) else (set efifile=bootaa64.efi&set sss=arm64)
-if %_embd% equ 0 call :cleaner
-if not exist "!_cabdir!\" mkdir "!_cabdir!"
-if not exist "!_cabdir!\LCUmum\" mkdir "!_cabdir!\LCUmum"
-if not exist "!_cabdir!\LCUwpe\" mkdir "!_cabdir!\LCUwpe"
-if not exist "!_cabdir!\LCUall\" mkdir "!_cabdir!\LCUall"
-if not exist "!_cabdir!\LCUbase\" mkdir "!_cabdir!\LCUbase"
-if %online%==0 if %stcexp%==0 if %_build% geq 22000 if exist "%SysPath%\ucrtbase.dll" call :get_dll dpx
-if %online%==0 if %stcexp%==0 if %_build% lss 17763 if %winbuild% geq 22621 call :get_dll dpx
-if %online%==0 if %LCUmsuExpand% equ 1 if %_build% geq 22621 if %winbuild% geq 9600 (
-if %_build% geq 26052 call :get_dll UpdateCompression
-if %_build% lss 26052 set psfwim=1
-)
-if %online%==0 if %LCUmsuExpand% equ 1 if %_build% geq 22621 (
-if exist "!_cabdir!\UpdateCompression.dll" (set psfwim=1&set "_delta=!_cabdir!\UpdateCompression.dll")
-if not exist "!_cabdir!\UpdateCompression.dll" (if exist "%SysPath%\UpdateCompression.dll" set psfwim=1)
-)
-if %psfnet% equ 0 set psfwim=0
-if exist "!repo!\*.AggregatedMetadata*.cab" if exist "!repo!\*Windows1*-KB*%arch%*.psf" (
-if %_build% geq 21382 if exist "!repo!\*Windows1*-KB*%arch%*.cab" set _reMSU=1
-if %_build% geq 22621 if exist "!repo!\*Windows1*-KB*%arch%*.wim" set _reMSU=1
-)
-if %_reMSU% equ 1 call :uups_msu
-call :detector
-if %_cab% neq 0 (
-set msuchk=0&set count=0
-if %online%==0 if exist "!repo!\*defender-dism*%_bit%*.cab" for /f "tokens=* delims=" %%# in ('dir /b "!repo!\*defender-dism*%_bit%*.cab"') do (set "package=%%#"&call :cab0)
-if exist "!repo!\*Windows1*-KB*%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.cab"') do (set "package=%%#"&set "dest=%%~n#"&call :cab1)
-)
-if %_msu% neq 0 (
-echo.
-if %_embd% equ 0 (
-echo ============================================================
-echo Extracting files from .msu files...
-echo ============================================================
-echo.
-)
-set msuchk=1&set count=0&set msucab=&set uuppkg=&set _rcu=
-for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.msu"') do (set "package=%%#"&set "dest=%%~n#"&call :cab1)
-)
-if %_sum%==0 (echo.&echo All applicable updates are detected as installed&goto :eof)
-echo.
-if %_embd% equ 0 (
-echo ============================================================
-echo Extracting files from update containers ^(cab/wim^)...
-echo *** This will require some disk space, please be patient ***
-echo ============================================================
-echo.
-)
-cd /d "!_cabdir!"
-set _sum=0
-if %online%==0 if exist "!repo!\*defender-dism*%_bit%*.cab" for /f "tokens=* delims=" %%# in ('dir /b "!repo!\*defender-dism*%_bit%*.cab"') do (call set /a _sum+=1)
-if exist "!repo!\*Windows1*-KB*%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.cab"') do (call set /a _sum+=1)
-if %psfwim% equ 1 if exist "!_cabdir!\*Windows1*-KB*%arch%*.wim" for /f "tokens=* delims=" %%# in ('dir /b /on "!_cabdir!\*Windows1*-KB*%arch%*.wim"') do (call set /a _sum+=1)
-if %psfwim% equ 1 if exist "!repo!\RCU-*-*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\RCU-*-*.cab"') do (call set /a _sum+=1)
-set count=0&set isoupdate=&set tmpcmp=
-if %online%==0 if exist "!repo!\*defender-dism*%_bit%*.cab" for /f "tokens=* delims=" %%# in ('dir /b "!repo!\*defender-dism*%_bit%*.cab"') do (set "package=%%#"&set "dest=%%~n#"&call :cab2)
-if exist "!repo!\*Windows1*-KB*%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.cab" ^| findstr /i /v /c:"_inout.cab"') do (set "pkgn=%%~n#"&set "package=%%#"&set "dest=%%~n#"&call :cab2)
-if exist "!repo!\Windows1*-KB*%arch%_inout.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\Windows1*-KB*%arch%_inout.cab"') do (set "pkgn=%%~n#"&set "package=%%#"&set "dest=%%~n#"&call :cab2)
-if %psfwim% equ 1 if exist "!_cabdir!\*Windows1*-KB*%arch%*.wim" for /f "tokens=* delims=" %%# in ('dir /b /on "!_cabdir!\*Windows1*-KB*%arch%*.wim"') do (set "pkgn=%%~n#"&set "package=%%#"&set "dest=%%~n#"&call :psfx2)
-if %psfwim% equ 1 if exist "!repo!\RCU-*-*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\RCU-*-*.cab"') do (set "pkgn=%%~n#"&set "package=%%#"&set "dest=%%~n#"&call :cab3)
-goto :eof
-
-:cab0
-if %wimfiles% equ 1 goto :eof
-set "mumtarget=!target!"
-call :defender_check
-if %_skpp% equ 1 if %_skpd% equ 1 (set /a _cab-=1)
-goto :eof
-
-:cab1
-:: for /f "tokens=2 delims=-" %%V in ('echo "!package!"') do set kb=%%V
-set kb=
-set tn=2
-:startcabLoop
-for /f "tokens=%tn% delims=-" %%A in ('echo !package!') do (
-  if not errorlevel 1 (
-    echo %%A|findstr /i /b KB %_Nul1% && (set kb=%%A&goto :endcabLoop)
-    set /a tn+=1
-    goto :startcabLoop
-  ) else (
-    goto :endcabLoop
-  )
-)
-:endcabLoop
-if "%kb%"=="" goto :eof
-if %wimfiles% equ 1 goto :cabproceed
-for %%# in (
-Package_for_%kb%~
-%mumpkgs%
-) do if exist "!target!\Windows\Servicing\packages\%%#*.mum" (
-set "mumcheck=!target!\Windows\Servicing\packages\%%#*.mum"
-set "pkgcheck=%%#"
-call :mumversion !pkgcheck:~0,14!
-if !skip!==1 (set /a _sum-=1&if %msuchk% equ 1 (set /a _msu-=1&goto :eof) else (set /a _cab-=1&goto :eof))
-)
-:cabproceed
-if %msuchk% equ 0 goto :eof
-set uupmsu=0
-set msuwim=0
-cd /d "!repo!"
-expand.exe -d -f:*Windows*.psf !package! %_Nul2% | findstr /i %arch%\.psf %_Nul3% && (set uupmsu=1&set msuwim=2)
-if %uupmsu% equ 0 if %_build% geq 21382 (
-if %_wlib% equ 1 !_wimlib! dir !package! %_Nul2% | findstr /i %arch%\.psf %_Nul3% && (set uupmsu=1&set msuwim=1)
-if %_wlib% equ 0 dism.exe /English /List-Image /ImageFile:!package! /Index:1 %_Nul2% | findstr /i %arch%\.psf %_Nul3% && (set uupmsu=1&set msuwim=1)
-)
-set kbcab=
-if %uupmsu% equ 0 for /f "tokens=2 delims=: " %%# in ('expand.exe -d -f:*Windows*.cab !package! %_Nul6% ^| findstr /i %kb%') do set kbcab=%%#
-if /i "%kbcab%"=="No" if %uupmsu% equ 0 for /f "tokens=2 delims=: " %%# in ('expand.exe -d -f:SSU-*.cab !package! %_Nul6% ^| findstr /i %kb%') do set kbcab=%%#
-cd /d "!_work!"
-set /a count+=1
-if %uupmsu% equ 1 (
-goto :msu1
-)
-if %_embd% equ 0 (
-set "msucab=!msucab! %kbcab%"
-) else (
-findstr /i /m "%kbcab%" cabmsu.txt %_Nul3% || echo %kbcab%>>cabmsu.txt
-if exist "!repo!\%kbcab%" goto :eof
-)
-echo %count%/%_msu%: %package%
-%_exp% -f:*Windows*.cab "!repo!\!package!" "!repo!" %_Null%
-set _sfn=%package:~0,-4%.cab
-if not exist "!repo!\%kbcab%" (
-mkdir "!_cabdir!\check"
-%_exp% -f:SSU-*%arch%*.cab "!repo!\!package!" "!_cabdir!\check" %_Null%
-for /f %%# in ('dir /b "!_cabdir!\check\*.cab"') do move /y "!_cabdir!\check\%%#" "!repo!\%_sfn%" %_Nul3%
-set "tmpssu=!tmpssu! %_sfn%"
-rmdir /s /q "!_cabdir!\check\"
-)
-goto :eof
-
-:msu1
-cd /d "!_cabdir!"
-if %_embd% equ 0 if exist "%dest%\" rmdir /s /q "%dest%\" %_Nul3%
-if not exist "%dest%\chck\" mkdir "%dest%\chck"
-if %msuwim% equ 1 if %_build% geq 26052 if %online%==0 (
-if %_wlib% equ 1 !_wimlib! extract "!repo!\!package!" 1 *.AggregatedMetadata*.cab --dest-dir="%dest%\chck" %_Nul3%
-if %_wlib% equ 0 for /f "tokens=1 delims=\" %%# in ('dism.exe /English /List-Image /ImageFile:"!repo!\!package!" /Index:1 ^| findstr /i /r ".*AggregatedMetadata\.cab"') do %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '!repo!\!package!' '%%#' '%dest%\chck\%%#'"
-if not exist "%dest%\chck\*AggregatedMetadata.cab" dism.exe /English /Apply-Image /ImageFile:"!repo!\!package!" /Index:1 /ApplyDir:"%dest%\chck" /NoAcl:all %_Null%
-for /f "tokens=* delims=" %%# in ('dir /b /on "%dest%\chck\*AggregatedMetadata.cab" %_Nul6%') do (%_exp% -f:HotpatchCompDB*.cab "%dest%\chck\%%#" "%dest%\chck" %_Null%)
-)
-if exist "%dest%\chck\HotpatchCompDB*.cab" (
-echo Not Supported: %package% [HotPatchUpdate]
-rmdir /s /q "%dest%\chck\" %_Nul3%
-goto :eof
-)
-echo %count%/%_msu%: %package% [Combined UUP]
-if %msuwim% equ 2 (
-%_exp% -f:*Windows*.cab "!repo!\!package!" "%dest%\chck" %_Null%
-%_exp% -f:SSU-*%arch%*.cab "!repo!\!package!" "%dest%\chck" %_Null%
-)
-if %msuwim% equ 1 if not exist "%dest%\chck\*.wim" (
-if %_wlib% equ 1 !_wimlib! extract "!repo!\!package!" 1 SSU-*%arch%*.cab RCU-*%arch%*.cab *Windows*.wim --dest-dir="%dest%\chck" --nullglob %_Null%
-if %_wlib% equ 0 for /f "tokens=1 delims=\" %%# in ('dism.exe /English /List-Image /ImageFile:"!repo!\!package!" /Index:1 ^| findstr /i /r "SSU-.* RCU-.* %arch%\.wim"') do %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '!repo!\!package!' '%%#' '%dest%\chck\%%#'"
-if not exist "%dest%\chck\*.wim" dism.exe /English /Apply-Image /ImageFile:"!repo!\!package!" /Index:1 /ApplyDir:"%dest%\chck" /NoAcl:all %_Null%
-)
-if %msuwim% equ 1 if %psfwim% equ 1 if not exist "%dest%\chck\*Windows*.psf" (
-if %_wlib% equ 1 !_wimlib! extract "!repo!\!package!" 1 *Windows*.psf --dest-dir="%dest%\chck" %_Null%
-if %_wlib% equ 0 for /f "tokens=1 delims=\" %%# in ('dism.exe /English /List-Image /ImageFile:"!repo!\!package!" /Index:1 ^| findstr /i /r "%arch%\.psf"') do %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '!repo!\!package!' '%%#' '%dest%\chck\%%#'"
-if not exist "%dest%\chck\*.psf" dism.exe /English /Apply-Image /ImageFile:"!repo!\!package!" /Index:1 /ApplyDir:"%dest%\chck" /NoAcl:all %_Null%
-)
-if exist "%dest%\chck\*Windows*.psf" (
-if %psfwim% equ 1 move /y "%dest%\chck\*Windows*.psf" "!_cabdir!\" %_Nul3%
-del /f /q "%dest%\chck\*.psf" %_Null%
-)
-for /f "tokens=* delims=" %%# in ('dir /b /on "%dest%\chck\*Windows1*-KB*.*"') do set "compkg=%%#
-if %msuwim% equ 2 (
-%_exp% -f:update.mum "%dest%\chck\%compkg%" "%dest%" %_Null%
-%_exp% -f:%sss%_microsoft-updatetargeting-*os_*.manifest "%dest%\chck\%compkg%" "%dest%" %_Null%
-)
-if %msuwim% equ 1 (
-if %_wlib% equ 1 !_wimlib! extract "%dest%\chck\%compkg%" 1 update.mum %sss%_microsoft-updatetargeting-*os_*.manifest --dest-dir="%dest%" --nullglob %_Nul3%
-if %_wlib% equ 0 for /f "tokens=1 delims=\" %%# in ('dism.exe /English /List-Image /ImageFile:"%dest%\chck\%compkg%" /Index:1 ^| findstr /i /r "update.mum %sss%_microsoft-updatetargeting-.*os_"') do %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '%dest%\chck\%compkg%' '%%#' '%dest%\%%#'"
-)
-if %msuwim% equ 1 if not exist "%dest%\update.mum" (
-mkdir %_drv%\_tWIM %_Nul3%
-dism.exe /English /Apply-Image /ImageFile:"%dest%\chck\%compkg%" /Index:1 /ApplyDir:"%_drv%\_tWIM" /NoAcl:all %_Null%
-copy /y "%_drv%\_tWIM\update.mum" "%dest%\" %_Nul3%
-copy /y "%_drv%\_tWIM\%sss%_microsoft-updatetargeting-*os_*.manifest" "%dest%\" %_Nul3%
-rmdir /s /q %_drv%\_tWIM\ %_Nul3%
-)
-if exist "%_drv%\_tWIM\" (
-mkdir %_drv%\_del286 %_Null%
-robocopy %_drv%\_del286 %_drv%\_tWIM /MIR %_Null%
-rmdir /s /q %_drv%\_del286\ %_Null%
-rmdir /s /q %_drv%\_tWIM\ %_Nul3%
-)
-if exist "%dest%\chck\RCU-*baseless*.*" del /f /q "%dest%\chck\RCU-*baseless*.*" %_Nul3%
-if exist "%dest%\chck\RCU-*%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "%dest%\chck\RCU-*%arch%*.cab"') do (
-set _rcu=%kb%
-%_exp% -f:update.mum "%dest%\chck\%%#" "%dest%\chck" %_Null%
-%_exp% -f:%sss%_microsoft-updatetargeting-*os_*.manifest "%dest%\chck\%%#" "%dest%" %_Null%
-call :chklcu "%dest%\chck" Package_for_RevisedFix
-if %psfwim% equ 1 set "compkg=%%#"&call :uuprcu
-)
-if exist "%dest%\chck\SSU-*%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "%dest%\chck\SSU-*%arch%*.cab"') do (set "compkg=%%#"&call :uupssu)
-if %msuwim% equ 1 if %psfwim% equ 1 (
-move /y "%dest%\chck\*.wim" "!_cabdir!\" %_Nul3%
-)
-rmdir /s /q "%dest%\chck\" %_Nul3%
-set msu_%dest%=1
-findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% && (
-call :chklcu "%dest%" Package_for_RollupFix
-)
-cd /d "!_work!"
-goto :eof
-
-:cab2
-if %_embd% equ 0 if exist "%dest%\" rmdir /s /q "%dest%\" %_Nul3%
-if not exist "%dest%\" mkdir "%dest%"
-set /a count+=1
-mkdir "checker"
-%_exp% -f:update.mum "!repo!\!package!" "checker" %_Null%
-if not exist "checker\update.mum" (
-%_exp% -f:*defender*.xml "!repo!\!package!" "checker" %_Null%
-if exist "checker\*defender*.xml" (
-  echo %count%/%_sum%: %package%
-  %_exp% -f:* "!repo!\!package!" "%dest%" %_Null%
-) else (
-  echo %count%/%_sum%: %package% [Setup DU]
-  set isoupdate=!isoupdate! !package!
-  )
-rmdir /s /q "checker\" %_Nul3%
-goto :eof
-)
-for /f "tokens=2 delims=-" %%V in ('echo %pkgn%') do set pkgid=%%V
-%_exp% -f:*.psf.cix.xml "!repo!\!package!" "checker" %_Null%
-if exist "checker\*.psf.cix.xml" (
-if not exist "!repo!\%pkgn%.psf" if not exist "!repo!\*%pkgid%*%arch%*.psf" (
-  echo %count%/%_sum%: %package% / PSF file is missing
-  rmdir /s /q "checker\" %_Nul3%
-  goto :eof
-  )
-if %psfnet% equ 0 if %psfcpp% equ 0 (
-  echo %count%/%_sum%: %package% / PSFExtractor is not available
-  rmdir /s /q "checker\" %_Nul3%
-  goto :eof
-  )
-set psf_%pkgn%=1
-)
-findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% && (
-call :chklcu "checker" Package_for_RollupFix
-)
-%_exp% -f:toc.xml "!repo!\!package!" "checker" %_Null%
-if exist "checker\toc.xml" (
-echo %count%/%_sum%: %package% [Combined]
-%_exp% -f:* "!repo!\!package!" "%dest%" %_Null%
-if exist "%dest%\SSU-*%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "%dest%\SSU-*%arch%*.cab"') do (set "compkg=%%#"&call :inrenssu)
-if exist "%dest%\Windows1*-KB*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "%dest%\Windows1*-KB*.cab"') do (set "compkg=%%#"&call :inrenupd)
-rmdir /s /q "%dest%\" %_Nul3%
-rmdir /s /q "checker\" %_Nul3%
-goto :eof
-)
-set _extsafe=0
-set "_type="
-findstr /i /m "Package_for_SafeOSDU" "checker\update.mum" %_Nul3% && set "_type=[SafeOS DU]"
-if not defined _type if %_build% geq 17763 findstr /i /m "WinPE" "checker\update.mum" %_Nul3% && (
-%_Nul3% findstr /i /m "Edition\"" "checker\update.mum"
-if errorlevel 1 (set "_type=[WinPE]"&set _extsafe=1)
-)
-if not defined _type set _extsafe=1
-if %_extsafe%==1 if not defined _type (
-%_exp% -f:*_microsoft-windows-sysreset_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-sysreset_*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[SafeOS DU]"
-)
-if %_extsafe%==1 if not defined _type (
-%_exp% -f:*_microsoft-windows-winpe_tools_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-winpe_tools_*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[SafeOS DU]"
-)
-if %_extsafe%==1 if not defined _type (
-%_exp% -f:*_microsoft-windows-winre-tools_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-winre-tools_*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[SafeOS DU]"
-)
-if %_extsafe%==1 if not defined _type (
-%_exp% -f:*_microsoft-windows-i..dsetup-rejuvenation_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-i..dsetup-rejuvenation_*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[SafeOS DU]"
-)
-if not defined _type (
-findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% && set "_type=[LCU]"
-)
-if not defined _type (
-findstr /i /m "Package_for_WindowsExperienceFeaturePack" "checker\update.mum" %_Nul3% && set "_type=[UX FeaturePack]"
-)
-if not defined _type (
-%_exp% -f:*_microsoft-windows-servicingstack_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-servicingstack_*.manifest" (
-  set "_type=[SSU]"
-  call :chkssu "checker"
-  )
-)
-if not defined _type (
-%_exp% -f:*_netfx4*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_netfx4*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[NetFx]"
-)
-if not defined _type (
-%_exp% -f:*_microsoft-windows-s..boot-firmwareupdate_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-s..boot-firmwareupdate_*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[SecureBoot]"
-)
-set /a _fixSV=%_build%+1
-if not defined _type if %_build% geq 18362 (
-%_exp% -f:microsoft-windows-*enablement-package~*.mum "!repo!\!package!" "checker" %_Null%
-call :EKB1 "checker" _type [Enablement]
-)
-call :EKB2 "checker"
-if %_build% geq 18362 if exist "checker\*enablement-package*.mum" (
-%_exp% -f:*_microsoft-windows-e..-firsttimeinstaller_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-e..-firsttimeinstaller_*.manifest" set "_type=[Enablement / EdgeChromium]"
-)
-if not defined _type (
-%_exp% -f:*_microsoft-windows-e..-firsttimeinstaller_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-e..-firsttimeinstaller_*.manifest" set "_type=[EdgeChromium]"
-)
-if not defined _type (
-%_exp% -f:*_adobe-flash-for-windows_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_adobe-flash-for-windows_*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[Flash]"
-)
-if not defined _type (
-expand.exe -f:*_microsoft-windows-m..update-genuineintel_*.manifest "!repo!\!package!" "checker" %_Null%
-expand.exe -f:*_microsoft-windows-m..update-authenticamd_*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-windows-m..update-*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[Microcode]"
-)
-if not defined _type (
-expand.exe -f:*_microsoft-onecore-c..dexperiencehost-api_*.manifest "!repo!\!package!" "checker" %_Null%
-expand.exe -f:*_microsoft-updatetar..dowsoobe-*.manifest "!repo!\!package!" "checker" %_Null%
-expand.exe -f:*_microsoft-updatetargeting-windowsoobe_*.manifest "!repo!\!package!" "checker" %_Null%
-expand.exe -f:*_microsoft-windows-oobe-*.manifest "!repo!\!package!" "checker" %_Null%
-expand.exe -f:*_microsoft-windows-shell-oobe*.manifest "!repo!\!package!" "checker" %_Null%
-if exist "checker\*_microsoft-*.manifest" findstr /i /m "Package_for_RollupFix" "checker\update.mum" %_Nul3% || set "_type=[OOBE]"
-)
-echo %count%/%_sum%: %package% %_type%
-if not exist "%dest%\update.mum" %_exp% -f:* "!repo!\!package!" "%dest%" %_Null% || (
-  rmdir /s /q "%dest%\" %_Nul3%
-  set directcab=!directcab! !package!
-)
-if exist "%dest%\*cablist.ini" %_exp% -f:* "%dest%\*.cab" "%dest%" %_Null% || (
-  rmdir /s /q "%dest%\" %_Nul3%
-  set directcab=!directcab! !package!
-)
-if exist "%dest%\*cablist.ini" (
-  del /f /q "%dest%\*cablist.ini" %_Nul3%
-  del /f /q "%dest%\*.cab" %_Nul3%
-)
-set _sbst=0
-if defined psf_%pkgn% (
-if not exist "%dest%\express.psf.cix.xml" for /f %%# in ('dir /b /a:-d "%dest%\*.psf.cix.xml"') do rename "%dest%\%%#" express.psf.cix.xml %_Nul3%
-subst %_sdr% "!_cabdir!" %_Nul3% && set _sbst=1
-if !_sbst! equ 1 pushd %_sdr%
-if not exist "!package!" (
-  copy /y "!repo!\%pkgn%.*" . %_Nul3%
-  if not exist "%pkgn%.psf" for /f %%# in ('dir /b /a:-d "!repo!\*%pkgid%*%arch%*.psf"') do copy /y "!repo!\%%#" %pkgn%.psf %_Nul3%
-  )
-if %psfcpp% equ 0 (
-  %_Nul3% %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':cabpsf\:.*';iex ($f[1]);P '%package%'"
-  )
-if %psfcpp% equ 1 (
-  copy /y "!_exe!" . %_Nul3%
-  PSFExtractor.exe !package! %_Null%
-  )
-dir /b /ad "%dest%\*_microsoft*" %_Null% || (
-  echo Error: failed to extract PSF update
-  rmdir /s /q "%dest%\" %_Nul3%
-  set psf_%pkgn%=
-  )
-if !_sbst! equ 1 popd
-if !_sbst! equ 1 subst %_sdr% /d %_Nul3%
-)
-rmdir /s /q "checker\" %_Nul3%
-goto :eof
-
-:psfx2
-if %_embd% equ 0 if exist "%dest%\" rmdir /s /q "%dest%\" %_Nul3%
-if not exist "%dest%\" mkdir "%dest%"
-set "pkgm=nein"
-if exist "!repo!\*%pkgn%*.msu" (
-for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*%pkgn%*.msu"') do set "pkgm=%%~n#"
-) else if defined _rcu (
-if exist "!repo!\*%_rcu%*.msu" for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*%_rcu%*.msu"') do set "pkgm=%%~n#"
-)
-set msu_%pkgm%=
-set psfx_%pkgn%=1
-set /a count+=1
-echo %count%/%_sum%: %package% [LCU]
-dism.exe /English /Apply-Image /ImageFile:"!_cabdir!\%package%" /Index:1 /ApplyDir:"%dest%" /NoAcl:all %_Null%
-if not exist "%dest%\express.psf.cix.xml" for /f %%# in ('dir /b /a:-d "%dest%\*.psf.cix.xml"') do rename "%dest%\%%#" express.psf.cix.xml %_Nul3%
-set _sbst=0
-subst %_sdr% "!_cabdir!" %_Nul3% && set _sbst=1
-if !_sbst! equ 1 pushd %_sdr%
-%_Nul3% %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':cabpsf\:.*';iex ($f[1]);P '%package%' '%_delta%'"
-dir /b /ad "%dest%\*_microsoft*" %_Null% || (
-  echo Error: failed to extract PSF WIM update
-  copy /y "%dest%\update.mum" . %_Nul3%
-  copy /y "%dest%\%sss%_microsoft-updatetargeting-*os_*.manifest" . %_Nul3%
-  rmdir /s /q "%dest%\" %_Nul3%
-  mkdir "%dest%" %_Nul3%
-  move /y "update.mum" "%dest%\" %_Nul3%
-  move /y "%sss%_microsoft-updatetargeting-*os_*.manifest" "%dest%\" %_Nul3%
-  set psfx_%pkgn%=
-  set msu_%pkgm%=1
-  )
-if !_sbst! equ 1 popd
-if !_sbst! equ 1 subst %_sdr% /d %_Nul3%
-for /f "tokens=5-8 delims==. " %%H in ('findstr /i Package_for_RollupFix "%dest%\update.mum"') do set "cver=%%~H.%%I.%%J.%%K
-for /f "tokens=2 delims=-" %%V in ('echo %dest%') do set kbn=%%V
-findstr /i Baseline "%dest%\update.mum" %_Nul1% && (
-set "basekbn=!basekbn! %kbn%"
-set "basepkg=!basepkg! Package_for_RollupFix~%_Pkt%~%sss%~~%cver%"
-)
-goto :eof
-
-:cab3
-if %_embd% equ 0 if exist "%dest%\" rmdir /s /q "%dest%\"
-if not exist "%dest%\" mkdir "%dest%"
-set /a count+=1
-:: mkdir "checker"
-:: %_exp% -f:update.mum "!repo!\!package!" "checker" %_Null%
-:: call :chklcu "checker" Package_for_RevisedFix
-set "_type=[RCU]"
-echo %count%/%_sum%: %package% %_type%
-set cab_%pkgn%=1
-if not exist "%dest%\update.mum" %_exp% -f:* "!repo!\!package!" "%dest%" %_Null% || (
-  rmdir /s /q "%dest%\" %_Nul3%
-  set directcab=!directcab! !package!
-  goto :eof
-)
-:: rmdir /s /q "checker\" %_Nul3%
-goto :eof
-
-:vrpad
-set cuvr=%1
-       if %cuvr% lss 10 (set cuvr=0000%cuvr%
-) else if %cuvr% lss 100 (set cuvr=000%cuvr%
-) else if %cuvr% lss 1000 (set cuvr=00%cuvr%
-) else if %cuvr% lss 10000 (set cuvr=0%cuvr%
-)
-goto :eof
-
-:chklcu
-set /a c_num+=1
-set kbvr=0
-set kbnm=%2
-for /f "tokens=5-8 delims==. " %%H in ('findstr /i %kbnm% "%~1\update.mum"') do set "kbvr=%%I"&set "cver=%%~H.%%I.%%J.%%K
-if %_build% geq 22621 (
-if not exist "!_cabdir!\LCUmum\%kbnm%~%_Pkt%~%sss%~~%cver%.mum" copy /y "%~1\update.mum" "!_cabdir!\LCUmum\%kbnm%~%_Pkt%~%sss%~~%cver%.mum" %_Nul1%
-)
-call :vrpad %kbvr%
-set copyLCU=0
-if %_build% geq 26052 (
-if %online%==1 set copyLCU=1
-if %online%==0 if %LCUmsuExpand% neq 1 set copyLCU=1
-)
-if %copyLCU% equ 1 (
-if not exist "!_cabdir!\LCUall\*Windows*%kb%*.msu" if not exist "!_cabdir!\LCUall\%cuvr%-!package!" (
-  copy /y "!repo!\!package!" "!_cabdir!\LCUall\%cuvr%-!package!" %_Nul1%
-  )
-if %u_msulcu% equ 9 if not exist "!_cabdir!\LCUbase\%cuvr%-!package!" echo !package! |findstr /i /r "KB5043080 KB5068181 KB5122055" %_Nul1% && (
-  copy /y "!repo!\!package!" "!_cabdir!\LCUbase\%cuvr%-!package!" %_Nul1%
-  )
-)
-if %online%==0 if %_build% geq 26052 if %pe_lcu% equ 1 if %copyLCU% equ 0 (
-if not exist "!_cabdir!\LCUwpe\*Windows*%kb%*.msu" if not exist "!_cabdir!\LCUwpe\%cuvr%-!package!" (
-  copy /y "!repo!\!package!" "!_cabdir!\LCUwpe\%cuvr%-!package!" %_Nul1%
-  )
-)
-if %kbvr% geq %c_ver% (
-set "c_ver=%kbvr%"
-set "c_pkg=%package%"
-) else (
-goto :eof
-)
-copy /y "%~1\update.mum" %SystemRoot%\temp\ %_Nul1%
-call :datemum isodate isotime
-goto :eof
-
-:chkssu
-if %_build% leq 10586 exit /b
-set latest=0
-set chvr_aa=0
-set chvr_bl=0
-set chvr_mj=0
-set chvr_mn=0
-for /f "tokens=5-8 delims==. " %%H in ('findstr /i Package_for_ "%~1\update.mum"') do set "chvr_aa=%%~H"&set "chvr_bl=%%I"&set "chvr_mj=%%J"&set "chvr_mn=%%K
-if %chvr_aa% gtr %ssvr_aa% set latest=1
-if %chvr_aa% equ %ssvr_aa% if %chvr_bl% gtr %ssvr_bl% set latest=1
-if %chvr_aa% equ %ssvr_aa% if %chvr_bl% equ %ssvr_bl% if %chvr_mj% gtr %ssvr_mj% set latest=1
-if %chvr_aa% equ %ssvr_aa% if %chvr_bl% equ %ssvr_bl% if %chvr_mj% equ %ssvr_mj% if %chvr_mn% gtr %ssvr_mn% set latest=1
-if %latest% equ 1 (
-set "s_pkg=%package%"
-set ssvr_aa=%chvr_aa%
-set ssvr_bl=%chvr_bl%
-set ssvr_mj=%chvr_mj%
-set ssvr_mn=%chvr_mn%
-)
-goto :eof
-
-:uuprcu
-if exist "!repo!\%compkg:~0,-4%*.cab" goto :eof
-set kbupd=
-%_exp% -f:update.mum "%dest%\chck\%compkg%" "%dest%\chck" %_Null%
-if not exist "%dest%\chck\update.mum" goto :eof
-for /f "tokens=3 delims== " %%# in ('findstr /i releaseType "%dest%\chck\update.mum"') do set kbupd=%%~#
-if "%kbupd%"=="" goto :eof
-set _ufn=%compkg:~0,-4%-%kbupd%.cab
-if not exist "!repo!\%_ufn%" (
-move /y "%dest%\chck\%compkg%" "!repo!\%_ufn%" %_Nul3%
-)
-if %_embd% equ 0 (
-set "uuppkg=!uuppkg! %_ufn%"
-) else (
-findstr /i /m "%_ufn%" cmpcab.txt %_Nul3% || echo %_ufn%>>cmpcab.txt
-if exist "!repo!\%_ufn%" if exist "%dest%\chck\%compkg%" del /f /q "%dest%\chck\%compkg%"
-)
-goto :eof
-
-:uupssu
-if exist "!repo!\%compkg:~0,-4%*.cab" goto :eof
-set kbupd=
-%_exp% -f:update.mum "%dest%\chck\%compkg%" "%dest%\chck" %_Null%
-if not exist "%dest%\chck\update.mum" goto :eof
-for /f "tokens=3 delims== " %%# in ('findstr /i releaseType "%dest%\chck\update.mum"') do set kbupd=%%~#
-if "%kbupd%"=="" goto :eof
-set _ufn=Windows10.0-%kbupd%-%arch%_inout.cab
-dir /b /on "%dest%\chck\*Windows1*-KB*.*" %_Nul2% | findstr /i "Windows11\." %_Nul1% && set _ufn=Windows11.0-%kbupd%-%arch%_inout.cab
-dir /b /on "%dest%\chck\*Windows1*-KB*.*" %_Nul2% | findstr /i "Windows12\." %_Nul1% && set _ufn=Windows12.0-%kbupd%-%arch%_inout.cab
-if not exist "!repo!\%_ufn%" (
-move /y "%dest%\chck\%compkg%" "!repo!\%_ufn%" %_Nul3%
-)
-if %_embd% equ 0 (
-set "uuppkg=!uuppkg! %_ufn%"
-) else (
-findstr /i /m "%_ufn%" cmpcab.txt %_Nul3% || echo %_ufn%>>cmpcab.txt
-if exist "!repo!\%_ufn%" if exist "%dest%\chck\%compkg%" del /f /q "%dest%\chck\%compkg%"
-)
-goto :eof
-
-:inrenssu
-if exist "!repo!\%compkg:~0,-4%*.cab" goto :eof
-set kbupd=
-%_exp% -f:update.mum "%dest%\%compkg%" "%dest%" %_Null%
-if not exist "%dest%\update.mum" goto :eof
-for /f "tokens=3 delims== " %%# in ('findstr /i releaseType "%dest%\update.mum"') do set kbupd=%%~#
-if "%kbupd%"=="" goto :eof
-set _ufn=Windows10.0-%kbupd%-%arch%_inout.cab
-dir /b /on "%dest%\Windows1*-KB*.*" %_Nul2% | findstr /i "Windows11\." %_Nul1% && set _ufn=Windows11.0-%kbupd%-%arch%_inout.cab
-dir /b /on "%dest%\Windows1*-KB*.*" %_Nul2% | findstr /i "Windows12\." %_Nul1% && set _ufn=Windows12.0-%kbupd%-%arch%_inout.cab
-if not exist "!repo!\%_ufn%" (
-call set /a _sum+=1
-move /y "%dest%\%compkg%" "!repo!\%_ufn%" %_Nul3%
-)
-if %_embd% equ 0 (
-set "tmpcmp=!tmpcmp! %_ufn%"
-) else (
-findstr /i /m "%_ufn%" cmpcab.txt %_Nul3% || echo %_ufn%>>cmpcab.txt
-if exist "!repo!\%_ufn%" if exist "%dest%\%compkg%" del /f /q "%dest%\%compkg%"
-)
-goto :eof
-
-:inrenupd
-for /f "tokens=2 delims=-" %%V in ('echo %compkg%') do set kbupd=%%V
-set _ufn=Windows10.0-%kbupd%-%arch%_inout.cab
-echo %compkg%| findstr /i "Windows11\." %_Nul1% && set _ufn=Windows11.0-%kbupd%-%arch%_inout.cab
-echo %compkg%| findstr /i "Windows12\." %_Nul1% && set _ufn=Windows12.0-%kbupd%-%arch%_inout.cab
-if not exist "!repo!\%_ufn%" (
-call set /a _sum+=1
-move /y "%dest%\%compkg%" "!repo!\%_ufn%" %_Nul3%
-)
-if %_embd% equ 0 (
-set "tmpcmp=!tmpcmp! %_ufn%"
-) else (
-findstr /i /m "%_ufn%" cmpcab.txt %_Nul3% || echo %_ufn%>>cmpcab.txt
-if exist "!repo!\%_ufn%" if exist "%dest%\%compkg%" del /f /q "%dest%\%compkg%"
-)
-goto :eof
-
-:datemum
-set "mumfile=%SystemRoot%\temp\update.mum"
-set "chkfile=!mumfile:\=\\!"
-if %_cwmi% equ 1 for /f "tokens=2 delims==" %%# in ('wmic datafile where "name='!chkfile!'" get LastModified /value') do set "mumdate=%%#"
-if %_cwmi% equ 0 for /f %%# in ('%_psc% "([WMI]'CIM_DataFile.Name=''!chkfile!''').LastModified"') do set "mumdate=%%#"
-set "%1=!mumdate:~2,2!!mumdate:~4,2!!mumdate:~6,2!-!mumdate:~8,4!"
-set "%2=!mumdate:~4,2!/!mumdate:~6,2!/!mumdate:~0,4!,!mumdate:~8,2!:!mumdate:~10,2!:!mumdate:~12,2!"
-exit /b
-
-:doupdate
-set verb=1
-set "mumtarget=!mountdir!"
-if not "%1"=="" (
-set verb=0
-set "mumtargeb=!mountdir!"
-set "mumtarget=!winremount!"
-set dismtarget=/image:"!winremount!"
-)
-if %verb%==1 if exist "!mumtarget!\Windows\System32\winpeshl.ini" (
-find /i "recenv" "!mumtarget!\Windows\System32\winpeshl.ini" %_Nul3% && set verb=0
-)
-if %verb%==1 (
-echo.
-echo ============================================================
-echo Checking Updates...
-echo ============================================================
-)
-if %online%==1 (
-set SOFTWARE=SOFTWARE
-set COMPONENTS=COMPONENTS
-) else (
-set SOFTWARE=uiSOFTWARE
-set COMPONENTS=uiCOMPONENTS
-)
-set "_Wnn=HKLM\%SOFTWARE%\Microsoft\Windows\CurrentVersion\SideBySide\Winners"
-set "_Cmp=HKLM\%COMPONENTS%\DerivedData\Components"
-if exist "!mumtarget!\Windows\Servicing\Packages\*~arm64~~*.mum" (
-set "xBT=arm64"
-set "_EsuCom=arm64_%_EsuCmp%_%_Pkt%_%_OurVer%_none_eeb9e0b00f513fbe"
-set "_SupCom=arm64_%_SupCmp%_%_Pkt%_%_OurVer%_none_8b15303df56a09af"
-set "_CedCom=arm64_%_CedCmp%_%_Pkt%_%_OurVer%_none_7cb088037a42a80b"
-set "_EwvCom=arm64_%_EwvCmp%_%_Pkt%_%_OurVer%_none_0fff064ea926e049"
-set "_EsuKey=%_Wnn%\arm64_%_EsuCmp%_%_Pkt%_none_0e1ac5e1d0e42392"
-set "_SupKey=%_Wnn%\arm64_%_SupCmp%_%_Pkt%_none_0a035f900ca87ee9"
-set "_EdgKey=%_Wnn%\arm64_%_EdgCmp%_%_Pkt%_none_1e5e2b2c8adcf701"
-set "_CedKey=%_Wnn%\arm64_%_CedCmp%_%_Pkt%_none_df3eefecc502346d"
-set "_EwvKey=%_Wnn%\arm64_%_EwvCmp%_%_Pkt%_none_b46fca614e054a9f"
-) else if exist "!mumtarget!\Windows\Servicing\Packages\*~amd64~~*.mum" (
-set "xBT=amd64"
-set "_EsuCom=amd64_%_EsuCmp%_%_Pkt%_%_OurVer%_none_eeb9d8760f514b22"
-set "_SupCom=amd64_%_SupCmp%_%_Pkt%_%_OurVer%_none_8b152803f56a1513"
-set "_CedCom=amd64_%_CedCmp%_%_Pkt%_%_OurVer%_none_7cb07fc97a42b36f"
-set "_EwvCom=amd64_%_EwvCmp%_%_Pkt%_%_OurVer%_none_0ffefe14a926ebad"
-set "_EsuKey=%_Wnn%\amd64_%_EsuCmp%_%_Pkt%_none_0e1abda7d0e42ef6"
-set "_SupKey=%_Wnn%\amd64_%_SupCmp%_%_Pkt%_none_0a0357560ca88a4d"
-set "_EdgKey=%_Wnn%\amd64_%_EdgCmp%_%_Pkt%_none_1e5e22f28add0265"
-set "_CedKey=%_Wnn%\amd64_%_CedCmp%_%_Pkt%_none_df3ee7b2c5023fd1"
-set "_EwvKey=%_Wnn%\amd64_%_EwvCmp%_%_Pkt%_none_b46fc2274e055603"
-) else (
-set "xBT=x86"
-set "_EsuCom=x86_%_EsuCmp%_%_Pkt%_%_OurVer%_none_929b3cf256f3d9ec"
-set "_SupCom=x86_%_SupCmp%_%_Pkt%_%_OurVer%_none_2ef68c803d0ca3dd"
-set "_CedCom=x86_%_CedCmp%_%_Pkt%_%_OurVer%_none_2091e445c1e54239"
-set "_EwvCom=x86_%_EwvCmp%_%_Pkt%_%_OurVer%_none_b3e06290f0c97a77"
-set "_EsuKey=%_Wnn%\x86_%_EsuCmp%_%_Pkt%_none_b1fc22241886bdc0"
-set "_SupKey=%_Wnn%\x86_%_SupCmp%_%_Pkt%_none_ade4bbd2544b1917"
-set "_EdgKey=%_Wnn%\x86_%_EdgCmp%_%_Pkt%_none_c23f876ed27f912f"
-set "_CedKey=%_Wnn%\x86_%_CedCmp%_%_Pkt%_none_83204c2f0ca4ce9b"
-set "_EwvKey=%_Wnn%\x86_%_EwvCmp%_%_Pkt%_none_585126a395a7e4cd"
-)
-for /f "tokens=4,5,6 delims=_" %%H in ('dir /b "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_microsoft-windows-foundation_*.manifest"') do set "_Fnd=microsoft-w..-foundation_%_Pkt%_%%H_%%~nJ"
-if %_build% geq 14393 if %_build% lss 19041 if not exist "!mumtarget!\Windows\WinSxS\Manifests\%_SupCom%.manifest" call :Latent _Sup %_Nul3%
-if %_build% geq 14393 if %_build% lss 19046 if not exist "!mumtarget!\Windows\WinSxS\Manifests\%_EsuCom%.manifest" call :Latent _Esu %_Nul3%
-if %_build% geq 17134 if %_build% lss 20348 if not exist "!mumtarget!\Windows\WinSxS\Manifests\%_CedCom%.manifest" if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_%_CedCmp%_*.manifest" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" if %SkipEdge% equ 1 call :Latent _Ced %_Nul3%
-if %_build% geq 19041 if %_build% lss 26080 if not exist "!mumtarget!\Windows\WinSxS\Manifests\%_EwvCom%.manifest" if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_%_EwvCmp%_*.manifest" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" if %SkipWebView% equ 1 call :Latent _Ewv %_Nul3%
-set lcuwpe=
-set lcuall=
-set lcumsu=
-set mpamfe=
-set servicingstack=
-set cumulative=
-set ekbpack=
-set netupdt=
-set netpack=
-set netroll=
-set netlcu=
-set netmsu=
-set secureboot=
-set edge=
-set safeos=
-set callclean=
-set fupdt=
-set supdt=
-set cupdt=
-set dupdt=
-set overall=
-set lcupkg=
-set discard=0
-set discardre=0
-set ldr=&set listc=0&set list=1&set AC=100
-set _sum=0
-set LTSC=0
-if not exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-if exist "!mumtarget!\Windows\Servicing\Packages\Microsoft-Windows-EnterpriseS*Edition~*.mum" set LTSC=1
-if exist "!mumtarget!\Windows\Servicing\Packages\Microsoft-Windows-Server*Edition~*.mum" set LTSC=1
-if exist "!mumtarget!\Windows\Servicing\Packages\Microsoft-Windows-ServerAzureStackHCI*Edition~*.mum" set LTSC=0
-)
-if exist "!repo!\*Windows1*-KB*%arch%*.cab" (for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.cab"') do (call set /a _sum+=1))
-if %_build% geq 21382 if exist "!repo!\*Windows1*-KB*%arch%*.msu" (for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.msu"') do if defined msu_%%~n# (call set /a _sum+=1))
-if %psfwim% equ 1 if exist "!_cabdir!\*Windows1*-KB*%arch%*.wim" (for /f "tokens=* delims=" %%# in ('dir /b /on "!_cabdir!\*Windows1*-KB*%arch%*.wim"') do if defined psfx_%%~n# (call set /a _sum+=1))
-if %psfwim% equ 1 if exist "!repo!\RCU-*-*.cab" (for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\RCU-*-*.cab"') do (call set /a _sum+=1))
-if not exist "!mumtarget!\Windows\System32\wpeinit.exe" if %online%==0 if exist "!repo!\*defender-dism*%_bit%*.cab" (for /f "tokens=* delims=" %%# in ('dir /b "!repo!\*defender-dism*%_bit%*.cab"') do (call set /a _sum+=1))
-if exist "!repo!\*Windows1*-KB*%arch%*.cab" (for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.cab"') do (set "packx=%%~x#"&set "package=%%#"&set "dest=%%~n#"&call :procmum))
-if %_build% geq 21382 if exist "!repo!\*Windows1*-KB*%arch%*.msu" (for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*Windows1*-KB*%arch%*.msu"') do if defined msu_%%~n# (set "packx=%%~x#"&set "package=%%#"&set "dest=%%~n#"&call :procmum))
-if %psfwim% equ 1 if exist "!_cabdir!\*Windows1*-KB*%arch%*.wim" (for /f "tokens=* delims=" %%# in ('dir /b /on "!_cabdir!\*Windows1*-KB*%arch%*.wim"') do if defined psfx_%%~n# (set "packx=%%~x#"&set "package=%%#"&set "dest=%%~n#"&call :procmum))
-if %psfwim% equ 1 if exist "!repo!\RCU-*-*.cab" (for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\RCU-*-*.cab"') do (set "packx=%%~x#"&set "package=%%#"&set "dest=%%~n#"&call :procrcu))
-if not exist "!mumtarget!\Windows\System32\wpeinit.exe" if %online%==0 if exist "!repo!\*defender-dism*%_bit%*.cab" (for /f "tokens=* delims=" %%# in ('dir /b "!repo!\*defender-dism*%_bit%*.cab"') do (set "packx=%%~x#"&set "package=%%#"&set "dest=%%~n#"&call :procmum))
-if %verb%==1 if %_sum%==0 if exist "!mountdir!\Windows\System32\wpeinit.exe" (echo.&echo All applicable updates are detected as installed&call set discard=1&goto :eof)
-if %verb%==1 if %_sum%==0 (echo.&echo All applicable updates are detected as installed&goto :eof)
-if %verb%==0 if %_sum%==0 (echo.&echo All applicable updates are detected as installed&call set discardre=1&goto :eof)
-set dowinre=0
-set doboot=0
-set doinstall=0
-set dowinpe=0
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-if defined cumulative set dowinpe=1
-if defined lcumsu set dowinpe=1
-if defined lcuwpe set dowinpe=1
-)
-if %dowinpe% equ 1 (
-if %verb%==0 if %LCUwinre%==1 set dowinre=1
-if %verb%==1 set doboot=1
-)
-if not exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-if defined cumulative if %verb%==1 set doinstall=1
-if defined lcumsu if %verb%==1 set doinstall=1
-)
-if %verb%==0 if %dowinre%==0 if not defined safeos (echo.&echo No other updates are detected, skipping servicing stack update&call set discardre=1&goto :eof)
-if %listc% lss %ac% set "ldr%list%=%ldr%"
-if %online%==0 if %_build% geq 22621 if %winbuild% lss 10240 reg.exe query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v CurrentMajorVersionNumber %_Nul3% || (
-reg.exe add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v CurrentMajorVersionNumber /t REG_DWORD /d 10 /f
-reg.exe add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v CurrentMinorVersionNumber /t REG_DWORD /d 0 /f
-)
-if %online%==0 if %_build% geq 19041 if %winbuild% lss 17133 if not exist "%SysPath%\ext-ms-win-security-slc-l1-1-0.dll" (
-copy /y %SysPath%\slc.dll %SysPath%\ext-ms-win-security-slc-l1-1-0.dll %_Nul1%
-if /i not %xOS%==x86 copy /y %SystemRoot%\SysWOW64\slc.dll %SystemRoot%\SysWOW64\ext-ms-win-security-slc-l1-1-0.dll %_Nul1%
-)
-if %online%==0 if %winbuild% lss 15063 if not exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-call :hiveON
-if /i %arch%==arm64 reg.exe add HKLM\%SOFTWARE%\Microsoft\Windows\CurrentVersion\SideBySide /v AllowImproperDeploymentProcessorArchitecture /t REG_DWORD /d 1 /f %_Nul1%
-if %winbuild% lss 9600 reg.exe add HKLM\%SOFTWARE%\Microsoft\Windows\CurrentVersion\SideBySide /v AllowImproperDeploymentProcessorArchitecture /t REG_DWORD /d 1 /f %_Nul1%
-call :hiveOFF
-)
-if %online%==0 if exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-call :sbsconfig 9 9 1
-)
-if defined netpack set "ldr=!netpack! !ldr!"
-if defined ekbpack set "ldr=!ekbpack! !ldr!"
-for %%# in (dupdt,cupdt,supdt,fupdt,safeos,secureboot,edge,ldr,cumulative,lcumsu,lcuwpe) do if defined %%# set overall=1
-if defined servicingstack (
-if %verb%==1 (
-echo.
-echo ============================================================
-echo Installing servicing stack update...
-echo ============================================================
-)
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismSSU.log" /Add-Package %servicingstack%
-if not defined overall call :cleanup
-)
-if not defined overall if not defined mpamfe goto :eof
-if %verb%==1 (
-echo.
-echo ============================================================
-echo Installing updates...
-echo ============================================================
-)
-if defined safeos (
-set callclean=1
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismWinPE.log" /Add-Package %safeos%
-call :dNUL !errorlevel!
-)
-if defined secureboot (
-set callclean=1
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismSecureBoot.log" /Add-Package %secureboot%
-call :dNUL !errorlevel!
-)
-if defined ldr (
-set callclean=1
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismUpdt.log" /Add-Package %ldr%
-call :dNUL !errorlevel!
-)
-if defined fupdt (
-set "_SxsKey=%_EdgKey%"
-set "_SxsCmp=%_EdgCmp%"
-set "_SxsIdn=%_EdgIdn%"
-set "_SxsCF=256"
-set "_DsmLog=DismEdge.log"
-for %%# in (%fupdt%) do (set "dest=%%~n#"&call :pXML)
-)
-if defined supdt (
-set "_SxsKey=%_SupKey%"
-set "_SxsCmp=%_SupCmp%"
-set "_SxsIdn=%_SupIdn%"
-set "_SxsCF=64"
-set "_DsmLog=DismSupSvc.log"
-for %%# in (%supdt%) do (set "dest=%%~n#"&call :pXML)
-)
-if defined cupdt (
-set "_SxsKey=%_CedKey%"
-set "_SxsCmp=%_CedCmp%"
-set "_SxsIdn=%_CedIdn%"
-set "_SxsCF=256"
-set "_DsmLog=DismLCUs.log"
-for %%# in (%cupdt%) do (set "dest=%%~n#"&call :pXML)
-)
-set _dualSxS=
-if defined dupdt (
-set _dualSxS=1
-set "_SxsKey=%_SupKey%"
-set "_SxsCmp=%_SupCmp%"
-set "_SxsIdn=%_SupIdn%"
-set "_SxsCF=64"
-set "_DsmLog=DismLCUs.log"
-for %%# in (%dupdt%) do (set "dest=%%~n#"&call :pXML)
-)
-if %dowinre%==0 goto :cuboot
-call :addlcu DismLCU_winre
-:cuboot
-if %doboot%==0 goto :cuinstall
-set rem_rej=0
-if %_build% geq 26052 if exist "!mumtarget!\Windows\Servicing\Packages\WinPE-Rejuv-Package~*.mum" (
-if defined lcumsu set rem_rej=1
-if defined lcuwpe set rem_rej=1
-)
-if %rem_rej% equ 1 for /f "delims=" %%# in ('dir /b /a:-d "!mumtarget!\Windows\Servicing\Packages\WinPE-Rejuv-Package~*.mum"') do (
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNUL.log" /Remove-Package /PackageName:%%~n# %_Nul3%
-)
-call :addlcu DismLCU_boot
-:cuinstall
-if %doinstall%==0 goto :cuwd
-call :addlcu DismLCU
-if %_build% leq 14393 if %wimfiles% equ 1 call :MeltdownSpectre
-if not exist "!mumtarget!\Windows\Servicing\Packages\Package_for_RollupFix*.mum" goto :cuwd
-if %online%==1 goto :cuwd
-if not defined lcumsu goto :cuwd
-:: if %_build% geq 26052 goto :cuwd
-if not exist "!_cabdir!\LCUmum\*.mum" goto :cuwd
-for /f %%# in ('dir /b /a:-d /od "!mumtarget!\Windows\Servicing\Packages\Package_for_RollupFix*.mum" %_Nul6%') do if exist "!_cabdir!\LCUmum\%%#" (
-call :svcpkg "%%#"
-)
-for /f %%# in ('dir /b /a:-d /od "!mumtarget!\Windows\Servicing\Packages\Package_for_RevisedFix*.mum" %_Nul6%') do if exist "!_cabdir!\LCUmum\%%#" (
-call :svcpkg "%%#"
-)
-:cuwd
-if defined basekbn if %verb%==1 call :regBase
-if defined lcupkg call :ReLCU
-if defined callclean call :cleanup
-if defined mpamfe (
-echo.
-echo ============================================================
-echo Adding Defender update...
-echo ============================================================
-call :defender_update
-)
-if not defined edge goto :eof
-if defined edge (
-echo.
-echo ============================================================
-echo Installing EdgeChromium update...
-echo ============================================================
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismEdge.log" /Add-Package %edge%
-call :dNUL !errorlevel!
-)
-goto :eof
-
-:addlcu
-set lculog="%_dLog%\%1.log"
-set callclean=1
-set _c_=0
-if not defined lcuwpe if defined cumulative for %%# in (%cumulative%) do (
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:%lculog% /Add-Package /PackagePath:%%#
-call :dNUL !errorlevel!
-call set /a _c_+=1
-if not exist "!mumtarget!\Windows\WinSxS\pending.xml" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" if %online% equ 0 if %ResetBase% equ 2 if %_build% geq 26052 if !_c_! lss %c_num% call :rebase
-)
-if defined lcumsu for %%# in (%lcumsu%) do (
-echo.&echo %%~nx#
-set ppath=%%#
-if exist "!_cabdir!\LCUbase\%%~nx#" set ppath="!_cabdir!\LCUbase\%%~nx#"
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:%lculog% /Add-Package /PackagePath:!ppath!
-call :dNUL !errorlevel!
-call set /a _c_+=1
-if not exist "!mumtarget!\Windows\WinSxS\pending.xml" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" if %online% equ 0 if %ResetBase% equ 2 if %_build% geq 26052 if !_c_! lss %c_num% call :rebase
-)
-if not defined lcumsu if defined lcuwpe for %%# in (%lcuwpe%) do (
-echo.&echo %%~nx#
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:%lculog% /Add-Package /PackagePath:%%#
-call :dNUL !errorlevel!
-)
-goto :eof
-
-:svcpkg
-set "kbnm=%~1"
-%_Nul3% icacls "!mumtarget!\Windows\Servicing\Packages\%kbnm%" /save "!_cabdir!\acl.txt"
-%_Nul3% takeown /f "!mumtarget!\Windows\Servicing\Packages\%kbnm%" /A
-%_Nul3% icacls "!mumtarget!\Windows\Servicing\Packages\%kbnm%" /grant *S-1-5-32-544:F
-%_Nul3% copy /y "!_cabdir!\LCUmum\%kbnm%" "!mumtarget!\Windows\Servicing\Packages\%kbnm%"
-%_Nul3% icacls "!mumtarget!\Windows\Servicing\Packages\%kbnm%" /setowner *S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464
-%_Nul3% icacls "!mumtarget!\Windows\Servicing\Packages" /restore "!_cabdir!\acl.txt"
-%_Nul3% del /f /q "!_cabdir!\acl.txt"
-goto :eof
-
-:regBase
-if not exist "!mumtarget!\Windows\Servicing\Packages\Package_for_RollupFix*.mum" if not exist "!mumtarget!\Windows\Servicing\MumX\Package_for_RollupFix*.mumx*" goto :eof
-if exist "!_cabdir!\W10UI*.*" del /f /q "!_cabdir!\W10UI*.*" %_Nul3%
-if %online%==0 call :hiveON
-set "_k_=HKEY_LOCAL_MACHINE\%SOFTWARE%\%_CBS%"
-set "_p_=HKLM:\%SOFTWARE%\%_CBS%"
-
-reg.exe query "%_k_%" /s /v Baseline | findstr /i HKEY_LOCAL_MACHINE | findstr /i /v Package_for_RollupFix >>"!_cabdir!\W10UIbaseline.txt"
-type nul>"!_cabdir!\W10UIsimilar.txt"
-if exist "!_cabdir!\W10UIbaseline.txt" for /f "usebackq tokens=8 delims=\." %%G in ("!_cabdir!\W10UIbaseline.txt") do (
-findstr /i "%%G" "!_cabdir!\W10UIsimilar.txt" %_Null% || reg.exe query "%_k_%" /k /f "%%G" %_Nul2% | findstr /i HKEY_LOCAL_MACHINE >>"!_cabdir!\W10UIsimilar.txt"
-)
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" for %%G in (Microsoft-Windows-WinPE-LanguagePack-Package~ Microsoft-Windows-WinPE-Package~) do (
-findstr /i "%%G" "!_cabdir!\W10UIsimilar.txt" %_Null% || reg.exe query "%_k_%" /k /f "%%G" %_Nul2% | findstr /i HKEY_LOCAL_MACHINE >>"!_cabdir!\W10UIsimilar.txt"
-)
-findstr /i HKEY_LOCAL_MACHINE "!_cabdir!\W10UIsimilar.txt" %_Null% && for %%# in (%basekbn%) do (
-for /f "usebackq tokens=8 delims=\" %%G in ("!_cabdir!\W10UIsimilar.txt") do reg.exe query "%_k_%\%%G" /v InstallLocation %_Nul2% | findstr /i %%# %_Nul1% && echo %%G >>"!_cabdir!\W10UImatched.txt"
-)
-if exist "!_cabdir!\W10UImatched.txt" for /f "usebackq tokens=1 delims= " %%G in ("!_cabdir!\W10UImatched.txt") do (
-(echo New-ItemProperty '%_p_%\%%G' Baseline -Value 1 -Force -EA 0)>>"!_cabdir!\W10UIreg.txt"
-)
-for %%# in (%basepkg%) do (
-(echo New-ItemProperty '%_p_%\%%#' Baseline -Value 1 -Force -EA 0)>>"!_cabdir!\W10UIreg.txt"
-)
-%_Nul3% %_psc% "$r='!_cabdir!\W10UIreg.txt'; $f=[IO.File]::ReadAllText('!_batp!') -split ':cbsreg\:.*';iex ($f[1])"
-
-if %online%==0 call :hiveOFF
-goto :eof
-
-:sbsconfig
-if exist "!_cabdir!\W10UI*.*" del /f /q "!_cabdir!\W10UI*.*" %_Nul3%
-if %online%==0 call :hiveON
-set "_p_=HKLM:\%SOFTWARE%\%_sbs%"
-if %1 neq 9 if %_build% geq 26052 (echo Remove-ItemProperty 'HKLM:\%SOFTWARE%\Microsoft\Windows\CurrentVersion\SideBySide' 'DecompressOverride' -Force -EA 0)>>"!_cabdir!\W10UIreg.txt"
-if %1 neq 9 (echo New-ItemProperty '%_p_%' SupersededActions -Value %1 -Force -EA 0)>>"!_cabdir!\W10UIreg.txt"
-if %2 neq 9 (echo New-ItemProperty '%_p_%' DisableResetbase -Value %2 -Force -EA 0)>>"!_cabdir!\W10UIreg.txt"
-if %3 neq 9 (echo New-ItemProperty '%_p_%' DisableComponentBackups -Value %3 -Force -EA 0)>>"!_cabdir!\W10UIreg.txt"
-%_Nul3% %_psc% "$r='!_cabdir!\W10UIreg.txt'; $f=[IO.File]::ReadAllText('!_batp!') -split ':cbsreg\:.*';iex ($f[1])"
-if %online%==0 call :hiveOFF
-goto :eof
-
-:hiveON
-reg.exe load HKLM\%SOFTWARE% "!mumtarget!\Windows\System32\Config\SOFTWARE" %_Nul1%
-goto :eof
-
-:hiveOFF
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-reg.exe unload HKLM\%SOFTWARE% %_Nul1%
-goto :eof
-)
-if /i %xOS%==x86 if /i not %arch%==x86 reg.exe save HKLM\%SOFTWARE% "!mumtarget!\Windows\System32\Config\SOFTWARE2" /y %_Nul1%
-reg.exe unload HKLM\%SOFTWARE% %_Nul1%
-if /i %xOS%==x86 if /i not %arch%==x86 move /y "!mumtarget!\Windows\System32\Config\SOFTWARE2" "!mumtarget!\Windows\System32\Config\SOFTWARE" %_Nul1%
-goto :eof
-
-:dNUL
-if "%1"=="1726" %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNUL.log" /Get-Packages %_Null%
-goto :eof
-
-:ReLCU
-if exist "%lcudir%\update.mum" if exist "%lcudir%\*.manifest" goto :eof
-rem echo.
-rem echo 1/1: %lcupkg% [LCU]
-if not exist "%lcudir%\" mkdir "%lcudir%"
-%_exp% -f:* "!repo!\%lcupkg%" "%lcudir%" %_Null%
-if exist "%lcudir%\*cablist.ini" (
-  %_exp% -f:* "%lcudir%\*.cab" "%lcudir%" %_Null%
-  del /f /q "%lcudir%\*cablist.ini" %_Nul3%
-  del /f /q "%lcudir%\*.cab" %_Nul3%
-)
-set _sbst=0
-if exist "%lcudir%\*.psf.cix.xml" (
-if not exist "%lcudir%\express.psf.cix.xml" for /f %%# in ('dir /b /a:-d "%lcudir%\*.psf.cix.xml"') do rename "%lcudir%\%%#" express.psf.cix.xml %_Nul3%
-subst %_sdr% "!_cabdir!" %_Nul3% && set _sbst=1
-if !_sbst! equ 1 pushd %_sdr%
-if not exist "%lcupkg%" (
-  copy /y "!repo!\%lcupkg:~0,-4%.*" . %_Nul3%
-  if not exist "%lcupkg:~0,-4%.psf" for /f %%# in ('dir /b /a:-d "!repo!\%lcupkg:~0,-12%*.psf"') do copy /y "!repo!\%%#" %lcupkg:~0,-4%.psf %_Nul3%
-  )
-if %psfcpp% equ 0 (
-  %_Nul3% %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':cabpsf\:.*';iex ($f[1]);P '%lcupkg%'"
-  )
-if %psfcpp% equ 1 (
-  copy /y "!_exe!" . %_Nul3%
-  PSFExtractor.exe %lcupkg% %_Null%
-  )
-if !_sbst! equ 1 popd
-if !_sbst! equ 1 subst %_sdr% /d %_Nul3%
-)
-goto :eof
-
-:procmum
-if %listc% geq %ac% (set /a AC+=100&set /a list+=1&set "ldr%list%=%ldr%"&set "ldr=")
-set /a listc+=1
-if exist "%dest%\*defender*.xml" (
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (set /a _sum-=1&goto :eof)
-call :defender_check
-goto :eof
-)
-if not exist "%dest%\update.mum" (
-if /i "%lcupkg%"=="!package!" call :ReLCU
-)
-set _dcu=0
-if not exist "%dest%\update.mum" (
-for %%# in (%directcab%) do if /i "!package!"=="%%~#" set _dcu=1
-if "!_dcu!"=="0" (set /a _sum-=1&goto :eof)
-)
-set xmsu=0
-if /i "%packx%"==".msu" set xmsu=1
-:: for /f "tokens=2 delims=-" %%V in ('echo "!package!"') do set kb=%%V
-set kb=
-set tn=2
-:startmumLoop
-for /f "tokens=%tn% delims=-" %%A in ('echo !package!') do (
-  if not errorlevel 1 (
-    echo %%A|findstr /i /b KB %_Nul1% && (set kb=%%A&goto :endmumLoop)
-    set /a tn+=1
-    goto :startmumLoop
-  ) else (
-    goto :endmumLoop
-  )
-)
-:endmumLoop
-if "%kb%"=="" (set /a _sum-=1&goto :eof)
-if %_build% geq 20348 if exist "%dest%\update.mum" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (findstr /i /m "Microsoft-Windows-NetFx" "%dest%\package_1_for*.mum" %_Nul3% && (
-  if exist "%dest%\*_microsoft-windows-n..35wpfcomp.resources*.manifest" (set "netupdt=!netupdt! /PackagePath:%dest%\update.mum"&set /a _sum-=1&goto :eof)
-  ))
-)
-if %_build% geq 17763 if exist "%dest%\update.mum" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (findstr /i /m "Microsoft-Windows-NetFx" "%dest%\*.mum" %_Nul3% && call :rollnet)
-findstr /i /m "Package_for_OasisAsset" "%dest%\update.mum" %_Nul3% && (if not exist "!mumtarget!\Windows\Servicing\packages\*OasisAssets-Package*.mum" (set /a _sum-=1&goto :eof))
-findstr /i /m "WinPE" "%dest%\update.mum" %_Nul3% && (
-  %_Nul3% findstr /i /m "Edition\"" "%dest%\update.mum"
-  if errorlevel 1 (set /a _sum-=1&goto :eof)
-  )
-)
-if %_build% geq 19041 if exist "%dest%\update.mum" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-findstr /i /m "Package_for_WindowsExperienceFeaturePack" "%dest%\update.mum" %_Nul3% && (
-  if not exist "!mumtarget!\Windows\Servicing\packages\Microsoft-Windows-UserExperience-Desktop*.mum" (set /a _sum-=1&goto :eof)
-  set fxupd=0
-  for /f "tokens=3 delims== " %%# in ('findstr /i "Edition" "%dest%\update.mum" %_Nul6%') do if exist "!mumtarget!\Windows\Servicing\packages\%%~#*.mum" set fxupd=1
-  if "!fxupd!"=="0" (set /a _sum-=1&goto :eof)
-  )
-)
-set "wnt=%_Pkt%_10"
-if exist "%dest%\%sss%_microsoft-updatetargeting-*os_%_Pkt%_11.*.manifest" set "wnt=%_Pkt%_11"
-if exist "%dest%\%sss%_microsoft-updatetargeting-*os_%_Pkt%_12.*.manifest" set "wnt=%_Pkt%_12"
-if exist "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" if !handle2! equ 0 (
-for /f "tokens=5-7 delims=_." %%I in ('dir /b /a:-d /on "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do (set uupver=%%I.%%K&set uupmaj=%%I&set uupmin=%%K)
-if %_fixEP% equ 0 for /f "tokens=5-7 delims=_." %%I in ('dir /b /a:-d /on "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do (set uupver=%%J.%%K&set uupmaj=%%J&set uupmin=%%K)
-for /f "tokens=8 delims== " %%# in ('findstr /i Branch "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do set uuplab=%%~#
-for /f "tokens=8 delims== " %%# in ('findstr /i Branch "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do set isolab=%%~#
-)
-for %%# in (
-Package_for_%kb%~
-%mumpkgs%
-) do if exist "!mumtarget!\Windows\Servicing\packages\%%#*.mum" (
-set "mumcheck=!mumtarget!\Windows\Servicing\packages\%%#*.mum"
-set "pkgcheck=%%#"
-call :mumversion !pkgcheck:~0,14!
-if !skip!==1 (set /a _sum-=1&goto :eof)
-)
-if exist "%dest%\*_microsoft-windows-servicingstack_*.manifest" (
-if /i "!package!"=="%s_pkg%" set "servicingstack=/PackagePath:%dest%\update.mum"
-if not defined s_pkg set "servicingstack=!servicingstack! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\*_netfx4-netfx_detectionkeys_extended*.manifest" findstr /i /m "Package_for_DotNetRollup" "%dest%\update.mum" %_Nul3% || (
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (set /a _sum-=1&goto :eof)
-set "netpack=!netpack! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\*_%_EdgCmp%_*.manifest" findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (set /a _sum-=1&goto :eof)
-if exist "%dest%\*enablement-package*.mum" if %SkipEdge% neq 1 (
-  for /f %%# in ('dir /b /a:-d "%dest%\*enablement-package~*.mum"') do set "ldr=!ldr! /PackagePath:%dest%\%%#"
-  set "edge=!edge! /PackagePath:%dest%\update.mum"
-  )
-if exist "%dest%\*enablement-package*.mum" if %SkipEdge% equ 1 (set "fupdt=!fupdt! !package!")
-if not exist "%dest%\*enablement-package*.mum" set "edge=!edge! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\update.mum" findstr /i /m "Package_for_SafeOSDU" "%dest%\update.mum" %_Nul3% && (
-if %_build% geq 26052 if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_microsoft-windows-i..dsetup-rejuvenation_*.manifest" (set /a _sum-=1&goto :eof)
-if %_build% lss 26052 if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_microsoft-windows-i..dsetup-rejuvenation_*.manifest" if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_microsoft-windows-srt_*.manifest" if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_microsoft-windows-winpe-oc-setup_*.manifest" (set /a _sum-=1&goto :eof)
-if %verb%==1 (set /a _sum-=1&goto :eof)
-set "safeos=!safeos! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\*_microsoft-windows-sysreset_*.manifest" findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (
-if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_microsoft-windows-srt_*.manifest" (set /a _sum-=1&goto :eof)
-if %verb%==1 (set /a _sum-=1&goto :eof)
-set "safeos=!safeos! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\*_microsoft-windows-winpe_tools_*.manifest" if not exist "%dest%\*_microsoft-windows-sysreset_*.manifest" findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (
-if not exist "!mumtarget!\Windows\System32\wpeinit.exe" (set /a _sum-=1&goto :eof)
-if %verb%==1 (set /a _sum-=1&goto :eof)
-set "safeos=!safeos! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\*_microsoft-windows-winre-tools_*.manifest" if not exist "%dest%\*_microsoft-windows-sysreset_*.manifest" if not exist "%dest%\*_microsoft-windows-winpe_tools_*.manifest" findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (
-if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_microsoft-windows-srt_*.manifest" (set /a _sum-=1&goto :eof)
-if %verb%==1 (set /a _sum-=1&goto :eof)
-set "safeos=!safeos! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\*_microsoft-windows-i..dsetup-rejuvenation_*.manifest" if not exist "%dest%\*_microsoft-windows-sysreset_*.manifest" if not exist "%dest%\*_microsoft-windows-winpe_tools_*.manifest" if not exist "%dest%\*_microsoft-windows-winre-tools_*.manifest" findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (
-if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_microsoft-windows-i..dsetup-rejuvenation_*.manifest" (set /a _sum-=1&goto :eof)
-if %verb%==1 (set /a _sum-=1&goto :eof)
-set "safeos=!safeos! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\*_microsoft-windows-s..boot-firmwareupdate_*.manifest" findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (set /a _sum-=1&goto :eof)
-if %winbuild% lss 9600 (set /a _sum-=1&goto :eof)
-set "secureboot=!secureboot! /PackagePath:"!repo!\!package!""
-goto :eof
-)
-if exist "%dest%\update.mum" if exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-findstr /i /m "WinPE" "%dest%\update.mum" %_Nul3% || (findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (set /a _sum-=1&goto :eof))
-findstr /i /m "WinPE-NetFx-Package" "%dest%\update.mum" %_Nul3% && (findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (set /a _sum-=1&goto :eof))
-)
-if exist "%dest%\*_adobe-flash-for-windows_*.manifest" if not exist "%dest%\*enablement-package*.mum" findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% || (
-if not exist "!mumtarget!\Windows\Servicing\packages\Adobe-Flash-For-Windows-Package*.mum" if not exist "!mumtarget!\Windows\Servicing\packages\Microsoft-Windows-Client-Desktop-Required-Package*.mum" (set /a _sum-=1&goto :eof)
-if %_build% geq 16299 (
-  set flash=0
-  for /f "tokens=3 delims== " %%# in ('findstr /i "Edition" "%dest%\update.mum" %_Nul6%') do if exist "!mumtarget!\Windows\Servicing\packages\%%~#*.mum" set flash=1
-  if "!flash!"=="0" (set /a _sum-=1&goto :eof)
-  )
-)
-if exist "%dest%\*enablement-package*.mum" (
-set epkb=0
-for /f "tokens=3 delims== " %%# in ('findstr /i "Edition" "%dest%\update.mum" %_Nul6%') do if exist "!mumtarget!\Windows\Servicing\packages\%%~#*.mum" set epkb=1
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" if %verb%==1 findstr /i /m "WinPE" "%dest%\update.mum" %_Nul3% && set epkb=1
-if "!epkb!"=="0" if %LTSC% equ 1 if %LtscAddEP% equ 2 (
-  for /f %%# in ('dir /b /a:-d "%dest%\*enablement-package~*.mum"') do set "ekbpack=!ekbpack! /PackagePath:%dest%\%%#"
-  goto :eof
-  )
-if "!epkb!"=="0" (set /a _sum-=1&goto :eof)
-if %LTSC% equ 1 if %LtscAddEP% neq 1 (set /a _sum-=1&goto :eof)
-set "ekbpack=!ekbpack! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-for %%# in (%directcab%) do (
-if /i "!package!"=="%%~#" (
-  set "cumulative=!cumulative! "!repo!\!package!""
-  goto :eof
-  )
-)
-if exist "%dest%\update.mum" findstr /i /m "Package_for_RollupFix" "%dest%\update.mum" %_Nul3% && (
-goto :proclcu
-)
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-if %verb%==1 set "ldr=!ldr! /PackagePath:%dest%\update.mum"
-goto :eof
-)
-if exist "%dest%\*_%_CedCmp%_*.manifest" if %SkipEdge% equ 1 if not exist "!mumtarget!\Windows\WinSxS\Manifests\%_CedCom%.manifest" (set "cupdt=!cupdt! !package!"&goto :eof)
-if exist "%dest%\*_%_CedCmp%_*.manifest" if %SkipEdge% equ 2 call :deEdge
-set "ldr=!ldr! /PackagePath:%dest%\update.mum"
-goto :eof
-
-:rollnet
-set rollnet=0
-findstr /i /m "Package_for_DotNetRollup" "%dest%\update.mum" %_Nul3% && set rollnet=1
-if not exist "%dest%\*_microsoft-windows-servicingstack_*.manifest" if not exist "%dest%\*_netfx4clientcorecomp.resources*.manifest" if not exist "%dest%\*_netfx4-netfx_detectionkeys_extended*.manifest" if not exist "%dest%\*_microsoft-windows-n..35wpfcomp.resources*.manifest" (
-if exist "%dest%\*_*10.0.*.manifest" set rollnet=1
-if exist "%dest%\*_*11.0.*.manifest" set rollnet=1
-)
-if %rollnet% equ 1 set "netroll=!netroll! /PackagePath:%dest%\update.mum"
-goto :eof
-
-:proclcu
-if %_build% geq 20231 if %_build% lss 26052 if %xmsu% equ 0 (
-  set "lcudir=%dest%"
-  set "lcupkg=!package!"
-)
-set in_cu=0
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-if exist "!mumtarget!\Windows\Servicing\Packages\Package_for_RollupFix*.mum" findstr /i Baseline "!mumtarget!\Windows\Servicing\Packages\Package_for_RollupFix*.mum" %_Nul1% || set in_cu=1
-if exist "!mumtarget!\Windows\Servicing\MumX\Package_for_RollupFix*.mumx*" set in_cu=1
-)
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-if %in_cu% equ 1 if exist "!_cabdir!\LCUwpe\*.msu" (
-  if defined lcuwpe goto :eof
-  for /f "tokens=* delims=" %%# in ('dir /b /on "!_cabdir!\LCUwpe\*.msu"') do set "lcuwpe="!_cabdir!\LCUwpe\%%#""
-  goto :eof
-  )
-if %xmsu% equ 1 (
-  goto :setlcu
-  )
-set "cumulative=!cumulative! %dest%\update.mum"
-goto :eof
-)
-if %xmsu% equ 1 (
-  goto :setlcu
-)
-set "netlcu=!netlcu! /PackagePath:%dest%\update.mum"
-if exist "%dest%\*_%_CedCmp%_*.manifest" if %SkipEdge% equ 1 if not exist "!mumtarget!\Windows\WinSxS\Manifests\%_CedCom%.manifest" (set "cupdt=!cupdt! !package!"&goto :eof)
-if exist "%dest%\*_%_CedCmp%_*.manifest" if %SkipEdge% equ 2 call :deEdge
-set "cumulative=!cumulative! %dest%\update.mum"
-goto :eof
-
-:setlcu
-if exist "!_cabdir!\LCUall\*.msu" (
-if defined lcuall goto :eof
-for /f "tokens=* delims=" %%# in ('dir /b /on "!_cabdir!\LCUall\*.msu"') do (
-  if %u_msulcu% neq 9 (set "lcumsu="!_cabdir!\LCUall\%%#"") else (set "lcumsu=!lcumsu! "!_cabdir!\LCUall\%%#"")
-  )
-set lcuall=1
-) else (
-set "lcumsu=!lcumsu! "!repo!\!package!""
-)
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" goto :eof
-set "netmsu=!lcumsu!"
-goto :eof
-
-:procrcu
-if exist "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest" if not exist "!mumtarget!\Windows\System32\wpeinit.exe" if !handle2! equ 0 (
-for /f "tokens=5-7 delims=_." %%I in ('dir /b /a:-d /on "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do (set uupver=%%I.%%K&set uupmaj=%%I&set uupmin=%%K)
-if %_fixEP% equ 0 for /f "tokens=5-7 delims=_." %%I in ('dir /b /a:-d /on "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do (set uupver=%%J.%%K&set uupmaj=%%J&set uupmin=%%K)
-for /f "tokens=8 delims== " %%# in ('findstr /i Branch "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do set uuplab=%%~#
-for /f "tokens=8 delims== " %%# in ('findstr /i Branch "%dest%\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do set isolab=%%~#
-)
-for %%# in (%directcab%) do (
-if /i "%package%"=="%%~#" (
-  set "cumulative=!cumulative! "!repo!\!package!""
-  goto :eof
-  )
-)
-set "netlcu=!netlcu! /PackagePath:%dest%\update.mum"
-set "cumulative=!cumulative! %dest%\update.mum"
-goto :eof
-
-:deEdge
-  mkdir "!mumtarget!\Program Files\Microsoft\Edge\Application" %_Nul3%
-  mkdir "!mumtarget!\Program Files\Microsoft\EdgeUpdate" %_Nul3%
-  type nul>"!mumtarget!\Program Files\Microsoft\Edge\Edge.dat" 2>&1
-  type nul>"!mumtarget!\Program Files\Microsoft\Edge\Edge.LCU.dat" 2>&1
-  type nul>"!mumtarget!\Program Files\Microsoft\EdgeUpdate\EdgeUpdate.dat" 2>&1
-  if exist "!mumtarget!\Windows\SysWOW64\*.dll" (
-    mkdir "!mumtarget!\Program Files (x86)\Microsoft\Edge\Application" %_Nul3%
-    mkdir "!mumtarget!\Program Files (x86)\Microsoft\EdgeUpdate" %_Nul3%
-    type nul>"!mumtarget!\Program Files (x86)\Microsoft\Edge\Edge.dat" 2>&1
-    type nul>"!mumtarget!\Program Files (x86)\Microsoft\Edge\Edge.LCU.dat" 2>&1
-    type nul>"!mumtarget!\Program Files (x86)\Microsoft\EdgeUpdate\EdgeUpdate.dat" 2>&1
-    )
-goto :eof
-
-:mumversion
-set skip=0
-findstr /i /m "%kb%" "!mumcheck!" %_Nul1% || goto :eof
-if %_build% geq 26052 findstr /i /m "Package_for_RollupFix" "!mumcheck!" %_Nul1% && goto :eof
-if %_embd% neq 0 goto :eof
-for %%# in (inver_aa inver_bl inver_mj inver_mn kbver_aa kbver_bl kbver_mj kbver_mn) do set %%#=0
-for /f %%I in ('dir /b /od "!mumcheck!"') do set _pkg=%%~nI
-for /f "tokens=4-7 delims=~." %%H in ('echo %_pkg%') do set "inver_aa=%%H"&set "inver_bl=%%I"&set "inver_mj=%%J"&set "inver_mn=%%K"
-mkdir "!_cabdir!\check"
-if exist "%dest%\update.mum" copy /y "%dest%\update.mum" "!_cabdir!\check\" %_Nul1%
-if not exist "!_cabdir!\check\*.mum" (
-if /i "%package:~-4%"==".msu" (
-%_exp% -f:*Windows*.cab "!repo!\!package!" "!_cabdir!\check" %_Nul3%
-if not exist "!_cabdir!\check\*.cab" %_exp% -f:SSU-*%arch%*.cab "!repo!\!package!" "!_cabdir!\check" %_Nul3%
-) else (
-copy /y "!repo!\!package!" "!_cabdir!\check" %_Nul3%
-)
-%_exp% -f:update.mum "!_cabdir!\check\*.cab" "!_cabdir!\check" %_Null%
-)
-if not exist "!_cabdir!\check\*.mum" (set skip=1&rmdir /s /q "!_cabdir!\check\"&goto :eof)
-:: self note: do not add " at the end
-for /f "tokens=5-8 delims==. " %%H in ('findstr /i %1 "!_cabdir!\check\update.mum"') do set "kbver_aa=%%~H"&set "kbver_bl=%%I"&set "kbver_mj=%%J"&set "kbver_mn=%%K
-rmdir /s /q "!_cabdir!\check\"
-if %inver_aa% gtr %kbver_aa% set skip=1
-if %inver_aa% equ %kbver_aa% if %inver_bl% gtr %kbver_bl% set skip=1
-if %inver_aa% equ %kbver_aa% if %inver_bl% equ %kbver_bl% if %inver_mj% gtr %kbver_mj% set skip=1
-if %inver_aa% equ %kbver_aa% if %inver_bl% equ %kbver_bl% if %inver_mj% equ %kbver_mj% if %inver_mn% geq %kbver_mn% set skip=1
-if %skip%==1 if %online%==1 reg.exe query "HKLM\SOFTWARE\%_CBS%\%_pkg%" /v CurrentState %_Nul2% | find /i "0x70" %_Nul1% || set skip=0
-goto :eof
-
-:defender_check
-if %_skpp% equ 1 if %_skpd% equ 1 (set /a _sum-=1&goto :eof)
-set "_MWD=ProgramData\Microsoft\Windows Defender"
-if not exist "!mumtarget!\%_MWD%\Definition Updates\Updates\*.vdm" (set "mpamfe=%dest%"&goto :eof)
-if %_skpp% equ 0 dir /b /ad "!mumtarget!\%_MWD%\Platform\*.*.*.*" %_Nul3% && (
-if not exist "!_cabdir!\*defender*.xml" expand.exe -f:*defender*.xml "!repo!\!package!" "!_cabdir!" %_Null%
-for /f %%i in ('dir /b /a:-d "!_cabdir!\*defender*.xml"') do for /f "tokens=3 delims=<> " %%# in ('type "!_cabdir!\%%i" ^| find /i "platform"') do (
-  dir /b /ad "!mumtarget!\%_MWD%\Platform\%%#*" %_Nul3% && set _skpp=1
-  )
-)
-set "_ver1j=0"&set "_ver1n=0"
-set "_ver2j=0"&set "_ver2n=0"
-set "_fil1=!mumtarget!\%_MWD%\Definition Updates\Updates\mpavdlta.vdm"
-set "_fil2=!_cabdir!\mpavdlta.vdm"
-set "cfil1=!_fil1:\=\\!"
-set "cfil2=!_fil2:\=\\!"
-if %_skpd% equ 0 if exist "!_fil1!" (
-if %_cwmi% equ 1 for /f "tokens=3,4 delims==." %%a in ('wmic datafile where "name='!cfil1!'" get Version /value ^| find "="') do set "_ver1j=%%a"&set "_ver1n=%%b"
-if %_cwmi% equ 0 for /f "tokens=2,3 delims=." %%a in ('%_psc% "([WMI]'CIM_DataFile.Name=''!cfil1!''').Version"') do set "_ver1j=%%a"&set "_ver1n=%%b"
-expand.exe -i -f:mpavdlta.vdm "!repo!\!package!" "!_cabdir!" %_Null%
-)
-if exist "!_fil2!" (
-if %_cwmi% equ 1 for /f "tokens=3,4 delims==." %%a in ('wmic datafile where "name='!cfil2!'" get Version /value ^| find "="') do set "_ver2j=%%a"&set "_ver2n=%%b"
-if %_cwmi% equ 0 for /f "tokens=2,3 delims=." %%a in ('%_psc% "([WMI]'CIM_DataFile.Name=''!cfil2!''').Version"') do set "_ver2j=%%a"&set "_ver2n=%%b"
-)
-if %_ver1j% gtr %_ver2j% set _skpd=1
-if %_ver1j% equ %_ver2j% if %_ver1n% geq %_ver2n% set _skpd=1
-if %_skpp% equ 1 if %_skpd% equ 1 (set /a _sum-=1&goto :eof)
-set "mpamfe=%dest%"
-goto :eof
-
-:defender_update
-echo.
-if exist "%dest%\*defender*.xml" for /f %%i in ('dir /b /a:-d "%dest%\*defender*.xml"') do (
-for /f "tokens=3 delims=<> " %%# in ('type "%dest%\%%i" ^| find /i "platform"') do echo Platform  : %%#
-for /f "tokens=3 delims=<> " %%# in ('type "%dest%\%%i" ^| find /i "engine"') do echo Engine    : %%#
-for /f "tokens=3 delims=<> " %%# in ('type "%dest%\%%i" ^| find /i "signatures"') do echo Signatures: %%#
-)
-xcopy /CIRY "%mpamfe%\Definition Updates\Updates" "!mumtarget!\%_MWD%\Definition Updates\Updates\" %_Nul3%
-if exist "!mumtarget!\%_MWD%\Definition Updates\Updates\MpSigStub.exe" del /f /q "!mumtarget!\%_MWD%\Definition Updates\Updates\MpSigStub.exe" %_Nul3%
-xcopy /ECIRY "%mpamfe%\Platform" "!mumtarget!\%_MWD%\Platform\" %_Nul3%
-for /f %%# in ('dir /b /ad "%mpamfe%\Platform\*.*.*.*"') do set "_wdplat=%%#"
-if exist "!mumtarget!\%_MWD%\Platform\%_wdplat%\MpSigStub.exe" del /f /q "!mumtarget!\%_MWD%\Platform\%_wdplat%\MpSigStub.exe" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\ConfigSecurityPolicy.exe" copy /y "!mumtarget!\Program Files\Windows Defender\ConfigSecurityPolicy.exe" "!mumtarget!\%_MWD%\Platform\%_wdplat%\" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\MpAsDesc.dll" copy /y "!mumtarget!\Program Files\Windows Defender\MpAsDesc.dll" "!mumtarget!\%_MWD%\Platform\%_wdplat%\" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\MpEvMsg.dll" copy /y "!mumtarget!\Program Files\Windows Defender\MpEvMsg.dll" "!mumtarget!\%_MWD%\Platform\%_wdplat%\" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\ProtectionManagement.dll" copy /y "!mumtarget!\Program Files\Windows Defender\ProtectionManagement.dll" "!mumtarget!\%_MWD%\Platform\%_wdplat%\" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\MpUxAgent.dll" copy /y "!mumtarget!\Program Files\Windows Defender\MpUxAgent.dll" "!mumtarget!\%_MWD%\Platform\%_wdplat%\" %_Nul3%
-for /f %%A in ('dir /b /ad "!mumtarget!\Program Files\Windows Defender\*-*"') do (
-if not exist "!mumtarget!\%_MWD%\Platform\%_wdplat%\%%A\" mkdir "!mumtarget!\%_MWD%\Platform\%_wdplat%\%%A" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\%%A\MpAsDesc.dll.mui" copy /y "!mumtarget!\Program Files\Windows Defender\%%A\MpAsDesc.dll.mui" "!mumtarget!\%_MWD%\Platform\%_wdplat%\%%A\" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\%%A\MpEvMsg.dll.mui" copy /y "!mumtarget!\Program Files\Windows Defender\%%A\MpEvMsg.dll.mui" "!mumtarget!\%_MWD%\Platform\%_wdplat%\%%A\" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\%%A\ProtectionManagement.dll.mui" copy /y "!mumtarget!\Program Files\Windows Defender\%%A\ProtectionManagement.dll.mui" "!mumtarget!\%_MWD%\Platform\%_wdplat%\%%A\" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\%%A\MpUxAgent.dll.mui" copy /y "!mumtarget!\Program Files\Windows Defender\%%A\MpUxAgent.dll.mui" "!mumtarget!\%_MWD%\Platform\%_wdplat%\%%A\" %_Nul3%
-)
-if /i %arch%==x86 goto :eof
-if not exist "%mpamfe%\Platform\%_wdplat%\x86\MpAsDesc.dll" copy /y "!mumtarget!\Program Files (x86)\Windows Defender\MpAsDesc.dll" "!mumtarget!\%_MWD%\Platform\%_wdplat%\x86\" %_Nul3%
-for /f %%A in ('dir /b /ad "!mumtarget!\Program Files (x86)\Windows Defender\*-*"') do (
-if not exist "!mumtarget!\%_MWD%\Platform\%_wdplat%\x86\%%A\" mkdir "!mumtarget!\%_MWD%\Platform\%_wdplat%\x86\%%A" %_Nul3%
-if not exist "%mpamfe%\Platform\%_wdplat%\x86\%%A\MpAsDesc.dll.mui" copy /y "!mumtarget!\Program Files (x86)\Windows Defender\%%A\MpAsDesc.dll.mui" "!mumtarget!\%_MWD%\Platform\%_wdplat%\x86\%%A\" %_Nul3%
-)
-goto :eof
-
-:pXML
-if %_build% neq 18362 (
-call :cXML stage
-echo.
-echo Processing 1 of 1 - Staging %dest%
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\%_DsmLog%" /Apply-Unattend:stage.xml
-if !errorlevel! neq 0 if !errorlevel! neq 3010 goto :eof
-)
-if %_build% neq 18362 (call :Winner) else (call :Suppress)
-if defined _dualSxS (
-set "_SxsKey=%_CedKey%"
-set "_SxsCmp=%_CedCmp%"
-set "_SxsIdn=%_CedIdn%"
-set "_SxsCF=256"
-if %_build% neq 18362 (call :Winner) else (call :Suppress)
-)
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\%_DsmLog%" /Add-Package /PackagePath:"%dest%\update.mum"
-if %_build% neq 18362 (del /f /q stage.xml %_Nul3%)
-goto :eof
-
-:cXML
-(
-echo.^<?xml version="1.0" encoding="utf-8"?^>
-echo.^<unattend xmlns="urn:schemas-microsoft-com:unattend"^>
-echo.    ^<servicing^>
-echo.        ^<package action="%1"^>
-)>%1.xml
-findstr /i Package_for_RollupFix "%dest%\update.mum" %_Nul3% && (
-findstr /i Package_for_RollupFix "%dest%\update.mum" >>%1.xml
-)
-findstr /i Package_for_RollupFix "%dest%\update.mum" %_Nul3% || (
-findstr /i Package_for_KB "%dest%\update.mum" | findstr /i /v _RTM >>%1.xml
-)
-(
-echo.            ^<source location="%dest%\update.mum" /^>
-echo.        ^</package^>
-echo.     ^</servicing^>
-echo.^</unattend^>
-)>>%1.xml
-goto :eof
-
-:Latent
-set "_InCom=!%1Com!"
-set "_InKey=!%1Key!"
-set "_InIdn=!%1Idn!"
-if not exist "!_CabDir!\" mkdir "!_CabDir!"
-if not exist "!_CabDir!\%_InCom%.manifest" (
-(echo ^<?xml version="1.0" encoding="UTF-8" standalone="yes"?^>
-echo ^<assembly xmlns="urn:schemas-microsoft-com:asm.v3" manifestVersion="1.0" copyright="Copyright (c) Microsoft Corporation. All Rights Reserved."^>
-echo   ^<assemblyIdentity name="%_InIdn%" version="%_OurVer%" processorArchitecture="%xBT%" language="neutral" buildType="release" publicKeyToken="%_Pkt%" versionScope="nonSxS" /^>
-echo ^</assembly^>)>"!_CabDir!\%_InCom%.manifest"
-)
-set "_InIdt="
-set "_psin=%_InIdn%, Culture=neutral, Version=%_OurVer%, PublicKeyToken=%_Pkt%, ProcessorArchitecture=%xBT%, versionScope=NonSxS"
-for /f "tokens=* delims=" %%# in ('%_psc% "[BitConverter]::ToString([Text.Encoding]::ASCII.GetBytes($env:_psin)) -replace '-'"') do set "_InIdt=%%#"
-if not defined _InIdt exit /b
-set "_InHsh="
-for /f "tokens=* delims=" %%# in ('%_psc% "[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash(([IO.StreamReader]'!_CabDir!\%_InCom%.manifest').BaseStream)) -replace '-'"') do set "_InHsh=%%#"
-if not defined _InHsh exit /b
-icacls "!mumtarget!\Windows\WinSxS\Manifests" /save "!_CabDir!\acl.txt"
-takeown /f "!mumtarget!\Windows\WinSxS\Manifests" /A
-icacls "!mumtarget!\Windows\WinSxS\Manifests" /grant:r "*S-1-5-32-544:(OI)(CI)(F)"
-copy /y "!_CabDir!\%_InCom%.manifest" "!mumtarget!\Windows\WinSxS\Manifests\"
-icacls "!mumtarget!\Windows\WinSxS\Manifests" /setowner *S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464
-icacls "!mumtarget!\Windows\WinSxS" /restore "!_CabDir!\acl.txt"
-del /f /q "!_CabDir!\acl.txt"
-if %online%==0 reg.exe load HKLM\%SOFTWARE% "!mumtarget!\Windows\System32\Config\SOFTWARE"
-reg.exe query HKLM\%COMPONENTS% %_Null% || reg.exe load HKLM\%COMPONENTS% "!mumtarget!\Windows\System32\Config\COMPONENTS"
-reg.exe delete "%_Cmp%\%_InCom%" /f %_Null%
-reg.exe add "%_Cmp%\%_InCom%" /f /v "c^!%_Fnd%" /t REG_BINARY /d ""
-reg.exe add "%_Cmp%\%_InCom%" /f /v identity /t REG_BINARY /d "%_InIdt%"
-reg.exe add "%_Cmp%\%_InCom%" /f /v S256H /t REG_BINARY /d "%_InHsh%"
-reg.exe add "%_Cmp%\%_InCom%" /f /v CF /t REG_DWORD /d "64"
-reg.exe add "%_InKey%" /f /ve /d %_OurVer:~0,5%
-reg.exe add "%_InKey%\%_OurVer:~0,5%" /f /ve /d %_OurVer%
-reg.exe add "%_InKey%\%_OurVer:~0,5%" /f /v %_OurVer% /t REG_BINARY /d 01
-for /f "tokens=* delims=" %%# in ('reg.exe query HKLM\%COMPONENTS%\DerivedData\VersionedIndex %_Nul6% ^| findstr /i VersionedIndex') do reg.exe delete "%%#" /f
-goto :EndChk
-
-:Suppress
-for /f %%# in ('dir /b /a:-d "%dest%\%xBT%_%_SxsCmp%_*.manifest"') do set "_SxsCom=%%~n#"
-for /f "tokens=4 delims=_" %%# in ('echo %_SxsCom%') do set "_SxsVer=%%#"
-if not exist "!mumtarget!\Windows\WinSxS\Manifests\%_SxsCom%.manifest" (
-%_Nul3% icacls "!mumtarget!\Windows\WinSxS\Manifests" /save "!_cabdir!\acl.txt"
-%_Nul3% takeown /f "!mumtarget!\Windows\WinSxS\Manifests" /A
-%_Nul3% icacls "!mumtarget!\Windows\WinSxS\Manifests" /grant:r "*S-1-5-32-544:(OI)(CI)(F)"
-%_Nul3% copy /y "%dest%\%_SxsCom%.manifest" "!mumtarget!\Windows\WinSxS\Manifests\"
-%_Nul3% icacls "!mumtarget!\Windows\WinSxS\Manifests" /setowner *S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464
-%_Nul3% icacls "!mumtarget!\Windows\WinSxS" /restore "!_cabdir!\acl.txt"
-%_Nul3% del /f /q "!_cabdir!\acl.txt"
-)
-reg.exe query HKLM\%COMPONENTS% %_Null% || reg.exe load HKLM\%COMPONENTS% "!mumtarget!\Windows\System32\Config\COMPONENTS" %_Nul3%
-reg.exe query "%_Cmp%\%_SxsCom%" %_Nul3% && goto :Winner
-for /f "skip=1 tokens=* delims=" %%# in ('certutil -hashfile "%dest%\%_SxsCom%.manifest" SHA256^|findstr /i /v CertUtil') do set "_SxsSha=%%#"
-set "_SxsSha=%_SxsSha: =%"
-set "_psin=%_SxsIdn%, Culture=neutral, Version=%_SxsVer%, PublicKeyToken=%_Pkt%, ProcessorArchitecture=%xBT%, versionScope=NonSxS"
-for /f "tokens=* delims=" %%# in ('%_psc% "$str = '%_psin%'; [BitConverter]::ToString([Text.Encoding]::ASCII.GetBytes($str)) -replace '-'" %_Nul6%') do set "_SxsHsh=%%#"
-%_Nul3% reg.exe add "%_Cmp%\%_SxsCom%" /f /v "c^!%_Fnd%" /t REG_BINARY /d ""
-%_Nul3% reg.exe add "%_Cmp%\%_SxsCom%" /f /v identity /t REG_BINARY /d "%_SxsHsh%"
-%_Nul3% reg.exe add "%_Cmp%\%_SxsCom%" /f /v S256H /t REG_BINARY /d "%_SxsSha%"
-%_Nul3% reg.exe add "%_Cmp%\%_SxsCom%" /f /v CF /t REG_DWORD /d "%_SxsCF%"
-for /f "tokens=* delims=" %%# in ('reg.exe query HKLM\%COMPONENTS%\DerivedData\VersionedIndex %_Nul6% ^| findstr /i VersionedIndex') do reg.exe delete "%%#" /f %_Nul3%
-
-:Winner
-for /f "tokens=4 delims=_" %%# in ('dir /b /a:-d "%dest%\%xBT%_%_SxsCmp%_*.manifest"') do (
-set "pv_al=%%#"
-)
-for /f "tokens=1-4 delims=." %%G in ('echo %pv_al%') do (
-set "pv_os=%%G.%%H"
-set "pv_mj=%%G"&set "pv_mn=%%H"&set "pv_bl=%%I"&set "pv_dl=%%J"
-)
-set kv_al=
-if %online%==0 reg.exe load HKLM\%SOFTWARE% "!mumtarget!\Windows\System32\Config\SOFTWARE" %_Nul3%
-if not exist "!mumtarget!\Windows\WinSxS\Manifests\%xBT%_%_SxsCmp%_*.manifest" goto :SkipChk
-reg.exe query "%_SxsKey%" %_Nul3% || goto :SkipChk
-reg.exe query HKLM\%COMPONENTS% %_Null% || reg.exe load HKLM\%COMPONENTS% "!mumtarget!\Windows\System32\Config\COMPONENTS" %_Nul3%
-reg.exe query "%_Cmp%" /f "%xBT%_%_SxsCmp%_*" /k %_Nul2% | find /i "HKEY_LOCAL_MACHINE" %_Nul1% || goto :SkipChk
-call :ChkESUver %_Nul3%
-set "wv_bl=0"&set "wv_dl=0"
-reg.exe query "%_SxsKey%\%pv_os%" /ve %_Nul2% | findstr \( | findstr \. %_Nul1% || goto :SkipChk
-for /f "tokens=2*" %%a in ('reg.exe query "%_SxsKey%\%pv_os%" /ve ^| findstr \(') do set "wv_al=%%b"
-for /f "tokens=1-4 delims=." %%G in ('echo %wv_al%') do (
-set "wv_mj=%%G"&set "wv_mn=%%H"&set "wv_bl=%%I"&set "wv_dl=%%J"
-)
-
-:SkipChk
-reg.exe add "%_SxsKey%\%pv_os%" /f /v %pv_al% /t REG_BINARY /d 01 %_Nul3%
-set skip_pv=0
-if "%kv_al%"=="" (
-reg.exe add "%_SxsKey%\%pv_os%" /f /ve /d %pv_al% %_Nul3%
-reg.exe add "%_SxsKey%" /f /ve /d %pv_os% %_Nul3%
-goto :EndChk
-)
-if %pv_mj% lss %kv_mj% (
-set skip_pv=1
-if %pv_bl% geq %wv_bl% if %pv_dl% geq %wv_dl% reg.exe add "%_SxsKey%\%pv_os%" /f /ve /d %pv_al% %_Nul3%
-)
-if %pv_mj% equ %kv_mj% if %pv_mn% lss %kv_mn% (
-set skip_pv=1
-if %pv_bl% geq %wv_bl% if %pv_dl% geq %wv_dl% reg.exe add "%_SxsKey%\%pv_os%" /f /ve /d %pv_al% %_Nul3%
-)
-if %pv_mj% equ %kv_mj% if %pv_mn% equ %kv_mn% if %pv_bl% lss %kv_bl% (
-set skip_pv=1
-)
-if %pv_mj% equ %kv_mj% if %pv_mn% equ %kv_mn% if %pv_bl% equ %kv_bl% if %pv_dl% lss %kv_dl% (
-set skip_pv=1
-)
-if %skip_pv% equ 0 (
-reg.exe add "%_SxsKey%\%pv_os%" /f /ve /d %pv_al% %_Nul3%
-reg.exe add "%_SxsKey%" /f /ve /d %pv_os% %_Nul3%
-)
-
-:EndChk
-if %online%==0 (
-if /i %xOS%==x86 if /i not %arch%==x86 (
-  reg.exe save HKLM\%SOFTWARE% "!mumtarget!\Windows\System32\Config\SOFTWARE2" /y %_Nul1%
-  reg.exe query HKLM\%COMPONENTS% %_Null% && reg.exe save HKLM\%COMPONENTS% "!mumtarget!\Windows\System32\Config\COMPONENTS2" /y %_Nul1%
-  )
-reg.exe unload HKLM\%SOFTWARE% %_Nul3%
-reg.exe unload HKLM\%COMPONENTS% %_Nul3%
-if /i %xOS%==x86 if /i not %arch%==x86 (
-  move /y "!mumtarget!\Windows\System32\Config\SOFTWARE2" "!mumtarget!\Windows\System32\Config\SOFTWARE" %_Nul1%
-  if exist "!mumtarget!\Windows\System32\Config\COMPONENTS2" move /y "!mumtarget!\Windows\System32\Config\COMPONENTS2" "!mumtarget!\Windows\System32\Config\COMPONENTS" %_Nul1%
-  )
-)
-goto :eof
-
-:ChkESUver
-set kv_os=
-reg.exe query "%_SxsKey%" /ve | findstr \( | findstr \. || goto :eof
-for /f "tokens=2*" %%a in ('reg.exe query "%_SxsKey%" /ve ^| findstr \(') do set "kv_os=%%b"
-if "%kv_os%"=="" goto :eof
-set kv_al=
-reg.exe query "%_SxsKey%\%kv_os%" /ve | findstr \( | findstr \. || goto :eof
-for /f "tokens=2*" %%a in ('reg.exe query "%_SxsKey%\%kv_os%" /ve ^| findstr \(') do set "kv_al=%%b"
-if "%kv_al%"=="" goto :eof
-reg.exe query "%_Cmp%" /f "%xBT%_%_SxsCmp%_%_Pkt%_%kv_al%_*" /k %_Nul2% | find /i "%kv_al%" %_Nul1% || (
-set kv_al=
-goto :eof
-)
-for /f "tokens=1-4 delims=." %%G in ('echo %kv_al%') do (
-set "kv_mj=%%G"&set "kv_mn=%%H"&set "kv_bl=%%I"&set "kv_dl=%%J"
-)
-goto :eof
-
-:enablenet35
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" goto :eof
-if exist "!mumtarget!\Windows\Microsoft.NET\Framework\v2.0.50727\ngen.exe" (echo.&echo .NET 3.5 feature: already enabled&goto :eof)
-if not defined net35source call :sourcenet35
-if not defined net35source (echo.&echo .NET 3.5 feature: source folder not defined or detected&goto :eof)
-if not exist "!net35source!\*netfx3*.cab" (echo.&echo .NET 3.5 feature: source cab file not found or detected&goto :eof)
-echo.
-echo ============================================================
-echo Adding .NET Framework 3.5 feature...
-echo ============================================================
-cd /d "!net35source!"
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNetFx3.log" /Enable-Feature /FeatureName:NetFx3 /All /LimitAccess /Source:.
-if %errorlevel% neq 0 if %errorlevel% neq 3010 (
-cd /d "!_cabdir!"
-set _DNF=1
-call :cleanup
-goto :eof
-)
-cd /d "!_cabdir!"
-set _DNF=1
-if defined netupdt (
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNetFx3.log" /Add-Package %netupdt%
-)
-if not defined netroll if not defined netlcu if not defined netmsu if not defined cumulative (
-call :cleanup
-goto :eof
-)
-if not defined netupdt if %_build% geq 20231 dir /b /ad "!mumtarget!\Windows\Servicing\LCU\Package_for_RollupFix*" %_Nul3% && (
-call :cleanup
-goto :eof
-)
-echo.
-echo ============================================================
-echo Reinstalling cumulative update^(s^)...
-echo ============================================================
-set netxtr=
-if defined netroll set "netxtr=%netroll%"
-if defined netlcu set "netxtr=%netxtr% %netlcu%"
-if defined netmsu if defined netxtr (
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNetFx3.log" /Add-Package %netxtr%
-)
-if defined netmsu for %%# in (%netmsu%) do (
-echo.&echo %%~nx#
-set ppath=%%#
-if exist "!_cabdir!\LCUbase\%%~nx#" set ppath="!_cabdir!\LCUbase\%%~nx#"
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNetFx3.log" /Add-Package /PackagePath:!ppath!
-)
-if not defined netmsu if defined netlcu (
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNetFx3.log" /Add-Package %netroll% %netlcu%
-)
-if not defined netmsu if not defined netlcu (
-if defined netroll %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNetFx3.log" /Add-Package %netroll%
-if defined cumulative for %%# in (%cumulative%) do %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismNetFx3.log" /Add-Package /PackagePath:%%#
-)
-if defined lcupkg call :ReLCU
-call :cleanup
-goto :eof
-
-:sourcenet35
-for %%# in (D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z) do if not defined net35source (if exist "%%#:\sources\sxs\*netfx3*.cab" set "net35source=%%#:\sources\sxs")
-if %dvd%==1 if exist "!target!\sources\sxs\*netfx3*.cab" set "net35source=!target!\sources\sxs"
-if %wim%==1 if not defined net35source for %%# in ("!target!") do (
-  set "_wimpath=%%~dp#"
-  if exist "!_wimpath!\sxs\*netfx3*.cab" set "net35source=!_wimpath!\sxs"
-)
-if not defined net35source if exist "!_work!\sxs\*netfx3*.cab" set "net35source=!_work!\sxs"
-if not defined net35source if exist "!repo!\sxs\*netfx3*.cab" set "net35source=!repo!\sxs"
-goto :eof
-
-:detector
-set _msu=0
-set _cab=0
-set _sum=0
-cd /d "!repo!"
-if not defined tmpssu if exist "SSU-*-%arch%*.msu" for /f "tokens=* delims=" %%# in ('dir /b /on "SSU-*-%arch%*.msu"') do (set "ssupkg=%%#"&call :tmprenssu)
-if not defined tmpssu if exist "SSU-*-%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "SSU-*-%arch%*.cab"') do (set "ssupkg=%%#"&call :tmprenssu)
-if exist "*Windows1*-KB*%arch%*.msu" for /f "tokens=* delims=" %%# in ('dir /b /on "*Windows1*-KB*%arch%*.msu"') do call set /a _msu+=1
-if exist "*Windows1*-KB*%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "*Windows1*-KB*%arch%*.cab"') do call set /a _cab+=1
-if %online%==0 if exist "*defender-dism*%_bit%*.cab" for /f "tokens=* delims=" %%# in ('dir /b "*defender-dism*%_bit%*.cab"') do call set /a _cab+=1
-cd /d "!_work!"
-set /a _sum=%_msu%+%_cab%
-goto :eof
-
-:counter
-set _bit=%arch%
-if /i %arch%==arm64 set _bit=arm
-set _msu=0
-set _cab=0
-set _sum=0
-cd /d "!repo!"
-if exist "SSU-*-%arch%*.msu" for /f "tokens=* delims=" %%# in ('dir /b /on "SSU-*-%arch%*.msu"') do (set "ssupkg=%%#"&call :tmprenssu)
-if exist "SSU-*-%arch%*.cab" for /f "tokens=* delims=" %%# in ('dir /b /on "SSU-*-%arch%*.cab"') do (set "ssupkg=%%#"&call :tmprenssu)
-if exist "*Windows1*-KB*%arch%*.msu" (
-for /f "tokens=* delims=" %%# in ('dir /b /on "*Windows1*-KB*%arch%*.msu"') do (
-  call set /a _msu+=1
-  set "_name=%%#"
-  if not "!_name!"=="!_name: =!" ren "!_name!" "!_name: =!"
-  )
-)
-if exist "*Windows1*-KB*%arch%*.cab" (
-for /f "tokens=* delims=" %%# in ('dir /b /on "*Windows1*-KB*%arch%*.cab"') do (
-  call set /a _cab+=1
-  set "_name=%%#"
-  if not "!_name!"=="!_name: =!" ren "!_name!" "!_name: =!"
-  )
-)
-if exist "*Windows1*-KB*%arch%*.psf" if exist "*Windows1*-KB*%arch%*.wim" (
-for /f "tokens=* delims=" %%# in ('dir /b /on "*Windows1*-KB*%arch%*.wim"') do (
-  call set /a _cab+=1
-  set "_name=%%#"
-  if not "!_name!"=="!_name: =!" ren "!_name!" "!_name: =!"
-  )
-)
-if %online%==0 if exist "*defender-dism*%_bit%*.cab" (
-for /f "tokens=* delims=" %%# in ('dir /b "*defender-dism*%_bit%*.cab"') do (
-  call set /a _cab+=1
-  set "_name=%%#"
-  if not "!_name!"=="!_name: =!" ren "!_name!" "!_name: =!"
-  )
-)
-cd /d "!_work!"
-set /a _sum=%_msu%+%_cab%
-goto :eof
-
-:tmprenssu
-set kbssu=
-mkdir "!_cabdir!\check"
-if /i "%ssupkg:~-4%"==".msu" (%_exp% -f:*.txt "%ssupkg%" "!_cabdir!\check" %_Null%) else (%_exp% -f:update.mum "%ssupkg%" "!_cabdir!\check" %_Null%)
-if not exist "!_cabdir!\check\*.txt" if not exist "!_cabdir!\check\*.mum" (rmdir /s /q "!_cabdir!\check\"&goto :eof)
-if exist "!_cabdir!\check\*.txt" (
-for /f "tokens=2 delims==" %%# in ('findstr /i /c:"KB Article" "!_cabdir!\check\*.txt"') do set kbssu=KB%%~#
-)
-if exist "!_cabdir!\check\update.mum" (
-for /f "tokens=3 delims== " %%# in ('findstr /i releaseType "!_cabdir!\check\update.mum"') do set kbssu=%%~#
-)
-if "%kbssu%"=="" (rmdir /s /q "!_cabdir!\check\"&goto :eof)
-set _sfn=Windows10.0-%kbssu%-%arch%.cab
-if %_build% geq 22563 set _sfn=Windows11.0-%kbssu%-%arch%.cab
-if exist "!repo!\*Windows11.0-KB*.cab" set _sfn=Windows11.0-%kbssu%-%arch%.cab
-if exist "!repo!\*Windows12.0-KB*.cab" set _sfn=Windows12.0-%kbssu%-%arch%.cab
-if /i "%ssupkg:~-4%"==".msu" (
-%_exp% -f:*%arch%*.cab "%ssupkg%" "!_cabdir!\check" %_Null%
-for /f %%# in ('dir /b "!_cabdir!\check\*.cab"') do copy /y "!_cabdir!\check\%%#" %_sfn% %_Nul3%
-) else (
-copy /y %ssupkg% %_sfn% %_Nul3%
-)
-set "tmpssu=!tmpssu! %_sfn%"
-rmdir /s /q "!_cabdir!\check\"
-goto :eof
-
-:cleaner
-cd /d "!_work!"
-if defined msucab (
-  for %%# in (%msucab%) do del /f /q "!repo!\%%~#" %_Nul3%
-  set msucab=
-)
-if defined tmpcmp (
-  for %%# in (%tmpcmp%) do del /f /q "!repo!\%%~#" %_Nul3%
-  set tmpcmp=
-)
-if defined uuppkg (
-  for %%# in (%uuppkg%) do del /f /q "!repo!\%%~#" %_Nul3%
-  set uuppkg=
-)
-if %_keep% neq 0 goto :eof
-if exist "cabmsu.txt" (
-  for /f %%# in (cabmsu.txt) do del /f /q "!repo!\%%~#" %_Nul3%
-  del /f /q cabmsu.txt
-)
-if exist "!_cabdir!\cmpcab.txt" (
-  cd /d "!_cabdir!"
-  for /f %%# in (cmpcab.txt) do del /f /q "!repo!\%%~#" %_Nul3%
-  del /f /q cmpcab.txt
-  cd /d "!_work!"
-)
-if %_embd% neq 0 goto :eof
-if exist "!_cabdir!\" (
-echo.
-echo ============================================================
-echo Removing temporary extracted files...
-echo ============================================================
-echo.
-rmdir /s /q "!_cabdir!\" %_Nul1%
-)
-if exist "!_cabdir!\" (
-mkdir %_drv%\_del286 %_Null%
-robocopy %_drv%\_del286 "!_cabdir!" /MIR %_Null%
-rmdir /s /q %_drv%\_del286\ %_Null%
-rmdir /s /q "!_cabdir!\" %_Nul3%
-)
-goto :eof
-
-:mount
-set "_wimfile=%~1"
-if %wim%==1 set "_wimpath=!targetpath!"
-if %dvd%==1 set "_wimpath=!target!"
-if exist "!mountdir!\" rmdir /s /q "!mountdir!\" %_Nul1%
-if not exist "!mountdir!\" mkdir "!mountdir!"
-for %%# in (%indices%) do (
-echo.
-echo ============================================================
-echo Mounting %_wimfile% - index %%#/%imgcount%
-echo ============================================================
-cd /d "!_wimpath!"
-%_dism2%:"!_cabdir!" /Mount-Wim /Wimfile:%_wimfile% /Index:%%# /MountDir:"!mountdir!"
-if !errorlevel! neq 0 goto :E_MOUNT
-cd /d "!_cabdir!"
-call :doupdate
-set handle2=1
-if %net35%==1 call :enablenet35
-if %dvd%==1 (
-if not defined isolab if not exist "!mountdir!\Windows\System32\wpeinit.exe" (
-if %_build% geq 15063 (call :detectLab isolab) else (call :legacyLab isolab)
-if %UpdtBootFiles% equ 1 (
-  if exist "!mountdir!\Windows\Boot\EFI\winsipolicy.p7b" if exist "!target!\efi\microsoft\boot\winsipolicy.p7b" copy /y "!mountdir!\Windows\Boot\EFI\winsipolicy.p7b" "!target!\efi\microsoft\boot\" %_Nul3%
-  if exist "!mountdir!\Windows\Boot\EFI\CIPolicies\" if exist "!target!\efi\microsoft\boot\cipolicies\" xcopy /CERY "!mountdir!\Windows\Boot\EFI\CIPolicies" "!target!\efi\microsoft\boot\cipolicies\" %_Nul3%
-  )
-)
-if not defined isomaj (
-for /f "tokens=6,7 delims=_." %%i in ('dir /b /a:-d /od "!mountdir!\Windows\WinSxS\Manifests\%sss%_microsoft-windows-coreos-revision*.manifest"') do (set isover=%%i.%%j&set isomaj=%%i&set isomin=%%j)
-if %_build% geq 15063 (call :detectRev)
-)
-if %_actEP% equ 0 if exist "!mountdir!\Windows\Servicing\Packages\microsoft-windows-*enablement-package~*.mum" if not exist "!mountdir!\Windows\System32\wpeinit.exe" call :detectEP
-if exist "!mountdir!\Windows\Servicing\Packages\Microsoft-Windows-Server*Edition~*.mum" set _SrvEdt=1
-for %%# in (%du_tmp%) do (
-  if exist "!mountdir!\Windows\system32\%%#" if not exist "%SystemRoot%\temp\%%#" copy /y "!mountdir!\Windows\system32\%%#" %SystemRoot%\temp\ %_Nul1%
-  )
-for %%# in (%du_mig%) do (
-  if exist "!mountdir!\Windows\system32\migwiz\%%#" if not exist "%SystemRoot%\temp\%%#" copy /y "!mountdir!\Windows\system32\migwiz\%%#" %SystemRoot%\temp\ %_Nul1%
-  )
-if %_build% geq 26100 if exist "!mountdir!\sources\recovery\RecEnv.exe" for %%# in (%du_rec%) do (
-  if exist "%SystemRoot%\temp\%%#" if not exist "!mountdir!\Windows\system32\%%#" copy /y "%SystemRoot%\temp\%%#" "!mountdir!\Windows\system32\" %_Nul3%
-  )
-if exist "!mountdir!\sources\setup.exe" call :boots
-)
-if %wim%==1 if exist "!_wimpath!\setup.exe" (
-if exist "!mountdir!\sources\setup.exe" copy /y "!mountdir!\sources\setup.exe" "!_wimpath!" %_Nul3%
-if %_build% geq 26052 if exist "!mountdir!\sources\setuphost.exe" copy /y "!mountdir!\sources\setuphost.exe" "!_wimpath!" %_Nul3%
-if defined isoupdate if not exist "!mountdir!\sources\setup.exe" if not exist "!_cabdir!\du\" (
-  echo.
-  echo ============================================================
-  echo Adding setup dynamic update^(s^)...
-  echo ============================================================
-  echo.
-  mkdir "!_cabdir!\du" %_Nul3%
-  for %%i in (!isoupdate!) do (
-  echo %%~i
-  expand.exe -r -f:* "!repo!\%%~i" "!_cabdir!\du" %_Nul1%
-  )
-  if %_build% geq 26100 if exist "!mountdir!\Windows\System32\ServicingCommon.dll" if not exist "!_cabdir!\du\ServicingCommon.dll" copy /y "!mountdir!\Windows\System32\ServicingCommon.dll" "!_cabdir!\du\" %_Nul3%
-  if %_build% geq 26100 if exist "!mountdir!\Windows\System32\migwiz\unbcl.dll" if not exist "!_cabdir!\du\unbcl.dll" copy /y "!mountdir!\Windows\System32\migwiz\unbcl.dll" "!_cabdir!\du\" %_Nul3%
-  xcopy /CRUY "!_cabdir!\du" "!target!\sources\" %_Nul3%
-  if exist "!_cabdir!\du\*.ini" xcopy /CRY "!_cabdir!\du\*.ini" "!target!\sources\" %_Nul3%
-  for /f %%# in ('dir /b /ad "!_cabdir!\du\*-*" %_Nul6%') do if exist "!target!\sources\%%#\*.mui" copy /y "!_cabdir!\du\%%#\*" "!target!\sources\%%#\" %_Nul3%
-  if exist "!_cabdir!\du\replacementmanifests\" xcopy /CERY "!_cabdir!\du\replacementmanifests" "!target!\sources\replacementmanifests\" %_Nul3%
-  )
-)
-if exist "!mountdir!\Windows\System32\Recovery\winre.wim" (
-attrib -S -H -I "!mountdir!\Windows\System32\Recovery\winre.wim" %_Nul3%
-if %winre%==1 if not exist "!_work!\winre.wim" call :winre
-)
-if exist "!mountdir!\Windows\System32\Recovery\winre.wim" if exist "!_work!\winre.wim" (
-echo.
-echo ============================================================
-echo Adding updated winre.wim ...
-echo ============================================================
-echo.
-copy /y "!_work!\winre.wim" "!mountdir!\Windows\System32\Recovery\"
-)
-if %AddDrivers%==1 call :doDrv
-echo.
-echo ============================================================
-echo Unmounting %_wimfile% - index %%#/%imgcount%
-echo ============================================================
-if !discard!==1 (
-%_dism2%:"!_cabdir!" /Unmount-Wim /MountDir:"!mountdir!" /Discard
-) else (
-%_dism2%:"!_cabdir!" /Unmount-Wim /MountDir:"!mountdir!" /Commit
-)
-if !errorlevel! neq 0 goto :E_MOUNT
-)
-if %keep%==0 if %wim2esd%==1 if %dvd%==1 if /i "%_wimfile%"=="sources\install.wim" goto :eof
-echo.
-echo ============================================================
-echo Rebuilding %_wimfile% ...
-echo ============================================================
-cd /d "!_wimpath!"
-if %keep%==1 for %%# in (%indices%) do (
-if %_wlib% equ 1 (
-    echo.
-    !_wimlib! export %_wimfile% %%# temp.wim --compress=LZX
-    call set errcode=!errorlevel!
-  ) else (
-    %_dism2%:"!_cabdir!" /Export-Image /SourceImageFile:%_wimfile% /SourceIndex:%%# /DestinationImageFile:temp.wim
-    call set errcode=!errorlevel!
-  )
-)
-if %keep%==0 (
-if %_wlib% equ 1 (
-    echo.
-    !_wimlib! optimize %_wimfile%
-    call set errcode=!errorlevel!
-  ) else (
-    if %_all% equ 0 for /L %%# in (1,1,%imgcount%) do %_dism2%:"!_cabdir!" /Export-Image /SourceImageFile:%_wimfile% /SourceIndex:%%# /DestinationImageFile:temp.wim
-    if %_all% equ 1 %_dism2%:"!_cabdir!" /Export-Image /SourceImageFile:%_wimfile% /All /DestinationImageFile:temp.wim
-    call set errcode=!errorlevel!
-  )
-)
-if %errcode% equ 0 (if exist "temp.wim" move /y temp.wim %_wimfile% %_Nul1%) else (del /f /q temp.wim %_Nul3%)
-cd /d "!_cabdir!"
-goto :eof
-
-:detectEP
-set uupmaj=
-set _actEP=1
-if %_fixEP% equ 0 (
-call :EKB1 "!mountdir!\Windows\Servicing\Packages" _actEP 1
-call :EKB2 "!mountdir!\Windows\Servicing\Packages"
-)
-set "wnt=%_Pkt%_10"
-if exist "!mountdir!\Windows\WinSxS\Manifests\%sss%_microsoft-updatetargeting-*os_%_Pkt%_11.*.manifest" set "wnt=%_Pkt%_11"
-if exist "!mountdir!\Windows\WinSxS\Manifests\%sss%_microsoft-updatetargeting-*os_%_Pkt%_12.*.manifest" set "wnt=%_Pkt%_12"
-if exist "!mountdir!\Windows\WinSxS\Manifests\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest" (
-for /f "tokens=5-7 delims=_." %%I in ('dir /b /a:-d /od "!mountdir!\Windows\WinSxS\Manifests\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do (set uupver=%%I.%%K&set uupmaj=%%I&set uupmin=%%K)
-if %_fixEP% equ 0 for /f "tokens=5-7 delims=_." %%I in ('dir /b /a:-d /od "!mountdir!\Windows\WinSxS\Manifests\%sss%_microsoft-updatetargeting-*os_%wnt%.%_fixEP%*.manifest"') do (set uupver=%%J.%%K&set uupmaj=%%J&set uupmin=%%K)
-)
-if not defined uupmaj goto :eof
-if not defined uuplab (if defined isolab (set "uuplab=%isolab%") else (call :detectLab uuplab))
-call :fixLab %uupmaj% %uuplab% uuplab
-goto :eof
-
-:EKB1
-if not exist "%~1\microsoft-windows-*enablement-package~*.mum" goto :eof
-set "%2=%3"
-if exist "%~1\Microsoft-Windows-1909Enablement-Package~*.mum" set "_fixEP=18363"
-if exist "%~1\Microsoft-Windows-20H2Enablement-Package~*.mum" set "_fixEP=19042"
-if exist "%~1\Microsoft-Windows-21H1Enablement-Package~*.mum" set "_fixEP=19043"
-if exist "%~1\Microsoft-Windows-21H2Enablement-Package~*.mum" set "_fixEP=19044"
-if exist "%~1\Microsoft-Windows-22H2Enablement-Package~*.mum" set "_fixEP=19045"
-if exist "%~1\Microsoft-Windows-ASOSFe22H2Enablement-Package~*.mum" set "_fixEP=20349"
-if exist "%~1\Microsoft-Windows-SV*Enablement-Package~*.mum" set "_fixEP=%_fixSV%"
-if exist "%~1\Microsoft-Windows-SV2Moment*Enablement-Package~*.mum" for /f "tokens=3 delims=-" %%a in ('dir /b /a:-d /od "%~1\Microsoft-Windows-SV2Moment*Enablement-Package~*.mum"') do (
-  for /f "tokens=3 delims=eEtT" %%i in ('echo %%a') do (
-    set /a _fixSV=%_build%+%%i
-    set /a _fixEP=%_build%+%%i
-  )
-)
-goto :eof
-
-:EKB2
-if not exist "%~1\microsoft-windows-*enablement-package~*.mum" goto :eof
-if exist "%~1\Microsoft-Windows-SV2Moment4Enablement-Package~*.mum" set "_fixSV=22631"&set "_fixEP=22631"
-if exist "%~1\Microsoft-Windows-23H2Enablement-Package~*.mum" set "_fixSV=22631"&set "_fixEP=22631"
-if exist "%~1\Microsoft-Windows-SV2BetaEnablement-Package~*.mum" set "_fixSV=22635"&set "_fixEP=22635"
-if exist "%~1\Microsoft-Windows-Ge-Client-Server-Beta-Version-Enablement-Package~*.mum" set "_fixSV=26120"&set "_fixEP=26120"
-if exist "%~1\Microsoft-Windows-Ge-Client-Server-26200-Version-Enablement-Package~*.mum" set "_fixSV=26200"&set "_fixEP=26200"
-if exist "%~1\Microsoft-Windows-Ge-Client-Server-26220-Version-Enablement-Package~*.mum" set "_fixSV=26220"&set "_fixEP=26220"
-if exist "%~1\Microsoft-Windows-Ge-Client-Server-26300-Version-Enablement-Package~*.mum" set "_fixSV=26300"&set "_fixEP=26300"
-if exist "%~1\Microsoft-Windows-Ge-Client-Server-26320-Version-Enablement-Package~*.mum" set "_fixSV=26320"&set "_fixEP=26320"
-if exist "%~1\Microsoft-Windows-Ge-Client-Server-26340-Version-Enablement-Package~*.mum" set "_fixSV=26340"&set "_fixEP=26340"
-if exist "%~1\Microsoft-Windows-Client-Br-28020-Version-Enablement-Package~*.mum" set "_fixSV=28020"&set "_fixEP=28020"
-if exist "%~1\Microsoft-Windows-Client-Br-28100-Version-Enablement-Package~*.mum" set "_fixSV=28100"&set "_fixEP=28100"
-if exist "%~1\Microsoft-Windows-Client-Br-28120-Version-Enablement-Package~*.mum" set "_fixSV=28120"&set "_fixEP=28120"
-if exist "%~1\Microsoft-Windows-Client-Br-28220-Version-Enablement-Package~*.mum" set "_fixSV=28220"&set "_fixEP=28220"
-goto :eof
-
-:fixLab
-set "_tl=%2"
-if %1==18363 if /i "%_tl:~0,4%"=="19h1" set _tl=19h2%_tl:~4%
-if %1==19042 if /i "%_tl:~0,2%"=="vb" set _tl=20h2%_tl:~2%
-if %1==19043 if /i "%_tl:~0,2%"=="vb" set _tl=21h1%_tl:~2%
-if %1==19044 if /i "%_tl:~0,2%"=="vb" set _tl=21h2%_tl:~2%
-if %1==19045 if /i "%_tl:~0,2%"=="vb" set _tl=22h2%_tl:~2%
-if %1==20349 if /i "%_tl:~0,2%"=="fe" set _tl=22h2%_tl:~2%
-if %1==22631 if /i "%_tl:~0,2%"=="ni" (echo %_tl% | find /i "beta" %_Nul1% || set _tl=23h2_ni%_tl:~2%)
-if %1==26200 if /i "%_tl:~0,2%"=="ge" (echo %_tl% | findstr /i /r "beta prerelease" %_Nul1% || set _tl=25h2_ge%_tl:~2%)
-if %1==26300 if /i "%_tl:~0,2%"=="ge" (echo %_tl% | findstr /i /r "beta prerelease" %_Nul1% || set _tl=26h2_ge%_tl:~2%)
-set "%3=%_tl%"
-goto :eof
-
-:detectRev
-set _fixEP=0
-set /a _fixSV=%_build%+1
-set "_tikey=HKLM\uiSOFTWARE\Microsoft\Windows NT\CurrentVersion\Update\TargetingInfo\Installed"
-reg.exe load HKLM\uiSOFTWARE "!mountdir!\Windows\system32\config\SOFTWARE" %_Nul1%
-for /f "tokens=* delims=" %%# in ('reg.exe query "%_tikey%" ^| findstr /i /r "Client\.OS Server\.OS WNC\.OS WCOSDevice"') do set "_oskey=%%#"
-for /f "skip=2 tokens=5,6 delims=. " %%A in ('reg.exe query "%_oskey%" /v Version') do if %%A gtr !isomaj! (
-  set isover=%%A.%%B
-  set isomaj=%%A
-  set isomin=%%B
-  set "_fixSV=!isomaj!"&set "_fixEP=!isomaj!"
-  for /f "skip=2 tokens=2*" %%I in ('reg.exe query "%_oskey%" /v Branch') do set "isolab=%%J"
-  call :fixLab !isomaj! !isolab! isolab
-)
-reg.exe save HKLM\uiSOFTWARE "!mountdir!\Windows\System32\Config\SOFTWARE2" /y %_Nul1%
-reg.exe unload HKLM\uiSOFTWARE %_Nul1%
-move /y "!mountdir!\Windows\System32\Config\SOFTWARE2" "!mountdir!\Windows\System32\Config\SOFTWARE" %_Nul1%
-goto :eof
-
-:detectLab
-set "_tikey=HKLM\uiSOFTWARE\Microsoft\Windows NT\CurrentVersion\Update\TargetingInfo\Installed"
-reg.exe load HKLM\uiSOFTWARE "!mountdir!\Windows\system32\config\SOFTWARE" %_Nul1%
-for /f "tokens=* delims=" %%# in ('reg.exe query "%_tikey%" ^| findstr /i /r "Client\.OS Server\.OS WNC\.OS WCOSDevice"') do set "_oskey=%%#"
-for /f "skip=2 tokens=2*" %%A in ('reg.exe query "%_oskey%" /v Branch') do set "%1=%%B"
-reg.exe save HKLM\uiSOFTWARE "!mountdir!\Windows\System32\Config\SOFTWARE2" /y %_Nul1%
-reg.exe unload HKLM\uiSOFTWARE %_Nul1%
-move /y "!mountdir!\Windows\System32\Config\SOFTWARE2" "!mountdir!\Windows\System32\Config\SOFTWARE" %_Nul1%
-goto :eof
-
-:legacyLab
-for /f "tokens=5 delims=.( " %%# in ('%_psc% "(gi '!mountdir!\Windows\system32\ntoskrnl.exe').VersionInfo.FileVersion" %_Nul6%') do set "%1=%%#"
-:: reg.exe load HKLM\uiSOFTWARE "!mountdir!\Windows\system32\config\SOFTWARE" %_Nul1%
-:: for /f "skip=2 tokens=6 delims=. " %%# in ('"reg.exe query "HKLM\uiSOFTWARE\Microsoft\Windows NT\CurrentVersion" /v BuildLabEx" %_Nul6%') do set "%1=%%#"
-:: reg.exe save HKLM\uiSOFTWARE "!mountdir!\Windows\System32\Config\SOFTWARE2" /y %_Nul1%
-:: reg.exe unload HKLM\uiSOFTWARE %_Nul1%
-:: move /y "!mountdir!\Windows\System32\Config\SOFTWARE2" "!mountdir!\Windows\System32\Config\SOFTWARE" %_Nul1%
-goto :eof
-
-:boots
-if exist "!mountdir!\Windows\WinSxS\Manifests\*_microsoft-windows-winpe-oc-setup_*.manifest" xcopy /CRUY "!mountdir!\sources" "!target!\sources\" %_Nul3%
-del /f /q "!target!\sources\background.bmp" %_Nul3%
-del /f /q "!target!\sources\xmllite.dll" %_Nul3%
-call :doBootFiles "!target!"
-if exist "!target!\setup.exe" copy /y "!mountdir!\setup.exe" "!target!\" %_Nul3%
-if defined isoupdate if not exist "!mountdir!\Windows\WinSxS\Manifests\*_microsoft-windows-winpe-oc-setup_*.manifest" (
-  set uupboot=1
-  mkdir "!_cabdir!\du" %_Nul3%
-  for %%i in (!isoupdate!) do expand.exe -r -f:* "!repo!\%%~i" "!_cabdir!\du" %_Nul1%
-  if %_build% geq 26100 if exist "%SystemRoot%\temp\ServicingCommon.dll" if not exist "!_cabdir!\du\ServicingCommon.dll" copy /y "%SystemRoot%\temp\ServicingCommon.dll" "!_cabdir!\du\" %_Nul3%
-  if %_build% geq 26100 if exist "%SystemRoot%\temp\unbcl.dll" if not exist "!_cabdir!\du\unbcl.dll" copy /y "%SystemRoot%\temp\unbcl.dll" "!_cabdir!\du\" %_Nul3%
-  robocopy "!_cabdir!\du" "!mountdir!\sources" /XL /XX /XO %_Nul3%
-  if exist "!_cabdir!\du\*.ini" xcopy /CRY "!_cabdir!\du\*.ini" "!mountdir!\sources\" %_Nul3%
-  xcopy /CRUY "!mountdir!\sources" "!target!\sources\" %_Nul3%
-  if exist "!_cabdir!\du\*.ini" xcopy /CRY "!_cabdir!\du\*.ini" "!target!\sources\" %_Nul3%
-  rmdir /s /q "!_cabdir!\du\" %_Nul3%
-)
-if not defined uupmaj goto :eof
-if %_actEP% equ 0 goto :eof
-if %isomaj% gtr %uupmaj% goto :eof
-set isover=%uupver%
-set isolab=%uuplab%
-goto :eof
-
-:doBootFiles
-set "isoboot=%~1"
-if %UpdtBootFiles% neq 1 goto :nonewboot
-xcopy /CIDRY "!mountdir!\Windows\Boot\DVD\EFI\en-US\efisys.bin" "!isoboot!\efi\microsoft\boot\" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\DVD\EFI\en-US\efisys_noprompt.bin" "!isoboot!\efi\microsoft\boot\" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\boot.stl" "!isoboot!\efi\microsoft\boot\" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\boot.pnd.stl" "!isoboot!\efi\microsoft\boot\" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\memtest.efi" "!isoboot!\efi\microsoft\boot\" %_Nul3%
-:: if /i not %arch%==arm64 (
-:: xcopy /CIDRY "!mountdir!\Windows\Boot\PCAT\bootmgr" "!isoboot!\" %_Nul3%
-:: xcopy /CIDRY "!mountdir!\Windows\Boot\PCAT\memtest.exe" "!isoboot!\boot\" %_Nul3%
-:: )
-if not exist "!mountdir!\Windows\Boot\EFI_EX\*_EX.efi" goto :nonewboot
-if exist "!isoboot!\efi\boot\bootmgfw.efi" xcopy /CIDRY "!mountdir!\Windows\Boot\EFI_EX\bootmgfw_EX.efi" "!isoboot!\efi\boot\bootmgfw.efi" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\EFI_EX\bootmgfw_EX.efi" "!isoboot!\efi\boot\!efifile!" %_Nul3%
-if exist "!mountdir!\Windows\Boot\EFI_EX\bootmgr_EX.efi" (xcopy /CIDRY "!mountdir!\Windows\Boot\EFI_EX\bootmgr_EX.efi" "!isoboot!\bootmgr.efi" %_Nul3%) else (xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\bootmgr.efi" "!isoboot!\" %_Nul3%)
-xcopy /CIDRY "!mountdir!\Windows\Boot\DVD_EX\EFI\en-US\efisys_EX.bin" "!isoboot!\efi\microsoft\boot\efisys.bin" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\DVD_EX\EFI\en-US\efisys_noprompt_EX.bin" "!isoboot!\efi\microsoft\boot\efisys_noprompt.bin" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\FONTS_EX\*" "!isoboot!\efi\microsoft\boot\fonts\" %_Nul3%
-for /f "tokens=1-3 delims=_." %%i in ('dir /b "!isoboot!\efi\microsoft\boot\fonts\*_EX.ttf" %_Nul6%') do move /y "!isoboot!\efi\microsoft\boot\fonts\%%i_%%j_%%k.ttf" "!isoboot!\efi\microsoft\boot\fonts\%%i_%%j.ttf" %_Nul3%
-goto :eof
-:nonewboot
-if exist "!isoboot!\efi\boot\bootmgfw.efi" xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\bootmgfw.efi" "!isoboot!\efi\boot\bootmgfw.efi" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\bootmgfw.efi" "!isoboot!\efi\boot\!efifile!" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\bootmgr.efi" "!isoboot!\" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\boot.stl" "!isoboot!\efi\microsoft\boot\" %_Nul3%
-xcopy /CIDRY "!mountdir!\Windows\Boot\EFI\boot.pnd.stl" "!isoboot!\efi\microsoft\boot\" %_Nul3%
-goto :eof
-
-:winre
-  echo.
-  echo ============================================================
-  echo Updating winre.wim ...
-  echo ============================================================
-  if exist "!winremount!\" rmdir /s /q "!winremount!\" %_Nul1%
-  if not exist "!winremount!\" mkdir "!winremount!"
-  copy /y "!mountdir!\Windows\System32\Recovery\winre.wim" "!_work!\winre.wim" %_Nul1%
-  cd /d "!_work!"
-  %_dism2%:"!_cabdir!" /Mount-Wim /Wimfile:winre.wim /Index:1 /MountDir:"!winremount!"
-  if %errorlevel% neq 0 goto :E_MOUNT
-  cd /d "!_cabdir!"
-  call :doupdate winre
-  if %AddDrivers%==1 call :reDrv
-  if !discardre!==1 (
-  %_dism2%:"!_cabdir!" /Unmount-Wim /MountDir:"!winremount!" /Discard
-  if !errorlevel! neq 0 goto :E_MOUNT
-  ) else (
-  %_dism2%:"!_cabdir!" /Unmount-Wim /MountDir:"!winremount!" /Commit
-  if !errorlevel! neq 0 goto :E_MOUNT
-  cd /d "!_work!"
-  if %_wlib% equ 1 (
-    echo.
-    !_wimlib! optimize winre.wim
-  ) else (
-    %_dism2%:"!_cabdir!" /Export-Image /SourceImageFile:winre.wim /SourceIndex:1 /DestinationImageFile:temp.wim
-  )
-  if exist "temp.wim" move /y temp.wim winre.wim %_Nul1%
-  cd /d "!_cabdir!"
-  )
-  set "mumtarget=!mumtargeb!"
-  set dismtarget=/image:"!mountdir!"
-goto :eof
-
-:doDrv
-if exist "!mountdir!\Windows\System32\wpeinit.exe" (
-if not defined DrvSrcALL if not defined DrvSrcPE goto :eof
-) else (
-if not defined DrvSrcALL if not defined DrvSrcOS goto :eof
-)
-echo.
-echo ============================================================
-echo Adding drivers...
-echo ============================================================
-if exist "!mountdir!\Windows\System32\wpeinit.exe" (
-if defined DrvSrcALL %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DrvWinPE.log" /Add-Driver /Driver:"!DrvSrcALL!" /Recurse
-if defined DrvSrcPE %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DrvWinPE.log" /Add-Driver /Driver:"!DrvSrcPE!" /Recurse
-) else (
-if defined DrvSrcALL %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DrvOS.log" /Add-Driver /Driver:"!DrvSrcALL!" /Recurse
-if defined DrvSrcOS %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DrvOS.log" /Add-Driver /Driver:"!DrvSrcOS!" /Recurse
-)
-if !discard!==1 (
-%_dism2%:"!_cabdir!" /Commit-Wim /MountDir:"!mountdir!"
-)
-goto :eof
-
-:reDrv
-if not defined DrvSrcALL if not defined DrvSrcPE goto :eof
-if defined DrvSrcALL %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DrvWinRE.log" /Add-Driver /Driver:"!DrvSrcALL!" /Recurse
-if defined DrvSrcPE %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DrvWinRE.log" /Add-Driver /Driver:"!DrvSrcPE!" /Recurse
-if !discardre!==1 (
-%_dism2%:"!_cabdir!" /Commit-Wim /MountDir:"!winremount!"
-)
-goto :eof
-
-:cleanup
-if exist "!mumtarget!\Windows\System32\wpeinit.exe" (
-if %verb%==1 (
-echo.
-echo ============================================================
-echo Resetting WinPE image base...
-echo ============================================================
-)
-call :MeltdownSpectre
-if %_build% geq 16299 (
-call :sbsconfig %savr% 9 1
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismCleanup_pe.log" /Cleanup-Image /StartComponentCleanup
-call :dNUL !errorlevel!
-)
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismCleanup_pe.log" /Cleanup-Image /StartComponentCleanup /ResetBase
-call :dNUL !errorlevel!
-call :cleanmanual
-goto :eof
-)
-if %cleanup%==0 call :cleanmanual&goto :eof
-if exist "!mumtarget!\Windows\WinSxS\pending.xml" (
-if %online%==1 call :onlinepending&goto :eof
-call :cleanmanual&goto :eof
-)
-set "_Nul8="
-if %_build% geq 25380 if %_build% lss 26000 (
-set "_Nul8=1>nul 2>nul"
-)
-if %resetbase%==0 (
-echo.
-echo ============================================================
-echo Cleaning up OS image...
-echo ============================================================
-call :sbsconfig %savc% 1 9
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismCleanup.log" /Cleanup-Image /StartComponentCleanup %_Nul8%
-call :dNUL !errorlevel!
-goto :finclean
-)
-echo.
-echo ============================================================
-echo Resetting OS image base...
-echo ============================================================
-:rebase
-call :sbsconfig %savr% %rbvr% 9
-if %online%==0 if %_build% geq 16299 (
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismCleanup.log" /Cleanup-Image /StartComponentCleanup %_Nul8%
-call :dNUL !errorlevel!
-)
-%_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DismCleanup.log" /Cleanup-Image /StartComponentCleanup /ResetBase
-call :dNUL !errorlevel!
-:finclean
-call :cleanmanual
-goto :eof
-
-:cleanmanual
-if %online%==1 goto :eof
-if exist "!mumtarget!\Windows\WinSxS\ManifestCache\*.bin" (
-takeown /f "!mumtarget!\Windows\WinSxS\ManifestCache\*.bin" /A %_Nul3%
-icacls "!mumtarget!\Windows\WinSxS\ManifestCache\*.bin" /grant *S-1-5-32-544:F %_Nul3%
-del /f /q "!mumtarget!\Windows\WinSxS\ManifestCache\*.bin" %_Nul3%
-)
-if exist "!mumtarget!\Windows\WinSxS\Temp\PendingDeletes\*" (
-takeown /f "!mumtarget!\Windows\WinSxS\Temp\PendingDeletes\*" /A %_Null%
-icacls "!mumtarget!\Windows\WinSxS\Temp\PendingDeletes\*" /grant *S-1-5-32-544:F %_Null%
-del /f /q "!mumtarget!\Windows\WinSxS\Temp\PendingDeletes\*" %_Nul3%
-)
-if exist "!mumtarget!\Windows\WinSxS\Temp\TransformerRollbackData\*" (
-takeown /f "!mumtarget!\Windows\WinSxS\Temp\TransformerRollbackData\*" /R /A %_Null%
-icacls "!mumtarget!\Windows\WinSxS\Temp\TransformerRollbackData\*" /grant *S-1-5-32-544:F /T %_Null%
-del /s /f /q "!mumtarget!\Windows\WinSxS\Temp\TransformerRollbackData\*" %_Null%
-)
-if exist "!mumtarget!\Windows\inf\*.log" (
-del /f /q "!mumtarget!\Windows\inf\*.log" %_Nul3%
-)
-for /f "tokens=* delims=" %%# in ('dir /b /ad "!mumtarget!\Windows\CbsTemp\" %_Nul6%') do rmdir /s /q "!mumtarget!\Windows\CbsTemp\%%#\" %_Nul3%
-del /s /f /q "!mumtarget!\Windows\CbsTemp\*" %_Nul3%
-if not exist "!mumtarget!\Windows\EnterpriseG*.xml" (
-for /f "tokens=* delims=" %%# in ('dir /b /ad "!mumtarget!\Windows\Temp\" %_Nul6%') do rmdir /s /q "!mumtarget!\Windows\Temp\%%#\" %_Nul3%
-del /s /f /q "!mumtarget!\Windows\Temp\*" %_Nul3%
-)
-if exist "!mumtarget!\Windows\WinSxS\pending.xml" goto :eof
-for /f "tokens=* delims=" %%# in ('dir /b /ad "!mumtarget!\Windows\WinSxS\Temp\InFlight\" %_Nul6%') do (
-takeown /f "!mumtarget!\Windows\WinSxS\Temp\InFlight\%%#" /A %_Null%
-icacls "!mumtarget!\Windows\WinSxS\Temp\InFlight\%%#" /grant:r "*S-1-5-32-544:(OI)(CI)(F)" %_Null%
-rmdir /s /q "!mumtarget!\Windows\WinSxS\Temp\InFlight\%%#\" %_Nul3%
-)
-if exist "!mumtarget!\Windows\WinSxS\Temp\PendingRenames\*" (
-takeown /f "!mumtarget!\Windows\WinSxS\Temp\PendingRenames\*" /A %_Null%
-icacls "!mumtarget!\Windows\WinSxS\Temp\PendingRenames\*" /grant *S-1-5-32-544:F %_Null%
-del /f /q "!mumtarget!\Windows\WinSxS\Temp\PendingRenames\*" %_Nul3%
-)
-goto :eof
-
-:onlinepending
-if exist "!_dsk!\RunOnce_AfterRestart_DismCleanup.cmd" goto :eof
-if %resetbase%==0 (set rValue=W10UIclean) else (set rValue=W10UIrebase)
-reg.exe add %_SxS% /v !rValue! /t REG_DWORD /d 1 /f %_Nul1%
-(
-echo @echo off
-echo reg.exe query "HKU\S-1-5-19" 1^>nul 2^>nul ^|^| ^(echo Run the script as administrator^&pause^&exit^)
-echo if exist "%%SystemRoot%%\winsxs\pending.xml" ^(echo Restart the system first^&pause^&exit^)
-echo set "_sbs=HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\SideBySide\Configuration"
-echo set _build=%_build%
-echo set resetbase=%resetbase%
-echo set savc=0^&set savr=1^&set rbvr=0
-echo if %%_build%% geq 18362 ^(set savc=3^&set savr=3^)
-echo if %%_build%% geq 25380 ^(set rbvr=1^)
-echo net stop trustedinstaller 1^>nul 2^>nul
-echo net stop wuauserv 1^>nul 2^>nul
-echo del /f /q %%SystemRoot%%\Logs\CBS\* 2^>nul
-echo reg.exe delete %%_sbs%% /v W10UIclean /f 1^>nul 2^>nul
-echo reg.exe delete %%_sbs%% /v W10UIrebase /f 1^>nul 2^>nul
-echo if %%resetbase%%==0 ^(
-echo echo.
-echo echo ============================================================
-echo echo Cleaning up OS image...
-echo echo ============================================================
-echo reg.exe add %%_sbs%% /v DisableResetbase /t REG_DWORD /d 1 /f 1^>nul 2^>nul
-echo reg.exe add %%_sbs%% /v SupersededActions /t REG_DWORD /d %%savc%% /f 1^>nul 2^>nul
-echo dism.exe /Online /Cleanup-Image /StartComponentCleanup
-echo ^) else ^(
-echo echo.
-echo echo ============================================================
-echo echo Resetting OS image base...
-echo echo ============================================================
-echo reg.exe add %%_sbs%% /v DisableResetbase /t REG_DWORD /d %%rbvr%% /f 1^>nul 2^>nul
-echo reg.exe add %%_sbs%% /v SupersededActions /t REG_DWORD /d %%savr%% /f 1^>nul 2^>nul
-echo dism.exe /Online /Cleanup-Image /StartComponentCleanup /ResetBase
-echo ^)
-echo ^(goto^) 2^>nul ^&del /f /q %%0 ^&exit /b
-)>"W10Cln.cmd"
-move /y "W10Cln.cmd" "!_dsk!\RunOnce_AfterRestart_DismCleanup.cmd" %_Nul1%
-goto :eof
-
-:MeltdownSpectre
-reg.exe load HKLM\TEMP "!mumtarget!\Windows\System32\Config\SYSTEM" %_Nul1%
-rem reg.exe add "HKLM\TEMP\ControlSet001\Control\Session Manager\Kernel" /v DisableTsx /t REG_DWORD /d 1 /f %_Nul1%
-reg.exe add "HKLM\TEMP\ControlSet001\Control\Session Manager\Memory Management" /v FeatureSettings /t REG_DWORD /d 3 /f %_Nul1%
-reg.exe add "HKLM\TEMP\ControlSet001\Control\Session Manager\Memory Management" /v FeatureSettingsOverride /t REG_DWORD /d 3 /f %_Nul1%
-reg.exe add "HKLM\TEMP\ControlSet001\Control\Session Manager\Memory Management" /v FeatureSettingsOverrideMask /t REG_DWORD /d 3 /f %_Nul1%
-reg.exe unload HKLM\TEMP %_Nul1%
-goto :eof
-
-:get_dll
-set "_f_=%1.dll"
-set _ddc=DesktopDeployment.cab
-set _dsp=System32
-set _wow=0
-set _nat=0
-if /i %arch%==%xOS% set _nat=1
-if /i %arch%==x64 if /i %xOS%==amd64 set _nat=1
-if %_nat% equ 0 (
-set _ddc=DesktopDeployment_x86.cab
-set _dsp=SysWOW64
-set _wow=1
-)
-if exist "!_cabdir!\%_f_%" goto :get_end
-if %_embd% equ 0 (
-echo.
-echo ============================================================
-echo Extracting %_f_% file...
-echo ============================================================
-)
-
-if exist "!repo!\*%_ddc%" (
-for /f "tokens=* delims=" %%# in ('dir /b /on "!repo!\*%_ddc%"') do expand.exe -f:%_f_% "!repo!\%%#" "!_cabdir!" %_Nul3%
-if exist "!_cabdir!\%_f_%" goto :get_end
-)
-
-set msuwim=0
-set "uupmsu="
-if %_build% geq 22000 if exist "!repo!\*Windows1*-KB*%arch%*.msu" for /f "tokens=* delims=" %%# in ('dir /b /os "!repo!\*Windows1*-KB*%arch%*.msu"') do (
-expand.exe -d -f:*Windows*.psf "!repo!\%%#" %_Nul2% | findstr /i %arch%\.psf %_Nul3% && (set "uupmsu=%%#"&set msuwim=2)
-if %_wlib% equ 1 !_wimlib! dir "!repo!\%%#" %_Nul2% | findstr /i %arch%\.psf %_Nul3% && (set "uupmsu=%%#"&set msuwim=1)
-if %_wlib% equ 0 dism.exe /English /List-Image /ImageFile:"!repo!\%%#" /Index:1 %_Nul2% | findstr /i %arch%\.psf %_Nul3% && (set "uupmsu=%%#"&set msuwim=1)
-)
-
-if defined uupmsu if not exist "!_cabdir!\%_ddc%" (
-if %msuwim% equ 2 expand.exe -f:%_ddc% "!repo!\%uupmsu%" "!_cabdir!" %_Nul3%
-if %msuwim% equ 1 if %_wlib% equ 1 !_wimlib! extract "!repo!\%uupmsu%" 1 %_ddc% --dest-dir="!_cabdir!" %_Nul3%
-if %msuwim% equ 1 if %_wlib% equ 0 %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '!repo!\%uupmsu%' '%_ddc%' '!_cabdir!\%_ddc%'"
-)
-if %msuwim% equ 1 if not exist "!_cabdir!\%_ddc%" (
-mkdir %_drv%\_tWIM %_Nul3%
-dism.exe /English /Apply-Image /ImageFile:"!repo!\%uupmsu%" /Index:1 /ApplyDir:"%_drv%\_tWIM" /NoAcl:all %_Null%
-copy /y "%_drv%\_tWIM\%_ddc%" "!_cabdir!\" %_Nul3%
-rmdir /s /q %_drv%\_tWIM\ %_Nul3%
-)
-
-set _w_=install.wim
-if %wim%==1 set "_w_=!target!"
-if %dvd%==1 set "_w_=!target!\sources\install.wim"
-if exist "!_cabdir!\%_ddc%" (
-  expand.exe -f:%_f_% "!_cabdir!\%_ddc%" "!_cabdir!" %_Nul3%
-) else (
-  if %offline%==1 copy /y "!mountdir!\Windows\%_dsp%\%_f_%" "!_cabdir!\" %_Nul3%
-  if %wimfiles%==1 if %_wlib% equ 1 !_wimlib! extract "!_w_!" 1 Windows\%_dsp%\%_f_% --dest-dir="!_cabdir!" %_Nul3%
-  if %wimfiles%==1 if %_wlib% equ 0 %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '!_w_!' 'Windows\%_dsp%\%_f_%' '!_cabdir!\%_f_%'"
-)
-
-:get_end
-if exist "!_cabdir!\%_f_%" if "%_f_%"=="dpx.dll" (
-  copy /y %SystemRoot%\%_dsp%\expand.exe "!_cabdir!\" %_Nul3%
-  set _exp="!_cabdir!\expand.exe"
-)
-exit /b
-
-:uups_msu
-echo.
-echo ============================================================
-echo Creating Cumulative Update MSU...
-echo ============================================================
-cd /d "!repo!"
-set btx=%arch%
-if /i %arch%==x64 set btx=amd64
-if %wim%==1 set "_file=!target!"
-if %dvd%==1 set "_file=!target!\sources\boot.wim"
-set "_MSUdll=dpx.dll ReserveManager.dll TurboContainer.dll TurboStack.dll UpdateAgent.dll UpdateCompression.dll wcp.dll"
-set "_MSUonf=onepackage.AggregatedMetadata.cab"
-set IncludeSSU=1
-set /a _rnd=%random%
-for /f "delims=" %%# in ('dir /b /a:-d "*.AggregatedMetadata*.cab"') do if /i "%%#"=="%_MSUonf%" (
-set /a _rnd+=1
-ren "%%#" "org!_rnd!.cab"
-)
-for /f "delims=" %%# in ('dir /b /a:-d "*.AggregatedMetadata*.cab"') do (set "metaf=%%#"&call :doMSU)
-if exist "_sxs.txt" del /f /q "_sxs.txt"
-if exist "zzz.ddf" del /f /q "zzz.ddf"
-if exist "_tWIM\" rmdir /s /q "_tWIM\" %_Nul3%
-if exist "_tSSU\" rmdir /s /q "_tSSU\" %_Nul3%
-if exist "_tMSU\" rmdir /s /q "_tMSU\" %_Nul3%
-cd /d "!_work!"
-exit /b
-
-:doMSU
-set "_MSUssu="
-set optSSU=%IncludeSSU%
-set _mcfail=0
-if exist "_tMSU\" rmdir /s /q "_tMSU\" %_Nul3%
-mkdir "_tMSU"
-%_exp% -f:LCUCompDB*.xml.cab "%metaf%" "_tMSU" %_Null%
-%_exp% -f:SSUCompDB*.xml.cab "%metaf%" "_tMSU" %_Null%
-%_exp% -f:*.AggregatedMetadata*.cab "%metaf%" "_tMSU" %_Null%
-if not exist "_tMSU\LCUCompDB*.xml.cab" if not exist "_tMSU\*.AggregatedMetadata*.cab" (
-rem. echo.
-rem. echo LCUCompDB file is missing
-goto :eof
-)
-if exist "_tMSU\SSU*-express.xml.cab" del /f /q "_tMSU\SSU*-express.xml.cab"
-
-if exist "_tMSU\*.AggregatedMetadata*.cab" for /f %%# in ('dir /b /a:-d "_tMSU\*.AggregatedMetadata*.cab"') do (set "metaw=%%#"&call :doWIM)
-if not exist "_tMSU\LCUCompDB*.xml.cab" goto :eof
-for /f "tokens=2 delims=_." %%# in ('dir /b /a:-d "_tMSU\LCUCompDB*.xml.cab"') do (set "_MSUkbn=%%#"&call :doCAB)
-goto :eof
-
-:doWIM
-if exist "_tMSU\*.xml" del /f /q "_tMSU\*.xml"
-%_exp% -f:*.xml "_tMSU\%metaw%" "_tMSU" %_Null%
-if not exist "_tMSU\LCUCompDB*.xml" (
-rem. echo.
-rem. echo LCUCompDB file is missing
-goto :eof
-)
-for /f %%# in ('dir /b /a:-d "_tMSU\LCUCompDB*.xml"') do (
-%_Null% makecab.exe /D Compress=ON /D CompressionType=MSZIP "_tMSU\%%~n#.xml" "_tMSU\%%~n#.xml.cab"
-)
-if exist "_tMSU\SSUCompDB*.xml" for /f %%# in ('dir /b /a:-d "_tMSU\SSUCompDB*.xml"') do (
-%_Null% makecab.exe /D Compress=ON /D CompressionType=MSZIP "_tMSU\%%~n#.xml" "_tMSU\%%~n#.xml.cab"
-)
-if not exist "_tMSU\LCUCompDB*.xml.cab" (
-rem. echo.
-rem. echo makecab.exe LCUCompDB file failed
-goto :eof
-)
-del /f /q "_tMSU\*.xml" %_Nul3%
-goto :eof
-
-:doCAB
-if exist "*Windows1*%_MSUkbn%*%arch%*.msu" (
-echo.
-echo %_MSUkbn% msu file already exist, skip operation.
-goto :eof
-)
-if not exist "*Windows1*%_MSUkbn%*%arch%*.psf" (
-rem. echo.
-rem. echo %_MSUkbn% psf file is missing
-goto :eof
-)
-if exist "*Windows1*%_MSUkbn%*%arch%*.cab" (
-set xmf=cab
-) else if exist "*Windows1*%_MSUkbn%*%arch%*.wim" (
-set xmf=wim
-) else (
-rem. echo.
-rem. echo %_MSUkbn% cab/wim file is missing
-goto :eof
-)
-
-for /f %%# in ('dir /b /a:-d "_tMSU\LCUCompDB_%_MSUkbn%*.xml.cab"') do set "_MSUcdb=%%#"
-rem. for /f "tokens=3 delims=-_" %%# in ('dir /b /a:-d "Windows1*%_MSUkbn%*.psf"') do set "arch=%%~n#"
-for /f "delims=" %%# in ('dir /b /a:-d "*Windows1*%_MSUkbn%*%arch%*.%xmf%"') do set "_MSUcab=%%#"
-for /f "delims=" %%# in ('dir /b /a:-d "*Windows1*%_MSUkbn%*%arch%*.psf"') do set "_MSUpsf=%%#"
-set "_MSUkbf=Windows10.0-%_MSUkbn%-%arch%"
-echo %_MSUcab%| findstr /i "Windows11\." %_Nul1% && set "_MSUkbf=Windows11.0-%_MSUkbn%-%arch%"
-echo %_MSUcab%| findstr /i "Windows12\." %_Nul1% && set "_MSUkbf=Windows12.0-%_MSUkbn%-%arch%"
-
-if not exist "SSU-*%arch%*.cab" set optSSU=0&goto :skpssu
-for /f "delims=" %%# in ('dir /b /a:-d "SSU-*%arch%*.cab"') do (set "_chk=%%#"&call :doSSU)
-if not defined _MSUssu set optSSU=0&goto :skpssu
-goto :skpssu
-
-:doSSU
-if defined _MSUssu goto :eof
-if exist "_tMSU\update.mum" del /f /q "_tMSU\update.mum"
-%_exp% -f:update.mum "%_chk%" "_tMSU" %_Null%
-set "_SSUkbn="
-if exist "_tMSU\update.mum" for /f "tokens=3 delims== " %%# in ('findstr /i releaseType "_tMSU\update.mum"') do set _SSUkbn=%%~#
-if "%_SSUkbn%"=="" goto :eof
-if not exist "_tMSU\SSUCompDB_%_SSUkbn%*.xml.cab" goto :eof
-for /f %%# in ('dir /b /a:-d "_tMSU\SSUCompDB_%_SSUkbn%*.xml.cab"') do set "_MSUsdb=%%#"
-for /f "tokens=2 delims=-" %%# in ('dir /b /a:-d "%_chk%"') do set "_MSUtsu=SSU-%%#-%arch%.cab"
-set "_MSUssu=%_chk%"
-goto :eof
-
-:skpssu
-set "_MSUddc="
-set "_MSUddd=DesktopDeployment_x86.cab"
-if exist "*DesktopDeployment*.cab" (
-for /f "delims=" %%# in ('dir /b /a:-d "*DesktopDeployment*.cab" ^|find /i /v "%_MSUddd%"') do set "_MSUddc=%%#"
-)
-if not defined _MSUddc (
-call set "_MSUddc=_tMSU\DesktopDeployment.cab"
-call set "_MSUddd=_tMSU\DesktopDeployment_x86.cab"
-call :DDCAB
-)
-if %_mcfail% equ 1 goto :eof
-if /i not %arch%==x86 if not exist "DesktopDeployment_x86.cab" if not exist "_tMSU\DesktopDeployment_x86.cab" (
-call set "_MSUddd=_tMSU\DesktopDeployment_x86.cab"
-call :DDC86
-)
-if %_mcfail% equ 1 goto :eof
-call :crDDF _tMSU\%_MSUonf%
-(echo "_tMSU\%_MSUcdb%" "%_MSUcdb%"
-if %optSSU% equ 1 echo "_tMSU\%_MSUsdb%" "%_MSUsdb%"
-)>>zzz.ddf
-%_Null% makecab.exe /F zzz.ddf /D Compress=ON /D CompressionType=MSZIP
-if %ERRORLEVEL% neq 0 (
-echo.
-echo makecab.exe %_MSUonf% failed
-goto :eof
-)
-if %xmf%==wim goto :msu_wim
-echo.
-echo %_MSUkbf%.msu
-call :crDDF %_MSUkbf%.msu
-(echo "%_MSUddc%" "DesktopDeployment.cab"
-if exist "%_MSUddd%" if /i not %arch%==x86 echo "%_MSUddd%" "DesktopDeployment_x86.cab"
-echo "_tMSU\%_MSUonf%" "%_MSUonf%"
-if %optSSU% equ 1 echo "%_MSUssu%" "%_MSUtsu%"
-echo "%_MSUcab%" "%_MSUkbf%.cab"
-echo "%_MSUpsf%" "%_MSUkbf%.psf"
-)>>zzz.ddf
-%_Null% makecab.exe /F zzz.ddf /D Compress=OFF
-if %ERRORLEVEL% neq 0 (
-echo.
-echo makecab.exe %_MSUkbf%.msu failed
-goto :eof
-)
-goto :eof
-
-:msu_wim
-echo.
-echo %_MSUkbf%.msu
-if exist "_tWIM\" rmdir /s /q "_tWIM\" %_Nul3%
-mkdir "_tWIM"
-copy /y "%_MSUddc%" "_tWIM\DesktopDeployment.cab" %_Nul3%
-if exist "%_MSUddd%" if /i not %arch%==x86 copy /y "%_MSUddd%" "_tWIM\DesktopDeployment_x86.cab" %_Nul3%
-copy /y "_tMSU\%_MSUonf%" "_tWIM\%_MSUonf%" %_Nul3%
-if %optSSU% equ 1 copy /y "%_MSUssu%" "_tWIM\%_MSUtsu%" %_Nul3%
-copy /y "%_MSUcab%" "_tWIM\%_MSUkbf%.wim" %_Nul3%
-copy /y "%_MSUpsf%" "_tWIM\%_MSUkbf%.psf" %_Nul3%
-if %_wlib% equ 1 !_wimlib! capture _tWIM\ %_MSUkbf%.msu content --compress=none --nocheck --no-acls %_Nul3%
-if %_wlib% equ 0 dism.exe /English /Capture-Image /ImageFile:%_MSUkbf%.msu /CaptureDir:_tWIM\ /Name:content /Compress:none /NoAcl:all %_Nul3%
-if %ERRORLEVEL% neq 0 (
-echo.
-echo wim capture %_MSUkbf%.msu failed
-goto :eof
-)
-goto :eof
-
-:DDCAB
-rem. echo.
-rem. echo Extracting: %_MSUssu%
-if exist "_tSSU\" rmdir /s /q "_tSSU\" %_Nul3%
-mkdir "_tSSU\000"
-if not defined _MSUssu goto :ssuinner64
-%_exp% -f:* "%_MSUssu%" "_tSSU" %_Null% || goto :ssuinner64
-goto :ssuouter64
-:ssuinner64
-call :ssu_dll %btx%
-:ssuouter64
-for /f %%# in ('dir /b /ad "_tSSU\%btx%_microsoft-windows-servicingstack_*"') do set "src=%%#"
-for %%# in (%_MSUdll%) do if exist "_tSSU\%src%\%%#" (copy /y "_tSSU\%src%\%%#" "_tSSU\000\%%#" %_Nul1%)
-call :crDDF %_MSUddc%
-call :apDDF _tSSU\000
-%_Null% makecab.exe /F zzz.ddf /D Compress=ON /D CompressionType=MSZIP
-if %ERRORLEVEL% neq 0 (
-echo.
-echo makecab.exe %_MSUddc% failed
-set _mcfail=1
-exit /b
-)
-mkdir "_tSSU\111"
-if /i not %arch%==x86 if not exist "DesktopDeployment_x86.cab" goto :DDCdual
-rmdir /s /q "_tSSU\" %_Nul3%
-exit /b
-
-:DDC86
-rem. echo.
-rem. echo Extracting: %_MSUssu%
-if exist "_tSSU\" rmdir /s /q "_tSSU\" %_Nul3%
-mkdir "_tSSU\111"
-if not defined _MSUssu goto :ssuinner86
-%_exp% -f:* "%_MSUssu%" "_tSSU" %_Null% || goto :ssuinner86
-goto :ssuouter86
-:ssuinner86
-:DDCdual
-dir /b /ad "_tSSU\x86_microsoft-windows-servicingstack_*" %_Nul3% && goto :ssuouter86
-call :ssu_dll x86
-:ssuouter86
-for /f %%# in ('dir /b /ad "_tSSU\x86_microsoft-windows-servicingstack_*"') do set "src=%%#"
-for %%# in (%_MSUdll%) do if exist "_tSSU\%src%\%%#" (copy /y "_tSSU\%src%\%%#" "_tSSU\111\%%#" %_Nul1%)
-call :crDDF %_MSUddd%
-call :apDDF _tSSU\111
-%_Null% makecab.exe /F zzz.ddf /D Compress=ON /D CompressionType=MSZIP
-if %ERRORLEVEL% neq 0 (
-echo.
-echo makecab.exe %_MSUddd% failed
-set _mcfail=1
-exit /b
-)
-rmdir /s /q "_tSSU\" %_Nul3%
-exit /b
-
-:crDDF
-rem. echo.
-rem. echo Creating: %~nx1
-(echo .Set DiskDirectoryTemplate="."
-echo .Set CabinetNameTemplate="%1"
-echo .Set MaxCabinetSize=0
-echo .Set MaxDiskSize=0
-echo .Set FolderSizeThreshold=0
-echo .Set RptFileName=nul
-echo .Set InfFileName=nul
-echo .Set Cabinet=ON
-)>zzz.ddf
-exit /b
-
-:apDDF
-(echo .Set SourceDir="%1"
-echo "dpx.dll"
-echo "ReserveManager.dll"
-if exist "%1\TurboContainer.dll" echo "TurboContainer.dll"
-echo "TurboStack.dll"
-echo "UpdateAgent.dll"
-echo "wcp.dll"
-if exist "%1\UpdateCompression.dll" echo "UpdateCompression.dll"
-)>>zzz.ddf
-exit /b
-
-:ssu_dll
-set aaa=%1
-if %wimfiles% equ 0 (
-for /f %%# in ('dir /b /ad "!mountdir!\Windows\Servicing\Version\1*"') do (for /f %%G in ('dir /b "!mountdir!\Windows\WinSxS\Manifests\%aaa%_microsoft-windows-servicingstack_%_Pkt%_%%#_*"') do set "src=%%~nG")
-) else (
-dism.exe /English /List-Image /ImageFile:"!_file!" /Index:1 | find /i "%aaa%_microsoft-windows-servicingstack_" >_sxs.txt
-for /f %%G in ('findstr /i Manifests _sxs.txt') do set "src=%%~nG"
-)
-mkdir "_tSSU\%src%" %_Nul3%
-if %wimfiles% equ 0 (
-copy /y "!mountdir!\Windows\WinSxS\%src%\" "_tSSU\%src%\" %_Nul3%
-exit /b
-)
-if %_pwsh% equ 0 (
-set _mcfail=1
-exit /b
-)
-for %%# in (%_MSUdll%) do (for /f %%G in ('findstr /i %%# _sxs.txt %_Nul6%') do %_psc% "$f=[IO.File]::ReadAllText('!_batp!') -split ':wimmsu\:.*';iex ($f[1]);E '!_file!' '%%G' '_tSSU\%src%\%%~nxG'")
-exit /b
-
-:E_Target
-echo.
-echo ============================================================
-echo ERROR: %MESSAGE%
-echo ============================================================
-echo.
-echo Press any key to continue...
-%_Pause%
-set "target=%SystemDrive%"
-%_Goto%
-
-:E_MOUNT
-call :cleaner
-if defined tmpssu (
-  for %%# in (%tmpssu%) do del /f /q "!repo!\%%~#" %_Nul3%
-  set tmpssu=
-)
-dism.exe /Image:"!winremount!" /LogPath:"%_dLog%\DismNUL.log" /Get-Packages %_Null%
-dism.exe /Image:"!mountdir!" /LogPath:"%_dLog%\DismNUL.log" /Get-Packages %_Null%
-dism.exe /Unmount-Wim /MountDir:"!winremount!" /Discard %_Nul3%
-dism.exe /Unmount-Wim /MountDir:"!mountdir!" /Discard
-dism.exe /Cleanup-Mountpoints %_Nul3%
-dism.exe /Cleanup-Wim %_Nul3%
-if %wimfiles% equ 1 (if exist "!mountdir!\" if not exist "!mountdir!\Windows\" rmdir /s /q "!mountdir!\" %_Nul3%)
-if exist "!winremount!\" if not exist "!winremount!\Windows\" rmdir /s /q "!winremount!\" %_Nul3%
-if exist "!_cabdir!\" (
-echo.
-echo ============================================================
-echo Removing temporary extracted files...
-echo ============================================================
-rmdir /s /q "!_cabdir!\" %_Nul1%
-)
-echo.
-echo ============================================================
-echo ERROR: Could not mount or unmount WIM image
-echo ============================================================
-if %_Debug% neq 0 goto :EndDebug
-echo.
-echo Press 9 or q to exit.
-choice /c 9Q /n
-if errorlevel 1 (exit) else (rem.)
-
-:E_Admin
-echo %_err%
-echo This script require administrator privileges.
-echo To do so, right click on this script and select 'Run as administrator'
-goto :E_Exit
-
-:E_PWS
-echo %_err%
-echo Windows PowerShell is not detected or not working correctly.
-echo It is required for this script to work.
-goto :E_Exit
-
-:checkadk
-set regKeyPathFound=1
-set wowRegKeyPathFound=1
-reg.exe query "HKLM\Software\Wow6432Node\Microsoft\Windows Kits\Installed Roots" /v KitsRoot10 %_Nul3% || set wowRegKeyPathFound=0
-reg.exe query "HKLM\Software\Microsoft\Windows Kits\Installed Roots" /v KitsRoot10 %_Nul3% || set regKeyPathFound=0
-if %wowRegKeyPathFound% equ 0 (
-  if %regKeyPathFound% equ 0 (
-    goto :mainmenu
-  ) else (
-    set regKeyPath=HKLM\Software\Microsoft\Windows Kits\Installed Roots
-  )
-) else (
-    set regKeyPath=HKLM\Software\Wow6432Node\Microsoft\Windows Kits\Installed Roots
-)
-for /f "skip=2 tokens=2*" %%i in ('reg.exe query "%regKeyPath%" /v KitsRoot10') do set "KitsRoot=%%j"
-set "DandIRoot=%KitsRoot%Assessment and Deployment Kit\Deployment Tools"
-if exist "%DandIRoot%\%xOS%\DISM\dism.exe" (
-set _ADK=1
-set "showdism=Windows NT 10.0 ADK"
-set "Path=%DandIRoot%\%xOS%\DISM;%SysPath%;%SystemRoot%;%SysPath%\Wbem;%SysPath%\WindowsPowerShell\v1.0\"
-set "dsv=%DandIRoot%\%xOS%\DISM\dism.exe"
-set "dsv=!dsv:\=\\!"
-call :DismVer
-)
-if exist "%DandIRoot%\%xOS%\Oscdimg\oscdimg.exe" (
-set "_oscdimg=%DandIRoot%\%xOS%\Oscdimg\oscdimg.exe"
-)
-goto :mainmenu
-
-:DismVer
-set "dsmver=10240"
-if %_cwmi% equ 1 for /f "tokens=4 delims==." %%# in ('wmic datafile where "name='!dsv!'" get Version /value') do set "dsmver=%%#" 
-if %_cwmi% equ 0 for /f "tokens=3 delims=." %%# in ('%_psc% "([WMI]'CIM_DataFile.Name=''!dsv!''').Version"') do set "dsmver=%%#"
-set _all=1
-if %dsmver% geq 25115 set _all=0
-exit /b
-
-:targetmenu
-@cls
-set _pp=
-echo ============================================================
-echo Enter the path for one of supported targets:
-echo - Distribution ^(extracted folder, mounted iso/dvd/usb drive^)
-echo - WIM file ^(not mounted^)
-echo - Mounted directory, offline image drive letter
-if %winbuild% geq 10240 echo - Current OS / Enter %SystemDrive%
-echo.
-echo or just press 'Enter' to return to options menu
-echo ============================================================
-echo.
-set /p _pp=
-if not defined _pp goto :mainmenu
-set "_pp=%_pp:"=%"
-if "%_pp:~-1%"=="\" set "_pp=!_pp:~0,-1!"
-set "target=!_pp!"
-set _init=0
-if defined brep set "repo=!brep!"
-goto :checktarget
-
-:repomenu
-@cls
-set _pp=
-echo ============================================================
-echo Enter the Updates location path
-echo.
-echo or just press 'Enter' to return to options menu
-echo ============================================================
-echo.
-set /p _pp=
-if not defined _pp goto :mainmenu
-set "_pp=%_pp:"=%"
-if "%_pp:~-1%"=="\" set "_pp=!_pp:~0,-1!"
-if not exist "!_pp!\*Windows1*-KB*.msu" if not exist "!_pp!\*Windows1*-KB*.cab" if not exist "!_pp!\SSU-*-*.cab" if not exist "!_pp!\SSU-*-*.msu" (echo.&echo ERROR: Specified location is not valid&pause&goto :repomenu)
-set "repo=!_pp!"
-goto :mainmenu
-
-:dismmenu
-@cls
-set _pp=
-echo.
-echo If current OS is lower than Windows NT 10.0
-echo you must install Windows ADK
-echo or specify a manual Windows NT 10.0 dism.exe for integration
-echo you can select dism.exe located in the distribution "sources" folder
-echo.
-echo.
-echo Enter the full path for dism.exe
-echo.
-echo or just press 'Enter' to return to options menu
-echo ============================================================
-echo.
-set /p _pp=
-if not defined _pp goto :mainmenu
-set "_pp=%_pp:"=%"
-if not exist "!_pp!" (echo.&echo ERROR: DISM path not found&pause&goto :dismmenu)
-set "dsv=!_pp:\=\\!"
-call :DismVer
-if %dsmver% lss 10240 (echo.&echo ERROR: DISM version is lower than 10.0.10240.16384&pause&goto :dismmenu)
-set "dismroot=%_pp%"
-set "showdism=%_pp%"
-set _dism2="%_pp%" /English /NoRestart /ScratchDir
-set _ADK=1
-goto :mainmenu
-
-:extractmenu
-@cls
-set _pp=
-echo ============================================================
-echo Enter the directory path for extracting updates
-echo make sure the drive has enough free space ^(at least 10 GB^)
-echo.
-echo or just press 'Enter' to return to options menu
-echo ============================================================
-echo.
-set /p _pp=
-if not defined _pp goto :mainmenu
-set "_pp=%_pp:"=%"
-set "_pp=%_pp: =%"
-if "%_pp:~-1%"=="\" set "_pp=!_pp:~0,-1!"
-if "%_pp:~-1%"==":" set "_pp=!_pp!\"
-set "_cabdir=!_pp!_%random%"
-goto :mainmenu
-
-:mountmenu
-@cls
-set _pp=
-echo ============================================================
-echo Enter the directory path for mounting install.wim
-echo make sure the drive has enough free space ^(at least 10 GB^)
-echo it must be on NTFS formatted partition
-echo.
-echo or just press 'Enter' to return to options menu
-echo ============================================================
-echo.
-set /p _pp=
-if not defined _pp goto :mainmenu
-set "_pp=%_pp:"=%"
-set "_pp=%_pp: =%"
-if "%_pp:~-1%"=="\" set "_pp=!_pp:~0,-1!"
-if "%_pp:~-1%"==":" set "_pp=!_pp!\"
-set "mountdir=!_pp!_%random%"
-goto :mainmenu
-
-:indexmenu
-@cls
-set _pp=
-echo ============================================================
-for /L %%# in (1,1,%imgcount%) do (
-echo. %%#. !name%%#!
-)
-echo.
-echo ============================================================
-echo Enter indexes numbers to update separated with space^(s^)
-echo Enter * to select all indexes
-echo examples: 1 3 4 or 5 1 or *
-echo.
-echo or just press 'Enter' to return to options menu
-echo ============================================================
-echo.
-set /p _pp=
-if not defined _pp goto :mainmenu
-if "%_pp%"=="*" set "indices=%_pp%"&set keep=0&goto :mainmenu
-for %%# in (%_pp%) do (
-if %%# gtr %imgcount% (echo.&echo %%# is higher than available indexes&pause&goto :indexmenu)
-if %%# equ 0 (echo.&echo 0 is not a valid index&pause&goto :indexmenu)
-)
-set "indices=%_pp%"
-set keep=1
-goto :mainmenu
-
-:mainmenu
-if %autostart% neq 0 goto :mainboard
-@cls
-echo ====================== W10UI %uiv% =======================
-if /i "!target!"=="%SystemDrive%" (
-if %winbuild% lss 10240 (echo [1] Select offline target) else (echo [1] Target ^(%arch%^): Current OS)
-) else (
-if /i "!target!"=="" (echo [1] Select offline target) else (echo [1] Target ^(%arch%^): "!target!")
-)
-echo.
-if "!repo!"=="" (echo [2] Select updates location) else (echo [2] Updates: "!repo!")
-echo.
-if %winbuild% lss 10240 (
-if %_ADK% equ 0 (echo [3] Select Windows NT 10.0 dism.exe) else (echo [3] DISM: "!showdism!")
-) else (
-echo [3] DISM: "!showdism!"
-)
-echo.
-if %net35%==1 (echo [4] Enable .NET 3.5: YES) else (echo [4] Enable .NET 3.5: NO)
-echo.
-if %cleanup%==0 (
-echo [5] Cleanup System Image: NO
-) else (
-if %resetbase%==0 (echo [5] Cleanup System Image: YES      [6] Reset Image Base: NO) else if %resetbase%==1 (echo [5] Cleanup System Image: YES      [6] Reset Image Base: YES) else (echo [5] Cleanup System Image: YES      [6] Reset Image Base: YES / Extra)
-)
-if %wimfiles%==1 (
-if /i "%targetname%"=="install.wim" (echo.&if %winre%==1 (echo [7] Update WinRE.wim: YES) else (echo [7] Update WinRE.wim: NO))
-if %imgcount% gtr 1 (
-echo.
-if "%indices%"=="*" echo [8] %targetname% selected indexes: ALL ^(%imgcount%^)
-if not "%indices%"=="*" (if %keep%==1 (echo [8] %targetname% selected indexes: %indices% / [K] Keep indexes: Selected) else (if %keep%==0 echo [8] %targetname% selected indexes: %indices% / [K] Keep indexes: ALL))
-)
-echo.
-echo [M] Mount Directory: "!mountdir!"
-)
-echo.
-echo [E] Extraction Directory: "!_cabdir!"
-echo.
-echo ============================================================
-choice /c 1234567890KEM /n /m "Change a menu option, press 0 to start the process, or 9 to exit: "
-if errorlevel 13 goto :mountmenu
-if errorlevel 12 goto :extractmenu
-if errorlevel 11 (if %keep%==1 (set keep=0) else (set keep=1))&goto :mainmenu
-if errorlevel 10 goto :mainboard
-if errorlevel 9 goto :eof
-if errorlevel 8 goto :indexmenu
-if errorlevel 7 (if %winre%==1 (set winre=0) else (set winre=1))&goto :mainmenu
-if errorlevel 6 (if %resetbase%==0 (set resetbase=1) else if %resetbase%==1 (set resetbase=2) else (set resetbase=0))&goto :mainmenu
-if errorlevel 5 (if %cleanup%==1 (set cleanup=0) else (set cleanup=1))&goto :mainmenu
-if errorlevel 4 (if %net35%==1 (set net35=0) else (set net35=1))&goto :mainmenu
-if errorlevel 3 goto :dismmenu
-if errorlevel 2 goto :repomenu
-if errorlevel 1 goto :targetmenu
-goto :mainmenu
-
-:ISO
-set imapi=0
-if not exist "!_oscdimg!" if not exist "!_work!\oscdimg.exe" if not exist "!_work!\bin\oscdimg.exe" if not exist "!_work!\cdimage.exe" if not exist "!_work!\bin\cdimage.exe" (
-if /i %xOS%==amd64 (if not exist "!_work!\bin\bin64\oscdimg.exe" if not exist "!_work!\bin\bin64\cdimage.exe" set imapi=1) else (set imapi=1)
-)
-if %imapi%==1 if %_pwsh% equ 0 goto :eof
-if "!isodir!"=="" set "isodir=!_work!"
-call :DATEISO
-if %_cwmi% equ 1 for /f "tokens=2 delims==." %%# in ('wmic os get localdatetime /value') do set "_date=%%#"
-if %_cwmi% equ 0 for /f "tokens=1 delims=." %%# in ('%_psc% "([WMI]'Win32_OperatingSystem=@').LocalDateTime"') do set "_date=%%#"
-if not defined _date set "_date=000000000000"
-if not defined isodate set "isodate=%_date:~2,6%-%_date:~8,4%"
-for %%# in (A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z) do (
-set isolab=!isolab:%%#=%%#!
-)
-set _label=%isover%.%isodate%.%isolab%
-if %_SrvEdt% equ 1 (set _label=%_label%_SERVER) else (set _label=%_label%_CLIENT)
-if /i %arch%==x86 set archl=X86
-if /i %arch%==x64 set archl=X64
-if /i %arch%==arm64 set archl=A64
-if exist "!target!\sources\lang.ini" call :LANGISO
-if defined _mui (set "isofile=%_label%_%archl%FRE_%_mui%.iso") else (set "isofile=%_label%_%archl%FRE.iso")
-set /a rnd=%random%
-if exist "!isodir!\%isofile%" ren "!isodir!\%isofile%" "%rnd%_%isofile%"
-echo.
-echo ============================================================
-echo Creating updated ISO file...
-echo ============================================================
-echo.
-echo ISO Location:
-echo "!isodir!"
-if exist "!_oscdimg!" (set _ff="!_oscdimg!") else (
-if exist "!_work!\oscdimg.exe" (set _ff="!_work!\oscdimg.exe") else if exist "!_work!\bin\oscdimg.exe" (set _ff="!_work!\bin\oscdimg.exe") else if exist "!_work!\cdimage.exe" (set _ff="!_work!\cdimage.exe") else if exist "!_work!\bin\cdimage.exe" (set _ff="!_work!\bin\cdimage.exe")
-if /i %xOS%==amd64 (if exist "!_work!\bin\bin64\oscdimg.exe" (set _ff="!_work!\bin\bin64\oscdimg.exe") else if exist "!_work!\bin\bin64\cdimage.exe" (set _ff="!_work!\bin\bin64\cdimage.exe"))
-)
-cd /d "!target!"
-if /i not %arch%==arm64 (
-set "_u_=0"
-set "_b_=2#p0,e,b".\boot\etfsboot.com"#pEF,e,b".\efi\microsoft\boot\efisys.bin""
-) else (
-set "_u_=1"
-set "_b_=1#pEF,e,b".\efi\microsoft\boot\efisys.bin""
-)
-if %imapi%==0 (
-!_ff! -bootdata:%_b_% -o -m -u2 -udfver102 -l"%isover%" . "%isofile%"
-) else (
-call :DIR2ISO . "%isofile%" %_u_% "%isover%"
-)
-call set errcode=!errorlevel!
-if not exist "%isofile%" set errcode=1
-if %errcode% equ 0 move /y "%isofile%" "!isodir!\" %_Nul3%
-cd /d "!_work!"
-if %errcode% equ 0 if %delete_source% equ 1 rmdir /s /q "!target!\" %_Nul1%
-if %errcode% equ 0 if exist "!_work!\DVD10UI\" rmdir /s /q "!_work!\DVD10UI\" %_Nul1%
-goto :eof
-
-:LANGISO
-cd /d "!target!"
-for %%a in (3 2 1) do (for /f "tokens=1 delims== " %%b in ('findstr %%a "sources\lang.ini"') do echo %%b>>"isolang.txt")
-if exist "isolang.txt" for /f "usebackq tokens=1" %%a in ("isolang.txt") do (
-if defined _mui (set "_mui=!_mui!_%%a") else (set "_mui=%%a")
-)
-if defined _mui for %%# in (A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z) do (
-set _mui=!_mui:%%#=%%#!
-)
-del /f /q "isolang.txt" %_Nul3%
-cd /d "!_work!"
-goto :eof
-
-:DATEISO
-if %_pwsh% equ 0 goto :eof
-copy /y "!target!\sources\setuphost.exe" %SystemRoot%\temp\ %_Nul3%
-copy /y "!target!\sources\setupprep.exe" %SystemRoot%\temp\ %_Nul3%
-set _svr1=0&set _svr2=0&set _svr3=0&set _svr4=0
-set "_fvr1=%SystemRoot%\temp\setuphost.exe"
-set "_fvr2=%SystemRoot%\temp\setupprep.exe"
-set "_fvr3=%SystemRoot%\temp\UpdateAgent.dll"
-set "_fvr4=%SystemRoot%\temp\Facilitator.dll"
-set "cfvr1=!_fvr1:\=\\!"
-set "cfvr2=!_fvr2:\=\\!"
-set "cfvr3=!_fvr3:\=\\!"
-set "cfvr4=!_fvr4:\=\\!"
-if %_cwmi% equ 1 (
-if exist "!_fvr1!" for /f "tokens=5 delims==." %%a in ('wmic datafile where "name='!cfvr1!'" get Version /value ^| find "="') do set /a "_svr1=%%a"
-if exist "!_fvr2!" for /f "tokens=5 delims==." %%a in ('wmic datafile where "name='!cfvr2!'" get Version /value ^| find "="') do set /a "_svr2=%%a"
-if exist "!_fvr3!" for /f "tokens=5 delims==." %%a in ('wmic datafile where "name='!cfvr3!'" get Version /value ^| find "="') do set /a "_svr3=%%a"
-if exist "!_fvr4!" for /f "tokens=5 delims==." %%a in ('wmic datafile where "name='!cfvr4!'" get Version /value ^| find "="') do set /a "_svr4=%%a"
-)
-if %_cwmi% equ 0 (
-if exist "!_fvr1!" for /f "tokens=4 delims=." %%a in ('%_psc% "([WMI]'CIM_DataFile.Name=''!cfvr1!''').Version"') do set /a "_svr1=%%a"
-if exist "!_fvr2!" for /f "tokens=4 delims=." %%a in ('%_psc% "([WMI]'CIM_DataFile.Name=''!cfvr2!''').Version"') do set /a "_svr2=%%a"
-if exist "!_fvr3!" for /f "tokens=4 delims=." %%a in ('%_psc% "([WMI]'CIM_DataFile.Name=''!cfvr3!''').Version"') do set /a "_svr3=%%a"
-if exist "!_fvr4!" for /f "tokens=4 delims=." %%a in ('%_psc% "([WMI]'CIM_DataFile.Name=''!cfvr4!''').Version"') do set /a "_svr4=%%a"
-)
-:: if %isomin% neq %_svr1% if %isomin% neq %_svr2% if %isomin% neq %_svr3% if %isomin% neq %_svr4% goto :eof
-if %isomin% equ %_svr1% set "_chk=!_fvr1!"&goto :prephostsetup
-if %isomin% equ %_svr2% set "_chk=!_fvr2!"&goto :prephostsetup
-if %isomin% equ %_svr3% set "_chk=!_fvr3!"&goto :prephostsetup
-if %isomin% equ %_svr4% set "_chk=!_fvr4!"&goto :prephostsetup
-goto :eof
-:prephostsetup
-for /f "tokens=6 delims=.) " %%# in ('%_psc% "(gi '!_chk!').VersionInfo.FileVersion" %_Nul6%') do set "_ddd=%%#"
-del /f /q "!_fvr1!" "!_fvr2!" "!_fvr3!" "!_fvr4!" %_Nul3%
-if not defined _ddd goto :eof
-if /i "%_ddd%"=="winpbld" goto :eof
-if /i "%_ddd%"=="160101" goto :eof
-echo %_ddd% | findstr /i "BldB" %_Nul1% && goto :eof
-set "isodate=%_ddd%"
-goto :eof
-
-:fin
-if %online%==1 if %_build% geq 15063 if %_build% lss 19046 (
-(echo Windows Registry Editor Version 5.00
-echo.
-echo [-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WaaSAssessment]
-echo.
-echo [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WaaSAssessment]
-echo "Endpoint"="settings-win.data.microsoft.com"
-echo.
-echo [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WaaSAssessment\Cache]
-echo "UpToDateStatus"=dword:00000000
-echo "UpToDateImpact"=dword:00000000
-echo "UpToDateDays"=dword:00000000
-echo.)>"!_cabdir!\WaaS_reset.reg"
-regedit.exe /S "!_cabdir!\WaaS_reset.reg"
-)
-if %online%==0 if %_build% geq 19041 if %winbuild% lss 17133 if exist "%SysPath%\ext-ms-win-security-slc-l1-1-0.dll" (
-del /f /q %SysPath%\ext-ms-win-security-slc-l1-1-0.dll %_Nul3%
-if /i not %xOS%==x86 del /f /q %SystemRoot%\SysWOW64\ext-ms-win-security-slc-l1-1-0.dll %_Nul3%
-)
-call :cleaner
-if defined tmpssu (
-  for %%# in (%tmpssu%) do del /f /q "!repo!\%%~#" %_Nul3%
-  set tmpssu=
-)
-if %wimfiles% equ 1 if exist "!mountdir!\" rmdir /s /q "!mountdir!\" %_Nul1%
-if exist "!winremount!\" rmdir /s /q "!winremount!\" %_Nul1%
-if %dvd%==1 if %iso%==1 call :ISO
-if %_embd% equ 0 (
-echo.
-echo ============================================================
-echo    Finished
-echo ============================================================
-echo.
-)
-if %online%==1 if exist "%SystemRoot%\winsxs\pending.xml" (
-echo.
-echo ============================================================
-echo System restart is required to complete installation
-echo ============================================================
-echo.
-)
-
-:E_Exit
-if %_embd% neq 0 goto :eof
-if %autostart% neq 0 goto :eof
-if %_Debug% neq 0 goto :eof
-echo.
-echo Press 9 or q to exit.
-choice /c 9Q /n
-if errorlevel 1 (goto :eof) else (rem.)
-
-$:DIR2ISO: #,# [PARAMS] directory file.iso
-set ^ #=& set 1=%*& powershell -nop -c "$f0=[io.file]::ReadAllText('!_batp!');$0=($f0-split'\$%0:.*')[1];$1=$env:1-replace'([`@$])','`$1';iex(\"$0 `r`n %0 $1\")"& exit /b !errorlevel!
-[Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
-function :DIR2ISO ($dir, $iso, $efi=0, $vol='DVD_ROM') { if (!(test-path -Path $dir -pathtype Container)) {"[ERR] $dir\ :DIR2ISO";exit 1}; $dir2iso=@"
- using System; using System.IO; using System.Runtime.Interop`Services; using System.Runtime.Interop`Services.ComTypes;
- public class dir2iso {public int AveYo=2021; [Dll`Import("shlwapi",CharSet=CharSet.Unicode,PreserveSig=false)]
- internal static extern void SHCreateStreamOnFileEx(string f,uint m,uint d,bool b,IStream r,out IStream s);
- public static void Create(string file, ref object obj, int bs, int tb) { IStream dir=(IStream)obj, iso;
- try {SHCreateStreamOnFileEx(file,0x1001,0x80,true,null,out iso);} catch(Exception e) {Console.WriteLine(e.Message); return;}
- int d=tb>1024 ? 1024 : 1, pad=tb%d, block=bs*d, total=(tb-pad)/d, c=total>100 ? total/100 : total, i=1, MB=(bs/1024)*tb/1024;
- Console.Write("{0,3}%  {1}MB {2}",0,MB,file); if (pad > 0) dir.CopyTo(iso, pad * block, Int`Ptr.Zero, Int`Ptr.Zero);
- while (total-- > 0) {dir.CopyTo(iso, block, Int`Ptr.Zero, Int`Ptr.Zero); if (total % c == 0) {Console.Write("\r{0,3}%",i++);}}
- iso.Commit(0); Console.WriteLine("\r{0,3}%  {1}MB {2}", 100, MB, file); } }
-"@; & { $cs=new-object CodeDom.Compiler.CompilerParameters; $cs.GenerateInMemory=1 #,# no`warnings
- $compile=(new-object Microsoft.CSharp.CSharpCodeProvider).CompileAssemblyFromSource($cs, $dir2iso)
- $BOOT=@(); $bootable=0; if ($efi) {$idx=0; $mbr_efi=@(0xEF); $images=@('efi\microsoft\boot\efisys.bin')} else {$idx=0,1; $mbr_efi=@(0,0xEF); $images=@('boot\etfsboot.com','efi\microsoft\boot\efisys.bin')}
- $idx|% { $bootimage=join-path $dir -child $images[$_]; if (test-path -Path $bootimage -pathtype Leaf) {
- $bin=new-object -ComObject ADODB.Stream; $bin.Open(); $bin.Type=1; $bin.LoadFromFile($bootimage)
- $opt=new-object -ComObject IMAPI2FS.BootOptions; $opt.AssignBootImage($bin.psobject.BaseObject); $opt.Manufacturer='Microsoft'
- $opt.PlatformId=$mbr_efi[$_]; $opt.Emulation=0; $bootable=1; $BOOT += $opt.psobject.BaseObject } }
- $fsi=new-object -ComObject IMAPI2FS.MsftFileSystemImage; $fsi.FileSystemsToCreate=4; $fsi.FreeMediaBlocks=0; $fsi.UDFRevision=0x102
- if ($bootable) {$fsi.BootImageOptionsArray=$BOOT}; $CONTENT=$fsi.Root; $CONTENT.AddTree($dir,$false); $fsi.VolumeName=$vol
- $obj=$fsi.CreateResultImage(); [dir2iso]::Create($iso,[ref]$obj.ImageStream,$obj.BlockSize,$obj.TotalBlocks) };[GC]::Collect()
-} $:DIR2ISO: #,# export directory as (bootable) udf iso - lean and mean snippet by AveYo, 2021
-
-:cabpsf:
-function Native($DllFile)
-{
-$Lib = [IO.Path]::GetFileName($DllFile)
-$Marshal = [System.Runtime.InteropServices.Marshal]
-$Module = [AppDomain]::CurrentDomain.DefineDynamicAssembly((Get-Random), 'Run').DefineDynamicModule((Get-Random))
-$Struct = $Module.DefineType('DI', 1048841, [ValueType], 0)
-[void]$Struct.DefineField('lpStart', [IntPtr], 6)
-[void]$Struct.DefineField('uSize', [UIntPtr], 6)
-[void]$Struct.DefineField('Editable', [Boolean], 6)
-$DELTA_INPUT = $Struct.CreateType()
-$Struct = $Module.DefineType('DO', 1048841, [ValueType], 0)
-[void]$Struct.DefineField('lpStart', [IntPtr], 6)
-[void]$Struct.DefineField('uSize', [UIntPtr], 6)
-$DELTA_OUTPUT = $Struct.CreateType()
-$Class = $Module.DefineType('PSFE', 1048961, [Object], 0)
-[void]$Class.DefinePInvokeMethod('LoadLibraryW', 'kernel32.dll', 22, 1, [IntPtr], @([String]), 1, 3).SetImplementationFlags(128)
-[void]$Class.DefinePInvokeMethod('ApplyDeltaB', $Lib, 22, 1, [Int32], @([Int64], [Type]$DELTA_INPUT, [Type]$DELTA_INPUT, [Type]$DELTA_OUTPUT.MakeByRefType()), 1, 3)
-[void]$Class.DefinePInvokeMethod('DeltaFree', $Lib, 22, 1, [Int32], @([IntPtr]), 1, 3)
-$Win32 = $Class.CreateType()
-}
-function ApplyDelta($dBuffer, $dFile)
-{
-$trg = [Activator]::CreateInstance($DELTA_OUTPUT)
-$src = [Activator]::CreateInstance($DELTA_INPUT)
-$dlt = [Activator]::CreateInstance($DELTA_INPUT)
-$dlt.lpStart = $Marshal::AllocHGlobal($dBuffer.Length)
-$dlt.uSize = [Activator]::CreateInstance([UIntPtr], @([UInt32]$dBuffer.Length))
-$dlt.Editable = $true
-$Marshal::Copy($dBuffer, 0, $dlt.lpStart, $dBuffer.Length)
-[void]$Win32::ApplyDeltaB(0, $src, $dlt, [ref]$trg)
-if ($trg.lpStart -eq [IntPtr]::Zero) {return}
-$out = New-Object byte[] $trg.uSize.ToUInt32()
-$Marshal::Copy($trg.lpStart, $out, 0, $out.Length)
-[IO.File]::WriteAllBytes($dFile, $out)
-if ($dlt.lpStart -ne [IntPtr]::Zero) {$Marshal::FreeHGlobal($dlt.lpStart)}
-if ($trg.lpStart -ne [IntPtr]::Zero) {[void]$Win32::DeltaFree($trg.lpStart)}
-}
-function G($DirectoryName)
-{
-$DeltaList = [ordered] @{}
-$doc = New-Object xml
-$doc.Load($DirectoryName + "\express.psf.cix.xml")
-$child = $doc.FirstChild.NextSibling.FirstChild
-while (!$child.LocalName.Equals("Files")) {$child = $child.NextSibling}
-$FileList = $child.ChildNodes
-foreach ($file in $FileList)
-{
-$fileChild = $file.FirstChild
-while (!$fileChild.LocalName.Equals("Delta")) {$fileChild = $fileChild.NextSibling}
-$deltaChild = $fileChild.FirstChild
-while (!$deltaChild.LocalName.Equals("Source")) {$deltaChild = $deltaChild.NextSibling}
-$DeltaList[$($file.id)] = @{name=$file.name; time=$file.time; stype=$deltaChild.type; offset=$deltaChild.offset; length=$deltaChild.length};
-}
-return $DeltaList
-}
-function P($CabFile, $DllFile = 'msdelta.dll')
-{
-if ($DllFile -eq 'msdelta.dll' -and (Test-Path "$env:SystemRoot\System32\UpdateCompression.dll")) {$DllFile = "$env:SystemRoot\System32\UpdateCompression.dll"}
-. Native($DllFile)
-[void]$Win32::LoadLibraryW($DllFile)
-$DirectoryName = $CabFile.Substring(0, $CabFile.LastIndexOf('.'))
-$PSFFile = $DirectoryName + ".psf"
-$null = [IO.Directory]::CreateDirectory($DirectoryName)
-$DeltaList = G  $DirectoryName
-$PSFFileStream = [IO.File]::OpenRead([IO.Path]::GetFullPath($PSFFile))
-$cwd = [IO.Path]::GetFullPath($DirectoryName)
-[Environment]::CurrentDirectory = $cwd
-$null = [IO.Directory]::CreateDirectory("000")
-foreach ($DeltaFile in $DeltaList.Values)
-{
-$FullFileName = $DeltaFile.name
-if (Test-Path $FullFileName) {continue}
-$ShortFold = [IO.Path]::GetDirectoryName($FullFileName)
-$ShortFile = [IO.Path]::GetFileName($FullFileName)
-[bool]$UseRobo = (($cwd + '\' + $FullFileName).Length -gt 255) -or (($cwd + '\' + $ShortFold).Length -gt 248)
-if ($UseRobo -eq 0 -and $ShortFold.IndexOf("_") -ne -1) {$null = [IO.Directory]::CreateDirectory($ShortFold)}
-if ($UseRobo -eq 0) {$WhereFile = $FullFileName}
-Else {$WhereFile = "000\" + $ShortFile}
-try {[void]$PSFFileStream.Seek($DeltaFile.offset, 0)} catch {}
-$Buffer = New-Object byte[] $DeltaFile.length
-try {[void]$PSFFileStream.Read($Buffer, 0, $DeltaFile.length)} catch {}
-$OutputFileStream = [IO.File]::Create($WhereFile)
-try {[void]$OutputFileStream.Write($Buffer, 0, $DeltaFile.length)} catch {}
-[void]$OutputFileStream.Close()
-if ($DeltaFile.stype -eq "PA30" -or $DeltaFile.stype -eq "PA31") {ApplyDelta $Buffer $WhereFile}
-$null = [IO.File]::SetLastWriteTimeUtc($WhereFile, [DateTime]::FromFileTimeUtc($DeltaFile.time))
-if ($UseRobo -eq 0) {continue}
-Start-Process robocopy.exe -NoNewWindow -Wait -ArgumentList ('"' + $cwd + '\000' + '"' + ' ' + '"' + $cwd + '\' + $ShortFold + '"' + ' ' + $ShortFile + ' /MOV /R:1 /W:1 /NS /NC /NFL /NDL /NP /NJH /NJS')
-}
-[void]$PSFFileStream.Close()
-$null = [IO.Directory]::Delete("000", $True)
-}
-:cabpsf:
-:: ============
-
-:wimmsu:
-function E($WimPath, $InnFile, $OutFile) {
-$DllPath = 'wimgapi.dll'
-$TB = [AppDomain]::CurrentDomain.DefineDynamicAssembly(4, 1).DefineDynamicModule(2, $False).DefineType(0)
-$FN = @(
-'WIMCreateFile;IntPtr;String, UInt32, Int32, Int32, Int32, Int32#Ref;128',
-'WIMLoadImage;IntPtr;IntPtr, Int32;128',
-'WIMSetTemporaryPath;int;IntPtr, String;0',
-'WIMExtractImagePath;int;IntPtr, String, String, Int32;0',
-'WIMCloseHandle;int;IntPtr;0'
-)
-foreach ($str in $FN) {
-$m=$str -split ';'
-$r=$m[1] -as [Type]
-$f=$m[3] -as [int]
-$p = [Collections.ArrayList]@()
-$m[2] -split ', ' | % { $i = $_ -split '#'; if ($null -eq $i[1]) {$p += ($_ -as [type])} else {$p += (($i[0] -as [type]).MakeByRefType())} }
-[void]$TB.DefinePInvokeMethod($m[0], $DllPath, 22, 1, $r, $p, 1, 3).SetImplementationFlags($f)
-}
-$WIMG = $TB.CreateType()
-$hWim = 0
-$hImage = 0
-$hWim = $WIMG::WIMCreateFile($WimPath, "0x80000000", 3, "0x20000000", 0, [ref]$null)
-[void]$WIMG::WIMSetTemporaryPath($hWim, [Environment]::GetEnvironmentVariable('SystemDrive'))
-$hImage = $WIMG::WIMLoadImage($hWim, 1)
-[void]$WIMG::WIMExtractImagePath($hImage, $InnFile, $OutFile, 0)
-[void]$WIMG::WIMCloseHandle($hImage)
-[void]$WIMG::WIMCloseHandle($hWim)
-}
-:wimmsu:
-:: ============
-
-:cbsreg:
-$Class = [AppDomain]::CurrentDomain.DefineDynamicAssembly(4, 1).DefineDynamicModule(2, $False).DefineType(0)
-[void]$Class.DefinePInvokeMethod('OpenProcessToken', 'advapi32.dll', 22, 1, [Boolean], @([IntPtr], [UInt32], [IntPtr].MakeByRefType()), 1, 3)
-[void]$Class.DefinePInvokeMethod('DuplicateToken', 'advapi32.dll', 22, 1, [Boolean], @([IntPtr], [Int32], [IntPtr].MakeByRefType()), 1, 3)
-[void]$Class.DefinePInvokeMethod('SetThreadToken', 'advapi32.dll', 22, 1, [Boolean], @([IntPtr], [IntPtr]), 1, 3)
-$Win32 = $Class.CreateType()
-$sysProc = [Diagnostics.Process]::GetProcessById(([WMI]'Win32_Service.Name=''SamSs''').ProcessId)
-$sysTkn = 0; $dupTkn = 0
-[void]$Win32::OpenProcessToken($sysProc.Handle, 6, [ref]$sysTkn)
-[void]$Win32::DuplicateToken($sysTkn, 2, [ref]$dupTkn)
-[void]$Win32::SetThreadToken(0, $dupTkn)
-Start-Service TrustedInstaller
-$tiProc = [Diagnostics.Process]::GetProcessById(([WMI]'Win32_Service.Name=''TrustedInstaller''').ProcessId)
-$tiTkn = 0; $dupTkn = 0
-[void]$Win32::OpenProcessToken($tiProc.Handle, 46, [ref]$tiTkn)
-[void]$Win32::DuplicateToken($tiTkn, 2, [ref]$dupTkn)
-[void]$Win32::SetThreadToken(0, $dupTkn)
-iex ([IO.File]::ReadAllText($r)) | Out-Null
-:cbsreg:
-:: ============
-
-:EndDebug
-cmd /u /c type "!_log!_tmp.log">"!_log!_Debug.log"
-(goto) &del "!_log!_tmp.log"
-exit
+    <link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/primer-primitives-7b6f781f48ff31c6.css" />
+    <link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/primer-8b6d8039ccdd4132.css" />
+    <link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/global-0205e15f8e92a107.css" />
+    <link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/github-f73c7caa132ed70b.css" />
+  <link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/repository-6faa8cb3b0c80e0a.css" />
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/code-5fc5d14af880ef6c.css" />
+
+  
+
+  <script type="application/json" id="client-env">{"locale":"en","featureFlags":["actions_caches_react_view","actions_enable_background_steps","actions_new_hosted_runner_image_select_sizes_and_versions","actions_workflows_react_toggle","agent_author_search_expansion","agent_author_search_expansion_ui_pulls","agent_sessions_ccr_review_effort","ai_resource_search","alternate_user_config_repo","billing_billable_licenses_complete_day","billing_billable_licenses_cost_center_bucket_fix","billing_budget_expiration","billing_cost_center_list_assigned_resources","billing_discount_threshold_notification","billing_shared_compute_usage","browser_stats_fixed_delivery_window","catalyst_lazy_define_indexed","code_quality_enablement_banner_targeting","code_quality_remove_preview","code_view_raf_sticky_lines","codespaces_prebuild_region_target_update","coding_agent_third_party_model_ui","collab_docs_chat_notifications","copilot-software-factories","copilot_agent_snippy","copilot_api_agentic_issue_marshal_yaml","copilot_automation_continuous_history","copilot_automation_repo_mcp_servers","copilot_automations_pagination","copilot_base_model_policy_row","copilot_chat_auto_mode_v2","copilot_chat_clear_model_selection_for_default_change","copilot_chat_fusion_auto_tiers","copilot_chat_vision_dotcom_chat_ga_gate","copilot_css_textarea_autosize","copilot_custom_copilots","copilot_custom_copilots_feature_preview","copilot_duplicate_thread","copilot_extensions_removal_on_marketplace","copilot_fix_failed_workflows_all_skus","copilot_hide_hovercard","copilot_immersive_task_hyperlinking","copilot_mission_control_agent_merge_fix_ci","copilot_mission_control_agent_merge_resolve_conflicts","copilot_mission_control_automation_grouping","copilot_mission_control_awps_batching","copilot_mission_control_create_pull_request_client_tool","copilot_mission_control_create_repository_client_tool","copilot_mission_control_early_stop","copilot_mission_control_environments_web_kickoff","copilot_mission_control_hide_task_list_counts","copilot_mission_control_messaging_app_dm_steering","copilot_mission_control_needs_attention","copilot_mission_control_pinned_tasks","copilot_mission_control_reasoning_effort","copilot_mission_control_reuse_project_workspace","copilot_mission_control_sandbox_request_image_override","copilot_mission_control_session_client_attribution","copilot_mission_control_task_alive_updates","copilot_mission_control_task_route_preloading","copilot_mission_control_task_sharing","copilot_mission_control_use_api_gateway","copilot_org_policy_page_focus_mode","copilot_policy_ui_refresh","copilot_quick_chat_recent_artifact_sessions","copilot_share_active_subthread","copilot_spaces_ga","copilot_spaces_individual_policies_ga","copilot_swe_agent_authorization_status_ui","copilot_swe_agent_automation_completed_trigger","copilot_swe_agent_automation_failed_trigger","copilot_swe_agent_automation_repository_owned","copilot_swe_agent_automation_resource_scoped_writes","copilot_swe_agent_code_scanning_alert_trigger","copilot_swe_agent_dependabot_alert_trigger","copilot_swe_agent_discussion_comment_trigger","copilot_swe_agent_discussion_opened_trigger","copilot_swe_agent_discussion_updated_trigger","copilot_swe_agent_hide_model_picker_if_only_auto","copilot_swe_agent_issue_assigned_trigger","copilot_swe_agent_issue_closed_trigger","copilot_swe_agent_issue_comment_trigger","copilot_swe_agent_issue_labeled_trigger","copilot_swe_agent_issue_reopened_trigger","copilot_swe_agent_issue_status_changed_trigger","copilot_swe_agent_mcp_permission_gate","copilot_swe_agent_merge_conflict_trigger","copilot_swe_agent_pr_comment_model_picker","copilot_swe_agent_pull_request_assigned_trigger","copilot_swe_agent_pull_request_closed_trigger","copilot_swe_agent_pull_request_comment_trigger","copilot_swe_agent_pull_request_converted_to_draft_trigger","copilot_swe_agent_pull_request_labeled_trigger","copilot_swe_agent_pull_request_merged_trigger","copilot_swe_agent_pull_request_opened_trigger","copilot_swe_agent_pull_request_ready_for_review_trigger","copilot_swe_agent_pull_request_reopened_trigger","copilot_swe_agent_pull_request_review_dismissed_trigger","copilot_swe_agent_pull_request_review_requested_trigger","copilot_swe_agent_pull_request_review_submitted_trigger","copilot_swe_agent_pull_request_review_thread_resolved_trigger","copilot_swe_agent_pull_request_review_thread_unresolved_trigger","copilot_swe_agent_pull_request_synchronize_trigger","copilot_swe_agent_secret_scanning_alert_trigger","copilot_swe_agent_sub_issue_added_trigger","copilot_swe_agent_use_subagents","copilot_task_api_github_rest_style","copilot_task_scoped_alive_channel","copilot_token_based_billing","copilot_user_can_upgrade_plan_field","fgpat_permissions_selector_redesign","glc_code_quality_repo_settings_workflow_config","global_issues_filtered_list_layout","global_nav_context_refresh","home_dashboard_ga","hyperspace_2025_logged_out_batch_1","hyperspace_2025_logged_out_batch_2","hyperspace_2025_logged_out_batch_3","in_product_messaging_datadog_monitoring","ipm_ubb_individual_budget_banner","issue_create_status_header","issue_fields_add_picker","issue_fields_multi_select","issue_inline_avatars","issue_relative_time_micro","issues_board_card_drawer","issues_board_refresh_polling","issues_hide_closed_sub_issues","issues_lazy_load_comment_box_suggestions","issues_react_chrome_container_query_fix","labels_archiving","labels_archiving_info","landing_pages_ninetailed","lifecycle_label_name_updates","marketing_cookie_consent_banner","memex_live_update_hovercard","memex_mwl_filter_field_delimiter","memex_remove_deprecated_type_issue","merge_queue_restricted_pushers_warning","merge_status_header_feedback","new_batched_queries_hook","octocaptcha_origin_optimization","one_copilot_chat_disable_ahp_pings","one_copilot_chat_disable_eager_resume","one_copilot_chat_resume_on_intent","one_copilot_grouped_tool_calls","one_copilot_remember_tool_permissions","one_copilot_simplified_environment_picker","planning_board_agent_task_status","primer_react_blankslate_compact_default","primer_react_css_anchor_positioning","primer_react_merged_forwarded_refs","prs_contextual_comment_controls","prs_copilot_app_open_action","prs_copilot_assignee_session_indicator","prs_css_anchor_positioning","prs_desktop_checkout","prs_mergeability_live_updates_trailing","prs_overview_react_public_preview","prs_overview_review_opinion_colors","prs_stale_session_block","pull_request_file_tree_prefetch_on_hover_50ms","pull_request_persister","pull_request_stacks_auto_merge_commit_customization","pull_request_stacks_navigation_shortcuts","pull_request_virtualization_image_estimate","pull_request_virtualization_loader_batching","pull_request_virtualization_scroll_compensation","pull_request_virtualization_scroll_intent","pull_requests_deferred_highlight_fallback","pull_requests_persistent_whitespace_preferences","react_blob_isolate_code_lines","react_blob_ssr_content_visibility","react_data_router_nonblocking_revalidation","react_data_router_tanstack_allowed","react_query_props_with_key","react_sandbox_future_tanstack","repo_app_issues_dashboard","repo_app_pulls_dashboard","repo_app_turbo","repo_issues_sidebar_layout","repos_contributors_limited_default_range","rulesets_actor_list_editor","sample_network_conn_type","scribe_artifacts_api","secret_scanning_public_monitoring_hide_preview_labels","secret_scanning_public_monitoring_hide_validity_coming_soon","see_who_reacted","session_logs_ungroup_reasoning_text","set_sha256_on_repo_creation_form","site_banner_desktop_copilot_app","site_download_options_pixel_mona","site_global_banner_copilot_fusion_usage_2026","site_homepage_refresh_2026","speculation_rules_ui_service","suppress_automated_browser_vitals","swp_forms_disable_octocaptcha","trusted_types_policies","trusted_types_worker","turbo_link_eligibility_optimization","ui_service_gate_aware_external_check","ui_service_notification_shelf","update_issue_suggestions","viewscreen_sandbox","warn_inaccessible_attachments","webp_support"],"githubDomain":"https://github.com","copilotApiOverrideUrl":"https://api.githubcopilot.com","cmcApiUrl":"https://api.github.com/cmc_internal/api"}</script>
+<script crossorigin="anonymous" type="module" src="https://github.githubassets.com/assets/high-contrast-cookie-377d02d81834cc55.js"></script>
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/wp-runtime-16cb1e6a20e664f1.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/app-runtime-8c7e7201ea7a0a8d.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/react-core-1e4c74ac548af45e.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/76260-e8a0d11cb154fc39.js" />
+<script crossorigin="anonymous" type="module" src="https://github.githubassets.com/assets/core-d8b97d92cec8cd4e.js" defer="defer"></script>
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/app-runtime.7d5e4a0a13d0393b.module.css" />
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/primer-react-css.33f01c6eb0044c40.module.css" />
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/react-core.c0d5671257907fd8.module.css" />
+<script crossorigin="anonymous" type="module" src="https://github.githubassets.com/assets/codespaces-3d6b0f0b22573a53.js" defer="defer"></script>
+<script crossorigin="anonymous" type="module" src="https://github.githubassets.com/assets/repositories-131a70b1fb953d06.js" defer="defer"></script>
+<script crossorigin="anonymous" type="module" src="https://github.githubassets.com/assets/code-menu-e82a5a50183a0ffd.js" defer="defer"></script>
+  
+  <link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/primer-react-bf91bfad957f3d3e.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/28372-ced5eefd187fcff3.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/99405-fe444da8a0691d3d.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/34719-486d26d3e006d000.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/35284-64feee2bc0f77b02.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/99866-76747c4b5e5b206a.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/81650-4f2747c2b64996c9.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/95223-a3ef8b2c125524a4.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/29890-412eeb2571afbeb8.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/43883-5bbb8a54a24236df.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/46762-21dcbf8b5145638a.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/62825-5355a3c13e452749.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/27896-cdce595e0ac92722.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/82797-7b35a0cf82b16961.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/60638-c8760926dc35148f.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/66860-ae307ed0627cbe0d.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/11231-0bd65542032fd9d3.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/42135-f3488c5a57273bcf.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/29197-96134b575b76ce86.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/73376-60b816f255c61413.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/66837-bfbc1a2a2abe7870.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/97642-932d83f09562aa3d.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/85951-e51c6887982f5582.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/68536-5d31157198be843c.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/26850-3e9ead51d0d30ea6.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/17669-2a356eacbaa913b8.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/89930-97c3bc42c9f903fb.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/47051-c372662cafe9c161.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/57187-f777c576f21d4db4.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/48673-dd9c7b43d28ce4c6.js" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/23073-22f7923b5bab3048.js" />
+<script crossorigin="anonymous" type="module" src="https://github.githubassets.com/assets/code-view-e2780fb32942170a.js" defer="defer"></script>
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/code-view.146486b30f5c41de.module.css" />
+
+
+  <title>GitHub - abbodi1406/BatUtil: Collection of batch scripts utilities for Windows · GitHub</title>
+
+
+
+  <meta name="route-pattern" content="/:user_id/:repository" data-turbo-transient>
+  <meta name="route-controller" content="files" data-turbo-transient>
+  <meta name="route-action" content="disambiguate" data-turbo-transient>
+  <meta name="fetch-nonce" content="v2:2e3f052e-8831-131c-9982-d27965fe1054">
+
+    
+  <meta name="current-catalog-service-hash" content="f3abb0cc802f3d7b95fc8762b94bdcb13bf39634c40c357301c4aa1d67a256fb">
+
+
+  <meta name="request-id" content="A140:2BDCEC:17CF7C:1F847A:6B098939" data-pjax-transient="true"/><meta name="html-safe-nonce" content="b438d87c4e430fc68fca2bf3e048f72ec00bf67832b0a61a6865f35599b8e948" data-pjax-transient="true"/><meta name="visitor-payload" content="eyJyZWZlcnJlciI6IiIsInJlcXVlc3RfaWQiOiJBMTQwOjJCRENFQzoxN0NGN0M6MUY4NDdBOjZCMDk4OTM5IiwidmlzaXRvcl9pZCI6Ijg3ODQ0ODYwNTI2NjkyNjY1IiwicmVnaW9uX2VkZ2UiOiJpYWQiLCJyZWdpb25fcmVuZGVyIjoiaWFkIn0=" data-pjax-transient="true"/><meta name="visitor-hmac" content="89e48ea7269daee8d43dd4c6429883bba393dea9d77ec7210fddb2f6b66e6f40" data-pjax-transient="true"/>
+
+
+    <meta name="hovercard-subject-tag" content="repository:157658064" data-turbo-transient>
+
+
+  <meta name="github-keyboard-shortcuts" content="repository,copilot" data-turbo-transient="true" />
+  
+
+  <meta name="selected-link" value="repo_source" data-turbo-transient>
+  <link rel="assets" href="https://github.githubassets.com/">
+
+    <meta name="google-site-verification" content="Apib7-x98H0j5cPqHWwSMm6dNU4GmODRoqxLiDzdx9I">
+
+<meta name="octolytics-url" content="https://collector.github.com/github/collect" />
+
+
+
+
+
+  <meta name="analytics-location" content="/&lt;user-name&gt;/&lt;repo-name&gt;" data-turbo-transient="true" />
+
+  
+
+
+
+
+    <meta name="user-login" content="">
+
+  
+
+    <meta name="viewport" content="width=device-width">
+
+    
+
+      <meta name="description" content="Collection of batch scripts utilities for Windows. Contribute to abbodi1406/BatUtil development by creating an account on GitHub.">
+
+      <link rel="search" type="application/opensearchdescription+xml" href="/opensearch.xml" title="GitHub">
+
+    <link rel="fluid-icon" href="https://github.com/fluidicon.png" title="GitHub">
+    <meta property="fb:app_id" content="1401488693436528">
+    <meta name="apple-itunes-app" content="app-id=1477376905, app-argument=https://github.com/abbodi1406/BatUtil" />
+
+      <meta name="twitter:image" content="https://opengraph.githubassets.com/8aeaccebf8b8b13521aa2a3cabd19ffb60ed9727e85f1c21e0bc772aacddea99/abbodi1406/BatUtil" /><meta name="twitter:site" content="@github" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="GitHub - abbodi1406/BatUtil: Collection of batch scripts utilities for Windows" /><meta name="twitter:description" content="Collection of batch scripts utilities for Windows. Contribute to abbodi1406/BatUtil development by creating an account on GitHub." />
+  <meta property="og:image" content="https://opengraph.githubassets.com/8aeaccebf8b8b13521aa2a3cabd19ffb60ed9727e85f1c21e0bc772aacddea99/abbodi1406/BatUtil" /><meta property="og:image:alt" content="Collection of batch scripts utilities for Windows. Contribute to abbodi1406/BatUtil development by creating an account on GitHub." /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="600" /><meta property="og:site_name" content="GitHub" /><meta property="og:type" content="object" /><meta property="og:title" content="GitHub - abbodi1406/BatUtil: Collection of batch scripts utilities for Windows" /><meta property="og:url" content="https://github.com/abbodi1406/BatUtil" /><meta property="og:description" content="Collection of batch scripts utilities for Windows. Contribute to abbodi1406/BatUtil development by creating an account on GitHub." />
+  
+
+
+
+      <meta name="hostname" content="github.com">
+
+
+
+        <meta name="expected-hostname" content="github.com">
+
+
+  <meta http-equiv="x-pjax-version" content="4dedf3e2ddd94aa1c16dccad8d30ed0ff4d50030f5efd1e291e535370cca8a16" data-turbo-track="reload">
+  <meta http-equiv="x-pjax-csp-version" content="adddfd507de4c4b0b130ff1dbf3c31681ba97e7a45dc69da056946fc5370dfd4" data-turbo-track="reload">
+  <meta http-equiv="x-pjax-css-version" content="6461f87ecae18a405f89b5f5f023d20a05636d0b2938295d444470acca7728a2" data-turbo-track="reload">
+  <meta http-equiv="x-pjax-js-version" content="7979c7f5a22f0d2888cd797df0df5d946c8c8609941ab6be35588d3fff39c86e" data-turbo-track="reload">
+
+  <meta name="turbo-cache-control" content="no-preview" data-turbo-transient="">
+
+      <meta name="turbo-cache-control" content="no-cache" data-turbo-transient>
+
+    <meta data-hydrostats="publish">
+
+  <meta name="go-import" content="github.com/abbodi1406/BatUtil git https://github.com/abbodi1406/BatUtil.git">
+
+  <meta name="octolytics-dimension-user_id" content="33669284" /><meta name="octolytics-dimension-user_login" content="abbodi1406" /><meta name="octolytics-dimension-repository_id" content="157658064" /><meta name="octolytics-dimension-repository_nwo" content="abbodi1406/BatUtil" /><meta name="octolytics-dimension-repository_public" content="true" /><meta name="octolytics-dimension-repository_is_fork" content="false" /><meta name="octolytics-dimension-repository_network_root_id" content="157658064" /><meta name="octolytics-dimension-repository_network_root_nwo" content="abbodi1406/BatUtil" />
+  
+
+
+
+    
+
+    <meta name="turbo-body-classes" content="logged-out env-production page-responsive">
+  <meta name="disable-turbo" content="false">
+
+
+  <meta name="browser-stats-url" content="https://api.github.com/_private/browser/stats">
+
+
+  <meta name="browser-errors-url" content="https://api.github.com/_private/browser/errors">
+
+  <meta name="release" content="d82818ecaa19047a8735708a7f4ba2ab4eb8df16" data-turbo-track="reload">
+  <meta name="ui-target" content="full">
+
+  <link rel="mask-icon" href="https://github.githubassets.com/assets/pinned-octocat-093da3e6fa40.svg" color="#000000">
+  <link rel="alternate icon" class="js-site-favicon" type="image/png" href="https://github.githubassets.com/favicons/favicon.png">
+  <link rel="icon" class="js-site-favicon" type="image/svg+xml" href="https://github.githubassets.com/favicons/favicon.svg" data-base-href="https://github.githubassets.com/favicons/favicon">
+
+<meta name="theme-color" content="#1e2327">
+<meta name="color-scheme" content="light dark" />
+
+
+  <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials">
+
+  </head>
+
+  <body class="logged-out env-production page-responsive" style="word-wrap: break-word;" >
+    <div data-turbo-body class="logged-out env-production page-responsive" style="word-wrap: break-word;" >
+      <div id="__primerPortalRoot__" style="z-index: 1000; position: absolute; width: 100%;" data-turbo-permanent></div>
+      
+
+    <div class="position-relative header-wrapper js-header-wrapper ">
+      <a href="#start-of-content" data-skip-target-assigned="false" class="px-2 tmp-py-4 color-bg-accent-emphasis color-fg-on-emphasis show-on-focus js-skip-to-content">Skip to content</a>
+
+      <span data-view-component="true" class="progress-pjax-loader Progress position-fixed width-full">
+    <span style="width: 0%;" data-view-component="true" class="Progress-item progress-pjax-loader-bar left-0 top-0 color-bg-accent-emphasis"></span>
+</span>      
+      <link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/chunk-lazy-react-partial-keyboard-shortcuts-dialog-11a7b69c0b27e48e.js" fetchpriority="low" />
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/38963.c9a5ba0fe707efbf.module.css" />
+
+<react-partial
+  partial-name="keyboard-shortcuts-dialog"
+  data-ssr="false"
+  data-attempted-ssr="false"
+  data-react-profiling="false"
+>
+  
+  <script type="application/json" data-target="react-partial.embeddedData">{"props":{"docsUrl":"https://docs.github.com/get-started/accessibility/keyboard-shortcuts"}}</script>
+  <div data-target="react-partial.reactRoot"></div>
+</react-partial>
+
+
+
+
+
+      
+
+        
+            <link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/chunk-lazy-react-partial-app-install-banner-partial-cded9f5f07d2b87d.js" fetchpriority="low" />
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/34019.ca59ad48d1b67b01.module.css" />
+
+<react-partial
+  partial-name="app-install-banner-partial"
+  data-ssr="false"
+  data-attempted-ssr="false"
+  data-react-profiling="false"
+>
+  
+  <script type="application/json" data-target="react-partial.embeddedData">{"props":{}}</script>
+  <div data-target="react-partial.reactRoot"></div>
+</react-partial>
+
+
+            
+
+                <link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/85486-d96ed6712d32b484.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/4926-aa172cb923bc2488.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/59839-91e62b8d437754c5.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/chunk-lazy-react-partial-marketing-header-1bd28a78f1642a6d.js" fetchpriority="low" />
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/primer-react-brand-css.99dddccb73417aaf.module.css" />
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/7207.76539d6ba501a897.module.css" />
+
+<react-partial
+  partial-name="marketing-header"
+  data-ssr="true"
+  data-attempted-ssr="true"
+  data-react-profiling="false"
+>
+  
+  <script type="application/json" data-target="react-partial.embeddedData">{"props":{"color_mode":"dark","logged_in":false,"marketing_page":false,"home_path":"/","login_path":"/login?return_to=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil","signup_path":"/signup?ref_cta=Sign+up\u0026ref_loc=header+logged+out\u0026ref_page=%2F%3Cuser-name%3E%2F%3Crepo-name%3E\u0026source=header-repo\u0026source_repo=abbodi1406%2FBatUtil","signup_enabled":true,"is_signup_controller":false,"show_search_and_nav":true,"hide_search":false,"private_mode_enabled":false,"should_use_dotcom_links":true,"auth_hydro_click":"{\"event_type\":\"authentication.click\",\"payload\":{\"location_in_page\":\"site header menu\",\"repository_id\":null,\"auth_type\":\"SIGN_UP\",\"originating_url\":\"https://github.com/abbodi1406/BatUtil\",\"user_id\":null}}","auth_hydro_click_hmac":"906eaddb2803fab76c3d56fd63e92b9ed51ef3d3a67e462e003909004275965a"}}</script>
+  <div data-target="react-partial.reactRoot"><link rel="preload" as="image" href="https://github.githubassets.com/assets/platform-025c223913033b6d.webp"/><link rel="preload" as="image" href="https://github.githubassets.com/assets/platform-dark-5652b3fee35ced8b.webp"/><link rel="preload" as="image" href="https://github.githubassets.com/assets/copilot-200a1ebea10c78ed.webp"/><link rel="preload" as="image" href="https://github.githubassets.com/assets/copilot-dark-16171b0d3080e70f.webp"/><link rel="preload" as="image" href="https://github.githubassets.com/assets/changelog-f3cfe2d3a6b4818b.webp"/><link rel="preload" as="image" href="https://github.githubassets.com/assets/changelog-dark-8aa733db00350e61.webp"/><link rel="preload" as="image" href="https://github.githubassets.com/assets/universe-9af583553ea01049.webp"/><div data-color-mode="dark" data-light-theme="light" data-dark-theme="dark"><header class="root__q6pgdo HeaderMktg header-logged-out fullWidth__R5BAbe" role="banner" data-marketing-header="true" data-color-mode="dark" data-light-theme="light" data-dark-theme="dark"><h2 class="visuallyHidden__TIbnmb">Navigation Menu</h2><button type="button" class="backdrop__rMNFxs" aria-label="Close navigation menu"></button><div class="bar__cF4m1O"><div class="topRow__-dqkhM"><div class="toggleSlot__-ODxSX"><button type="button" class="toggle__kPg75-" aria-label="Toggle navigation" aria-expanded="false"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-three-bars" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1 2.75A.75.75 0 0 1 1.75 2h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 2.75Zm0 5A.75.75 0 0 1 1.75 7h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 7.75ZM1.75 12h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Z"></path></svg></button></div><div class="LogoSlot__mHAmXE"><a href="/" aria-label="Homepage" class="logo__bX9RKh" data-analytics-event="{&quot;action&quot;:&quot;homepage&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;logo&quot;,&quot;location&quot;:&quot;header&quot;,&quot;label&quot;:&quot;homepage_link_logo_header&quot;}"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-mark-github" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path></svg></a></div><div class="MobileAuthAction__GzTYIn"><a class="Primer_Brand__Button-module__Button___scH9Z Primer_Brand__Button-module__Button--subtle___F7pEE Primer_Brand__Button-module__Button--size-small___zQrEw cta__xkenoh" href="/login?return_to=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil" data-analytics-event="{&quot;action&quot;:&quot;sign_in&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;auth_cta&quot;,&quot;location&quot;:&quot;header&quot;,&quot;label&quot;:&quot;sign_in_link_auth_cta_header&quot;}" data-hydro-click="{&quot;event_type&quot;:&quot;authentication.click&quot;,&quot;payload&quot;:{&quot;location_in_page&quot;:&quot;site header menu&quot;,&quot;repository_id&quot;:null,&quot;auth_type&quot;:&quot;SIGN_UP&quot;,&quot;originating_url&quot;:&quot;https://github.com/abbodi1406/BatUtil&quot;,&quot;user_id&quot;:null}}" data-hydro-click-hmac="906eaddb2803fab76c3d56fd63e92b9ed51ef3d3a67e462e003909004275965a"><span class="Primer_Brand__Button-module__Button__text___ED0bX"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--mona-sans___a8XJD Primer_Brand__Text-module__Text--default___GhPh_ Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ Primer_Brand__Button-module__Button--label___qrkyz Primer_Brand__Button-module__Button--label-subtle___8ndWH"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-person" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M10.561 8.073a6.005 6.005 0 0 1 3.432 5.142.75.75 0 1 1-1.498.07 4.5 4.5 0 0 0-8.99 0 .75.75 0 0 1-1.498-.07 6.004 6.004 0 0 1 3.431-5.142 3.999 3.999 0 1 1 5.123 0ZM10.5 5a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"></path></svg><span class="visually-hidden">Sign in</span></span></span></a></div></div><div class="menu__2EHTkB"><div class="menuWrapper__Vmk5KX"><nav class="Nav__rJ6HZw" aria-label="Global"><ul class="List__Rak7Mk"><li><div class="Container__emC4mW"><button type="button" class="Button__wfsCbG" aria-expanded="false" aria-controls="_R_nd_">Products<svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-triangle-right ButtonIcon__jioMke" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m6.427 4.427 3.396 3.396a.25.25 0 0 1 0 .354l-3.396 3.396A.25.25 0 0 1 6 11.396V4.604a.25.25 0 0 1 .427-.177Z"></path></svg></button><div id="_R_nd_" class="Dropdown__mIjZVL"><div class="Panel__x1katk featuredFirst__wlyFSS"><ul class="Groups__weN4wF"><li class="GroupCell__3rf5gs featured__8zdr8E"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX visually-hidden" id="_R_5knd_">Platform</span><ul class="LinkList__vQ9yLT IconList__WlH-sM" aria-labelledby="_R_5knd_"><li><a href="https://github.com/platform" data-analytics-event="{&quot;action&quot;:&quot;github&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;products&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;github_link_products_navbar&quot;}" class="Link__Q0qcrF Card__w-iBF7"><span class="Thumbnail__vqvSAN" aria-hidden="true"><img src="https://github.githubassets.com/assets/platform-025c223913033b6d.webp" alt="" width="240" height="150" class="LightImage__i9mM_d"/><img src="https://github.githubassets.com/assets/platform-dark-5652b3fee35ced8b.webp" alt="" width="240" height="150" class="DarkImage__B4rswp"/></span><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-stack" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M7.122.392a1.75 1.75 0 0 1 1.756 0l5.003 2.902c.83.481.83 1.68 0 2.162L8.878 8.358a1.75 1.75 0 0 1-1.756 0L2.119 5.456a1.251 1.251 0 0 1 0-2.162ZM8.125 1.69a.248.248 0 0 0-.25 0l-4.63 2.685 4.63 2.685a.248.248 0 0 0 .25 0l4.63-2.685ZM1.601 7.789a.75.75 0 0 1 1.025-.273l5.249 3.044a.248.248 0 0 0 .25 0l5.249-3.044a.75.75 0 0 1 .752 1.298l-5.248 3.044a1.75 1.75 0 0 1-1.756 0L1.874 8.814A.75.75 0 0 1 1.6 7.789Zm0 3.5a.75.75 0 0 1 1.025-.273l5.249 3.044a.248.248 0 0 0 .25 0l5.249-3.044a.75.75 0 0 1 .752 1.298l-5.248 3.044a1.75 1.75 0 0 1-1.756 0l-5.248-3.044a.75.75 0 0 1-.273-1.025Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">GitHub</span></span><span class="Subtitle__DzvloX">Repository hosting, code review, and collaboration</span></span></a></li><li><a href="https://github.com/features/copilot" data-analytics-event="{&quot;action&quot;:&quot;copilot&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;products&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;copilot_link_products_navbar&quot;}" class="Link__Q0qcrF Card__w-iBF7"><span class="Thumbnail__vqvSAN" aria-hidden="true"><img src="https://github.githubassets.com/assets/copilot-200a1ebea10c78ed.webp" alt="" width="240" height="150" class="LightImage__i9mM_d"/><img src="https://github.githubassets.com/assets/copilot-dark-16171b0d3080e70f.webp" alt="" width="240" height="150" class="DarkImage__B4rswp"/></span><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-copilot" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M7.998 15.035c-4.562 0-7.873-2.914-7.998-3.749V9.338c.085-.628.677-1.686 1.588-2.065.013-.07.024-.143.036-.218.029-.183.06-.384.126-.612-.201-.508-.254-1.084-.254-1.656 0-.87.128-1.769.693-2.484.579-.733 1.494-1.124 2.724-1.261 1.206-.134 2.262.034 2.944.765.05.053.096.108.139.165.044-.057.094-.112.143-.165.682-.731 1.738-.899 2.944-.765 1.23.137 2.145.528 2.724 1.261.566.715.693 1.614.693 2.484 0 .572-.053 1.148-.254 1.656.066.228.098.429.126.612.012.076.024.148.037.218.924.385 1.522 1.471 1.591 2.095v1.872c0 .766-3.351 3.795-8.002 3.795Zm0-1.485c2.28 0 4.584-1.11 5.002-1.433V7.862l-.023-.116c-.49.21-1.075.291-1.727.291-1.146 0-2.059-.327-2.71-.991A3.222 3.222 0 0 1 8 6.303a3.24 3.24 0 0 1-.544.743c-.65.664-1.563.991-2.71.991-.652 0-1.236-.081-1.727-.291l-.023.116v4.255c.419.323 2.722 1.433 5.002 1.433ZM6.762 2.83c-.193-.206-.637-.413-1.682-.297-1.019.113-1.479.404-1.713.7-.247.312-.369.789-.369 1.554 0 .793.129 1.171.308 1.371.162.181.519.379 1.442.379.853 0 1.339-.235 1.638-.54.315-.322.527-.827.617-1.553.117-.935-.037-1.395-.241-1.614Zm4.155-.297c-1.044-.116-1.488.091-1.681.297-.204.219-.359.679-.242 1.614.091.726.303 1.231.618 1.553.299.305.784.54 1.638.54.922 0 1.28-.198 1.442-.379.179-.2.308-.578.308-1.371 0-.765-.123-1.242-.37-1.554-.233-.296-.693-.587-1.713-.7Z"></path><path d="M6.25 9.037a.75.75 0 0 1 .75.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 .75-.75Zm4.25.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 1.5 0Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Copilot</span></span><span class="Subtitle__DzvloX">AI coding agent for tasks, projects, and automated work</span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_9knd_">Build &amp; Ship</span><ul class="LinkList__vQ9yLT IconList__WlH-sM" aria-labelledby="_R_9knd_"><li><a href="https://github.com/features/actions" data-analytics-event="{&quot;action&quot;:&quot;actions&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;products&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;actions_link_products_navbar&quot;}" class="Link__Q0qcrF"><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-workflow" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M0 1.75C0 .784.784 0 1.75 0h3.5C6.216 0 7 .784 7 1.75v3.5A1.75 1.75 0 0 1 5.25 7H4v4a1 1 0 0 0 1 1h4v-1.25C9 9.784 9.784 9 10.75 9h3.5c.966 0 1.75.784 1.75 1.75v3.5A1.75 1.75 0 0 1 14.25 16h-3.5A1.75 1.75 0 0 1 9 14.25v-.75H5A2.5 2.5 0 0 1 2.5 11V7h-.75A1.75 1.75 0 0 1 0 5.25Zm1.75-.25a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25Zm9 9a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Actions</span></span><span class="Subtitle__DzvloX">CI/CD and automation</span></span></a></li><li><a href="https://github.com/features/code-quality" data-analytics-event="{&quot;action&quot;:&quot;code_quality&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;products&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;code_quality_link_products_navbar&quot;}" class="Link__Q0qcrF"><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-codescan" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M5.47 5.22a.75.75 0 1 1 1.06 1.06L5.31 7.5l1.22 1.22a.75.75 0 1 1-1.06 1.06L3.72 8.03a.75.75 0 0 1 0-1.06zm3 0a.75.75 0 0 1 1.06 0l1.75 1.75a.75.75 0 0 1 0 1.06L9.53 9.78a.75.75 0 1 1-1.06-1.06L9.69 7.5 8.47 6.28a.75.75 0 0 1 0-1.06"></path><path fill-rule="evenodd" d="M7.5 0a7.5 7.5 0 0 1 5.808 12.246l2.472 2.474a.75.75 0 1 1-1.06 1.06l-2.474-2.472A7.5 7.5 0 1 1 7.5 0m0 1.5a6 6 0 1 0 4.094 10.387.75.75 0 0 1 .293-.293A6 6 0 0 0 7.5 1.5"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Code Quality</span></span><span class="Subtitle__DzvloX">Quality analysis, fixes, and enforcement</span></span></a></li><li><a href="https://github.com/features/codespaces" data-analytics-event="{&quot;action&quot;:&quot;codespaces&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;products&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;codespaces_link_products_navbar&quot;}" class="Link__Q0qcrF"><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-codespaces" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M0 11.25c0-.966.784-1.75 1.75-1.75h12.5c.966 0 1.75.784 1.75 1.75v3A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25Zm2-9.5C2 .784 2.784 0 3.75 0h8.5C13.216 0 14 .784 14 1.75v5a1.75 1.75 0 0 1-1.75 1.75h-8.5A1.75 1.75 0 0 1 2 6.75Zm1.75-.25a.25.25 0 0 0-.25.25v5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5a.25.25 0 0 0-.25-.25Zm-2 9.5a.25.25 0 0 0-.25.25v3c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-3a.25.25 0 0 0-.25-.25Z"></path><path d="M7 12.75a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Zm-4 0a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1-.75-.75Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Codespaces</span></span><span class="Subtitle__DzvloX">Cloud development environments</span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_dknd_">Secure</span><ul class="LinkList__vQ9yLT IconList__WlH-sM" aria-labelledby="_R_dknd_"><li><a href="https://github.com/security/advanced-security/code-security" data-analytics-event="{&quot;action&quot;:&quot;code_security&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;products&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;code_security_link_products_navbar&quot;}" class="Link__Q0qcrF"><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-code-square" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M5.97 5.72a.75.75 0 1 1 1.06 1.06L5.81 8l1.22 1.22a.75.75 0 1 1-1.06 1.06L4.22 8.53a.75.75 0 0 1 0-1.06zm3 0a.75.75 0 0 1 1.06 0l1.75 1.75a.75.75 0 0 1 0 1.06l-1.75 1.75a.75.75 0 1 1-1.06-1.06L10.19 8 8.97 6.78a.75.75 0 0 1 0-1.06"></path><path fill-rule="evenodd" d="M13.25 1c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 15H2.75A1.75 1.75 0 0 1 1 13.25V2.75C1 1.784 1.784 1 2.75 1zM2.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Code Security</span></span><span class="Subtitle__DzvloX">Vulnerability detection and remediation</span></span></a></li><li><a href="https://github.com/security/advanced-security/secret-protection" data-analytics-event="{&quot;action&quot;:&quot;secret_protection&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;products&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;secret_protection_link_products_navbar&quot;}" class="Link__Q0qcrF"><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-shield-lock" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m8.533.133 5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.855a1.697 1.697 0 0 1-1.33 0c-2.447-1.042-4.049-2.357-5.032-3.855C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667l5.25-1.68a1.748 1.748 0 0 1 1.066 0Zm-.61 1.429.001.001-5.25 1.68a.251.251 0 0 0-.174.237V7c0 1.36.275 2.666 1.057 3.859.784 1.194 2.121 2.342 4.366 3.298a.196.196 0 0 0 .154 0c2.245-.957 3.582-2.103 4.366-3.297C13.225 9.666 13.5 8.358 13.5 7V3.48a.25.25 0 0 0-.174-.238l-5.25-1.68a.25.25 0 0 0-.153 0ZM9.5 6.5c0 .536-.286 1.032-.75 1.3v2.45a.75.75 0 0 1-1.5 0V7.8A1.5 1.5 0 1 1 9.5 6.5Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Secret Protection</span></span><span class="Subtitle__DzvloX">Secret scanning and leak prevention</span></span></a></li></ul></div></li></ul><div class="Footer__yLWpl0"><a href="https://github.com/features" data-analytics-event="{&quot;action&quot;:&quot;all_features&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;products&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;all_features_link_products_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">All Features</span><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-chevron-right Arrow__Um9le0" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"></path></svg></span></span></a></div></div></div></div></li><li><div class="Container__emC4mW"><button type="button" class="Button__wfsCbG" aria-expanded="false" aria-controls="_R_17d_">Developers<svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-triangle-right ButtonIcon__jioMke" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m6.427 4.427 3.396 3.396a.25.25 0 0 1 0 .354l-3.396 3.396A.25.25 0 0 1 6 11.396V4.604a.25.25 0 0 1 .427-.177Z"></path></svg></button><div id="_R_17d_" class="Dropdown__mIjZVL"><div class="Panel__x1katk"><ul class="Groups__weN4wF"><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_5l7d_">Learn</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_5l7d_"><li><a href="https://docs.github.com/en" data-analytics-event="{&quot;action&quot;:&quot;documentation&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;documentation_link_developers_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Documentation</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li><li><a href="https://learn.github.com/skills" data-analytics-event="{&quot;action&quot;:&quot;training&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;training_link_developers_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Training</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li><li><a href="https://learn.github.com/credentials" data-analytics-event="{&quot;action&quot;:&quot;certifications&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;certifications_link_developers_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Certifications</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_9l7d_">Build</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_9l7d_"><li><a href="https://github.com/features/ai" data-analytics-event="{&quot;action&quot;:&quot;build_with_copilot&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;build_with_copilot_link_developers_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Build with Copilot</span></span></span></a></li><li><a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview" data-analytics-event="{&quot;action&quot;:&quot;customize_copilot&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;customize_copilot_link_developers_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Customize Copilot</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li><li><a href="https://github.com/marketplace" data-analytics-event="{&quot;action&quot;:&quot;integrations&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;integrations_link_developers_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Integrations</span></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_dl7d_">Explore</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_dl7d_"><li><a href="https://github.com/trending" data-analytics-event="{&quot;action&quot;:&quot;trending_repos&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;trending_repos_link_developers_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Trending repos</span></span></span></a></li><li><a href="https://github.com/open-source/sponsors" data-analytics-event="{&quot;action&quot;:&quot;github_sponsors&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;github_sponsors_link_developers_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">GitHub Sponsors</span></span></span></a></li><li><a href="https://github.com/resources/articles" data-analytics-event="{&quot;action&quot;:&quot;developer_articles&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;developer_articles_link_developers_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Developer articles</span></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs featured__8zdr8E"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX visually-hidden" id="_R_hl7d_">Changelog</span><ul class="LinkList__vQ9yLT IconList__WlH-sM" aria-labelledby="_R_hl7d_"><li><a href="https://github.blog/changelog/" data-analytics-event="{&quot;action&quot;:&quot;changelog&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;developers&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;changelog_link_developers_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF Card__w-iBF7"><span class="Thumbnail__vqvSAN" aria-hidden="true"><img src="https://github.githubassets.com/assets/changelog-f3cfe2d3a6b4818b.webp" alt="" width="240" height="150" class="LightImage__i9mM_d"/><img src="https://github.githubassets.com/assets/changelog-dark-8aa733db00350e61.webp" alt="" width="240" height="150" class="DarkImage__B4rswp"/></span><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-megaphone" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M3.25 9a.75.75 0 0 1 .75.75c0 2.142.456 3.828.733 4.653a.122.122 0 0 0 .05.064.212.212 0 0 0 .117.033h1.31c.085 0 .18-.042.258-.152a.45.45 0 0 0 .075-.366A16.743 16.743 0 0 1 6 9.75a.75.75 0 0 1 1.5 0c0 1.588.25 2.926.494 3.85.293 1.113-.504 2.4-1.783 2.4H4.9c-.686 0-1.35-.41-1.589-1.12A16.4 16.4 0 0 1 2.5 9.75.75.75 0 0 1 3.25 9Z"></path><path d="M0 6a4 4 0 0 1 4-4h2.75a.75.75 0 0 1 .75.75v6.5a.75.75 0 0 1-.75.75H4a4 4 0 0 1-4-4Zm4-2.5a2.5 2.5 0 1 0 0 5h2v-5Z"></path><path d="M15.59.082A.75.75 0 0 1 16 .75v10.5a.75.75 0 0 1-1.189.608l-.002-.001h.001l-.014-.01a5.775 5.775 0 0 0-.422-.25 10.63 10.63 0 0 0-1.469-.64C11.576 10.484 9.536 10 6.75 10a.75.75 0 0 1 0-1.5c2.964 0 5.174.516 6.658 1.043.423.151.787.302 1.092.443V2.014c-.305.14-.669.292-1.092.443C11.924 2.984 9.713 3.5 6.75 3.5a.75.75 0 0 1 0-1.5c2.786 0 4.826-.484 6.155-.957.665-.236 1.154-.47 1.47-.64.144-.077.284-.161.421-.25l.014-.01a.75.75 0 0 1 .78-.061Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Changelog</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span><span class="Subtitle__DzvloX">Your source for the latest features, improvements, and fixes across GitHub products, all in one place.</span></span></a></li></ul></div></li></ul></div></div></div></li><li><div class="Container__emC4mW"><button type="button" class="Button__wfsCbG" aria-expanded="false" aria-controls="_R_1nd_">Businesses<svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-triangle-right ButtonIcon__jioMke" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m6.427 4.427 3.396 3.396a.25.25 0 0 1 0 .354l-3.396 3.396A.25.25 0 0 1 6 11.396V4.604a.25.25 0 0 1 .427-.177Z"></path></svg></button><div id="_R_1nd_" class="Dropdown__mIjZVL"><div class="Panel__x1katk"><ul class="Groups__weN4wF"><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_5lnd_">By Stage</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_5lnd_"><li><a href="https://github.com/enterprise" data-analytics-event="{&quot;action&quot;:&quot;enterprises&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;enterprises_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Enterprises</span></span></span></a></li><li><a href="https://github.com/team" data-analytics-event="{&quot;action&quot;:&quot;team&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;team_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Team</span></span></span></a></li><li><a href="https://github.com/enterprise/startups" data-analytics-event="{&quot;action&quot;:&quot;startups&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;startups_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Startups</span></span></span></a></li><li><a href="https://github.com/solutions/industry/nonprofits" data-analytics-event="{&quot;action&quot;:&quot;nonprofits&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;nonprofits_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Nonprofits</span></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_9lnd_">By Industry</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_9lnd_"><li><a href="https://github.com/solutions/industry/healthcare" data-analytics-event="{&quot;action&quot;:&quot;healthcare&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;healthcare_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Healthcare</span></span></span></a></li><li><a href="https://github.com/solutions/industry/financial-services" data-analytics-event="{&quot;action&quot;:&quot;financial_services&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;financial_services_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Financial services</span></span></span></a></li><li><a href="https://github.com/solutions/industry/manufacturing" data-analytics-event="{&quot;action&quot;:&quot;manufacturing&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;manufacturing_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Manufacturing</span></span></span></a></li><li><a href="https://github.com/solutions/industry/government" data-analytics-event="{&quot;action&quot;:&quot;government&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;government_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Government</span></span></span></a></li><li><a href="https://github.com/solutions/industry" data-analytics-event="{&quot;action&quot;:&quot;see_all_industries&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;see_all_industries_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">See all industries</span><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-chevron-right Arrow__Um9le0" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"></path></svg></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_dlnd_">Evaluate GitHub</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_dlnd_"><li><a href="https://github.com/why-github" data-analytics-event="{&quot;action&quot;:&quot;why_github&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;why_github_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Why GitHub</span></span></span></a></li><li><a href="https://github.com/customer-stories" data-analytics-event="{&quot;action&quot;:&quot;customer_stories&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;customer_stories_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Customer Stories</span></span></span></a></li><li><a href="https://github.com/solutions/executive-insights" data-analytics-event="{&quot;action&quot;:&quot;business_insights&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;business_insights_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Business insights</span></span></span></a></li><li><a href="https://github.com/trust-center" data-analytics-event="{&quot;action&quot;:&quot;trust_center&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;trust_center_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Trust Center</span></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs separated__bzFSt-"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_hlnd_">Add-ons</span><ul class="LinkList__vQ9yLT IconList__WlH-sM" aria-labelledby="_R_hlnd_"><li><a href="https://github.com/security/advanced-security" data-analytics-event="{&quot;action&quot;:&quot;github_advanced_security&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;github_advanced_security_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-shield-check" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m8.533.133 5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.855a1.697 1.697 0 0 1-1.33 0c-2.447-1.042-4.049-2.357-5.032-3.855C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667l5.25-1.68a1.748 1.748 0 0 1 1.066 0Zm-.61 1.429.001.001-5.25 1.68a.251.251 0 0 0-.174.237V7c0 1.36.275 2.666 1.057 3.859.784 1.194 2.121 2.342 4.366 3.298a.196.196 0 0 0 .154 0c2.245-.957 3.582-2.103 4.366-3.297C13.225 9.666 13.5 8.358 13.5 7V3.48a.25.25 0 0 0-.174-.238l-5.25-1.68a.25.25 0 0 0-.153 0ZM11.28 6.28l-3.5 3.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l.97.97 2.97-2.97a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">GitHub Advanced Security</span></span><span class="Subtitle__DzvloX">Enterprise-grade code security</span></span></a></li><li><a href="https://github.com/features/copilot/copilot-business" data-analytics-event="{&quot;action&quot;:&quot;copilot_for_business&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;copilot_for_business_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-copilot" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M7.998 15.035c-4.562 0-7.873-2.914-7.998-3.749V9.338c.085-.628.677-1.686 1.588-2.065.013-.07.024-.143.036-.218.029-.183.06-.384.126-.612-.201-.508-.254-1.084-.254-1.656 0-.87.128-1.769.693-2.484.579-.733 1.494-1.124 2.724-1.261 1.206-.134 2.262.034 2.944.765.05.053.096.108.139.165.044-.057.094-.112.143-.165.682-.731 1.738-.899 2.944-.765 1.23.137 2.145.528 2.724 1.261.566.715.693 1.614.693 2.484 0 .572-.053 1.148-.254 1.656.066.228.098.429.126.612.012.076.024.148.037.218.924.385 1.522 1.471 1.591 2.095v1.872c0 .766-3.351 3.795-8.002 3.795Zm0-1.485c2.28 0 4.584-1.11 5.002-1.433V7.862l-.023-.116c-.49.21-1.075.291-1.727.291-1.146 0-2.059-.327-2.71-.991A3.222 3.222 0 0 1 8 6.303a3.24 3.24 0 0 1-.544.743c-.65.664-1.563.991-2.71.991-.652 0-1.236-.081-1.727-.291l-.023.116v4.255c.419.323 2.722 1.433 5.002 1.433ZM6.762 2.83c-.193-.206-.637-.413-1.682-.297-1.019.113-1.479.404-1.713.7-.247.312-.369.789-.369 1.554 0 .793.129 1.171.308 1.371.162.181.519.379 1.442.379.853 0 1.339-.235 1.638-.54.315-.322.527-.827.617-1.553.117-.935-.037-1.395-.241-1.614Zm4.155-.297c-1.044-.116-1.488.091-1.681.297-.204.219-.359.679-.242 1.614.091.726.303 1.231.618 1.553.299.305.784.54 1.638.54.922 0 1.28-.198 1.442-.379.179-.2.308-.578.308-1.371 0-.765-.123-1.242-.37-1.554-.233-.296-.693-.587-1.713-.7Z"></path><path d="M6.25 9.037a.75.75 0 0 1 .75.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 .75-.75Zm4.25.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 1.5 0Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Copilot for business</span></span><span class="Subtitle__DzvloX">Enterprise-grade AI features</span></span></a></li><li><a href="https://github.com/enterprise/premium-support" data-analytics-event="{&quot;action&quot;:&quot;premium_support&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;businesses&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;premium_support_link_businesses_navbar&quot;}" class="Link__Q0qcrF"><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-comment-discussion" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1h8.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 10.25 10H7.061l-2.574 2.573A1.458 1.458 0 0 1 2 11.543V10h-.25A1.75 1.75 0 0 1 0 8.25v-5.5C0 1.784.784 1 1.75 1ZM1.5 2.75v5.5c0 .138.112.25.25.25h1a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h3.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25h-8.5a.25.25 0 0 0-.25.25Zm13 2a.25.25 0 0 0-.25-.25h-.5a.75.75 0 0 1 0-1.5h.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 14.25 12H14v1.543a1.458 1.458 0 0 1-2.487 1.03L9.22 12.28a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l2.22 2.22v-2.19a.75.75 0 0 1 .75-.75h1a.25.25 0 0 0 .25-.25Z"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Premium Support</span></span><span class="Subtitle__DzvloX">Enterprise-grade 24/7 support</span></span></a></li></ul></div></li></ul></div></div></div></li><li><div class="Container__emC4mW"><button type="button" class="Button__wfsCbG" aria-expanded="false" aria-controls="_R_27d_">Resources<svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-triangle-right ButtonIcon__jioMke" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m6.427 4.427 3.396 3.396a.25.25 0 0 1 0 .354l-3.396 3.396A.25.25 0 0 1 6 11.396V4.604a.25.25 0 0 1 .427-.177Z"></path></svg></button><div id="_R_27d_" class="Dropdown__mIjZVL"><div class="Panel__x1katk"><ul class="Groups__weN4wF"><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_5m7d_">Learn &amp; Connect</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_5m7d_"><li><a href="https://docs.github.com/en" data-analytics-event="{&quot;action&quot;:&quot;documentation&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;documentation_link_resources_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Documentation</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li><li><a href="https://github.com/resources" data-analytics-event="{&quot;action&quot;:&quot;resource_center&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;resource_center_link_resources_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Resource center</span></span></span></a></li><li><a href="https://github.blog/" data-analytics-event="{&quot;action&quot;:&quot;blog&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;blog_link_resources_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Blog</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li><li><a href="https://github.com/resources/events" data-analytics-event="{&quot;action&quot;:&quot;events__webinars&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;events__webinars_link_resources_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Events &amp; webinars</span></span></span></a></li><li><a href="https://github.com/orgs/community/discussions" data-analytics-event="{&quot;action&quot;:&quot;community_forum&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;community_forum_link_resources_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Community Forum</span></span></span></a></li><li><a href="https://github.com/customer-stories" data-analytics-event="{&quot;action&quot;:&quot;customer_stories&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;customer_stories_link_resources_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Customer Stories</span></span></span></a></li><li><a href="https://github.com/marketplace" data-analytics-event="{&quot;action&quot;:&quot;integrations&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;integrations_link_resources_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Integrations</span></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_9m7d_">Support</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_9m7d_"><li><a href="https://help.github.com/" data-analytics-event="{&quot;action&quot;:&quot;customer_support&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;customer_support_link_resources_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Customer support</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li><li><a href="https://learn.github.com/skills" data-analytics-event="{&quot;action&quot;:&quot;training&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;training_link_resources_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Training</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li><li><a href="https://www.githubstatus.com/" data-analytics-event="{&quot;action&quot;:&quot;github_status&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;github_status_link_resources_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">GitHub Status</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX" id="_R_dm7d_">Company</span><ul class="LinkList__vQ9yLT" aria-labelledby="_R_dm7d_"><li><a href="https://github.com/about" data-analytics-event="{&quot;action&quot;:&quot;about&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;about_link_resources_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">About</span></span></span></a></li><li><a href="https://github.com/partners" data-analytics-event="{&quot;action&quot;:&quot;partners&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;partners_link_resources_navbar&quot;}" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Partners</span></span></span></a></li><li><a href="https://github.blog/changelog/" data-analytics-event="{&quot;action&quot;:&quot;changelog&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;changelog_link_resources_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF"><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">Changelog</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span></span></a></li></ul></div></li><li class="GroupCell__3rf5gs featured__8zdr8E"><div class="Group__brYvQ7"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--monospace___QXHDQ Primer_Brand__Text-module__Text--muted___rE6mh Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ GroupTitle__PxvdbX visually-hidden" id="_R_hm7d_">GitHub Universe</span><ul class="LinkList__vQ9yLT IconList__WlH-sM" aria-labelledby="_R_hm7d_"><li><a href="https://githubuniverse.com/" data-analytics-event="{&quot;action&quot;:&quot;github_universe&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;resources&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;github_universe_link_resources_navbar&quot;}" target="_blank" rel="noreferrer" class="Link__Q0qcrF Card__w-iBF7"><span class="Thumbnail__vqvSAN" aria-hidden="true"><img src="https://github.githubassets.com/assets/universe-9af583553ea01049.webp" alt="" width="240" height="150" class="LightImage__i9mM_d"/><img src="https://github.githubassets.com/assets/universe-9af583553ea01049.webp" alt="" width="240" height="150" class="DarkImage__B4rswp"/></span><span class="Icon__xpGsPX"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-mark-github" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"></path></svg></span><span class="Copy__CMyHbK"><span class="LinkTitle__B7iBkM"><span class="LinkText__Lw-n5M">GitHub Universe</span><svg data-component="Octicon" focusable="false" aria-label="(opens in a new tab)" class="octicon octicon-arrow-up-right" role="img" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M4.53 4.75A.75.75 0 0 1 5.28 4h6.01a.75.75 0 0 1 .75.75v6.01a.75.75 0 0 1-1.5 0v-4.2l-5.26 5.261a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L9.48 5.5h-4.2a.75.75 0 0 1-.75-.75Z"></path></svg></span><span class="Subtitle__DzvloX">The event for developers, by developers — talks, workshops, and what’s next for GitHub.</span></span></a></li></ul></div></li></ul></div></div></div></li><li><a href="https://github.com/pricing" data-analytics-event="{&quot;action&quot;:&quot;pricing&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;pricing&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;pricing_link_pricing_navbar&quot;}" class="NavLink__zcO0BA">Pricing</a></li></ul></nav><div class="ctaContainer__XiXTge"><div class="searchSlot__PLyIP2"><button class="Primer_Brand__Button-module__Button___scH9Z Primer_Brand__Button-module__Button--subtle___F7pEE Primer_Brand__Button-module__Button--size-small___zQrEw trigger__A07fH5" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Search or jump to, type / to search" data-analytics-event="{&quot;action&quot;:&quot;searchbar&quot;,&quot;tag&quot;:&quot;input&quot;,&quot;context&quot;:&quot;global&quot;,&quot;location&quot;:&quot;navbar&quot;,&quot;label&quot;:&quot;searchbar_input_global_navbar&quot;}"><span class="Primer_Brand__Button-module__Button__text___ED0bX"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--mona-sans___a8XJD Primer_Brand__Text-module__Text--default___GhPh_ Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ Primer_Brand__Button-module__Button--label___qrkyz Primer_Brand__Button-module__Button--label-subtle___8ndWH"><span class="content__-QV4lC"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-search icon__dKfd-T" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path></svg><span class="label__Axw9pp">Search</span><kbd class="kbd__-xAXYz" aria-hidden="true">/</kbd></span></span></span></button><div class="d-none"></div></div><div class="AuthActions__J52IGi"><div class="signInWrap___-hg2x"><a class="Primer_Brand__Button-module__Button___scH9Z Primer_Brand__Button-module__Button--subtle___F7pEE Primer_Brand__Button-module__Button--size-small___zQrEw cta__xkenoh desktopActionGap__qkQEsb hiddenBelowLg__f0ML96" href="/login?return_to=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil" data-analytics-event="{&quot;action&quot;:&quot;sign_in&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;auth_cta&quot;,&quot;location&quot;:&quot;header&quot;,&quot;label&quot;:&quot;sign_in_link_auth_cta_header&quot;}" data-hydro-click="{&quot;event_type&quot;:&quot;authentication.click&quot;,&quot;payload&quot;:{&quot;location_in_page&quot;:&quot;site header menu&quot;,&quot;repository_id&quot;:null,&quot;auth_type&quot;:&quot;SIGN_UP&quot;,&quot;originating_url&quot;:&quot;https://github.com/abbodi1406/BatUtil&quot;,&quot;user_id&quot;:null}}" data-hydro-click-hmac="906eaddb2803fab76c3d56fd63e92b9ed51ef3d3a67e462e003909004275965a"><span class="Primer_Brand__Button-module__Button__text___ED0bX"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--mona-sans___a8XJD Primer_Brand__Text-module__Text--default___GhPh_ Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ Primer_Brand__Button-module__Button--label___qrkyz Primer_Brand__Button-module__Button--label-subtle___8ndWH">Sign in</span></span></a></div><a class="Primer_Brand__Button-module__Button___scH9Z Primer_Brand__Button-module__Button--primary___MSbnU Primer_Brand__Button-module__Button--size-small___zQrEw cta__xkenoh" href="/signup?ref_cta=Sign+up&amp;ref_loc=header+logged+out&amp;ref_page=%2F%3Cuser-name%3E%2F%3Crepo-name%3E&amp;source=header-repo&amp;source_repo=abbodi1406%2FBatUtil" data-analytics-event="{&quot;action&quot;:&quot;sign_up&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;context&quot;:&quot;auth_cta&quot;,&quot;location&quot;:&quot;header&quot;,&quot;label&quot;:&quot;sign_up_link_auth_cta_header&quot;}" data-hydro-click="{&quot;event_type&quot;:&quot;authentication.click&quot;,&quot;payload&quot;:{&quot;location_in_page&quot;:&quot;site header menu&quot;,&quot;repository_id&quot;:null,&quot;auth_type&quot;:&quot;SIGN_UP&quot;,&quot;originating_url&quot;:&quot;https://github.com/abbodi1406/BatUtil&quot;,&quot;user_id&quot;:null}}" data-hydro-click-hmac="906eaddb2803fab76c3d56fd63e92b9ed51ef3d3a67e462e003909004275965a"><span class="Primer_Brand__Button-module__Button__text___ED0bX"><span class="Primer_Brand__Text-module__Text___XeGJJ Primer_Brand__Text-module__Text-font--mona-sans___a8XJD Primer_Brand__Text-module__Text--default___GhPh_ Primer_Brand__Text-module__Text--100___B2ueX Primer_Brand__Text-module__Text--weight-medium___qJKf_ Primer_Brand__Button-module__Button--label___qrkyz Primer_Brand__Button-module__Button--label-primary___QX1u5">Sign up</span></span></a><button class="Primer_Brand__Button-module__Button___scH9Z Primer_Brand__Button-module__Button--subtle___F7pEE Primer_Brand__Button-module__Button--size-small___zQrEw trigger__VWDtQ2" type="button" aria-haspopup="dialog" aria-labelledby="_R_fbd_"><span class="Primer_Brand__Button-module__Button__leading-visual___jjtTe" data-testid="Button-leading-visual"><svg data-component="Octicon" focusable="false" aria-hidden="true" class="octicon octicon-sliders Primer_Brand__Button-module__Button__icon-visual____qybb" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M15 2.75a.75.75 0 0 1-.75.75h-4a.75.75 0 0 1 0-1.5h4a.75.75 0 0 1 .75.75Zm-8.5.75v1.25a.75.75 0 0 0 1.5 0v-4a.75.75 0 0 0-1.5 0V2H1.75a.75.75 0 0 0 0 1.5H6.5Zm1.25 5.25a.75.75 0 0 0 0-1.5h-6a.75.75 0 0 0 0 1.5h6ZM15 8a.75.75 0 0 1-.75.75H11.5V10a.75.75 0 1 1-1.5 0V6a.75.75 0 0 1 1.5 0v1.25h2.75A.75.75 0 0 1 15 8Zm-9 5.25v-2a.75.75 0 0 0-1.5 0v1.25H1.75a.75.75 0 0 0 0 1.5H4.5v1.25a.75.75 0 0 0 1.5 0v-2Zm9 0a.75.75 0 0 1-.75.75h-6a.75.75 0 0 1 0-1.5h6a.75.75 0 0 1 .75.75Z"></path></svg></span></button><div class="Primer_Brand__Tooltip-module__Tooltip___0Eipx" data-direction="s" aria-hidden="true" id="_R_fbd_">Appearance settings</div></div></div></div></div></div><div class="bottomBorder__38-D2c" aria-hidden="true"></div></header></div></div>
+</react-partial>
+
+
+
+
+      
+        <div hidden="hidden" data-view-component="true" class="js-stale-session-flash stale-session-flash flash flash-warn flash-full">
+  
+          <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-alert">
+    <path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path>
+</svg>
+          <span class="js-stale-session-flash-signed-in" hidden>You signed in with another tab or window. <a class="Link--inTextBlock" href="">Reload</a> to refresh your session.</span>
+          <span class="js-stale-session-flash-signed-out" hidden>You signed out in another tab or window. <a class="Link--inTextBlock" href="">Reload</a> to refresh your session.</span>
+          <span class="js-stale-session-flash-switched" hidden>You switched accounts on another tab or window. <a class="Link--inTextBlock" href="">Reload</a> to refresh your session.</span>
+
+    <button id="icon-button-6368da54-4551-43c2-989d-9c17d2949f32" aria-labelledby="tooltip-0e11eff2-4d24-41cc-83ba-9bce43617f48" type="button" data-view-component="true" class="Button Button--iconOnly Button--invisible Button--medium flash-close js-flash-close">  <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-x Button-visual">
+    <path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"></path>
+</svg>
+</button><tool-tip id="tooltip-0e11eff2-4d24-41cc-83ba-9bce43617f48" for="icon-button-6368da54-4551-43c2-989d-9c17d2949f32" popover="manual" data-direction="s" data-type="label" data-view-component="true" class="sr-only position-absolute">Dismiss alert</tool-tip>
+
+
+  
+</div>
+    </div>
+
+  <div id="start-of-content" class="show-on-focus"></div>
+
+
+
+
+
+
+
+
+    <div id="js-flash-container" class="flash-container" data-turbo-replace>
+
+
+
+
+
+  <template class="js-flash-template">
+    
+<div class="flash flash-full   {{ className }}">
+  <div >
+    <button autofocus class="flash-close js-flash-close" type="button" aria-label="Dismiss this message">
+      <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-x">
+    <path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"></path>
+</svg>
+    </button>
+    <div aria-atomic="true" role="alert" class="js-flash-alert">
+      
+      <div>{{ message }}</div>
+
+    </div>
+  </div>
+</div>
+  </template>
+</div>
+
+
+    
+
+
+
+
+
+
+  <div
+    class="application-main "
+    
+    data-commit-hovercards-enabled
+    data-discussion-hovercards-enabled
+    data-issue-and-pr-hovercards-enabled
+    data-project-hovercards-enabled
+  >
+        <div itemscope itemtype="http://schema.org/SoftwareSourceCode" class="">
+    <main id="js-repo-pjax-container" >
+      
+      
+
+
+
+
+
+
+
+
+    <link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/87724-f64976b61a33cec1.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/73486-40dc84393340a7ce.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/33198-e403e67e7d59d8e8.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/45985-e17fb47362d17378.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/chunk-5461-d7b50d750d000c93.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/chunk-58705-b10fab7dec66240c.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/6631-ff748e6d0dfa1f42.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/chunk-79497-93a2bfec89629785.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/chunk-50238-2a1f2e0090ec3818.js" fetchpriority="low" />
+<link crossorigin="anonymous" rel="modulepreload" href="https://github.githubassets.com/assets/chunk-lazy-react-partial-global-nav-bar-6a045d3084135ee0.js" fetchpriority="low" />
+<link crossorigin="anonymous" media="all" rel="stylesheet" href="https://github.githubassets.com/assets/81758.dec32d5bcc6c6a09.module.css" />
+
+<react-partial
+  partial-name="global-nav-bar"
+  data-ssr="true"
+  data-attempted-ssr="true"
+  data-react-profiling="false"
+>
+  
+  <script type="application/json" data-target="react-partial.embeddedData">{"props":{"contextRegion":{"crumbs":[{"crumb_type":"user","label":"abbodi1406","is_root":false,"href":"/abbodi1406"},{"crumb_type":"repository","label":"BatUtil","is_root":false,"href":"/abbodi1406/BatUtil"}],"localNavigation":[{"id":"code","icon":"code","label":"Code","href":"/abbodi1406/BatUtil","selectedLinks":["repo_source","repo_downloads","repo_commits","repo_releases","repo_tags","repo_branches","repo_packages","repo_deployments","repo_attestations"],"popoverTarget":false,"commandId":"repositories:go-to-code","reactNav":{"appTarget":"code-view","anchor":"code-view-repo-link"},"turboNav":{"frame":"repo-content-turbo-frame"}},{"id":"issues","icon":"issue-opened","label":"Issues","href":"/abbodi1406/BatUtil/issues","selectedLinks":["repo_issues","repo_labels","repo_milestones"],"count":5,"popoverTarget":false,"commandId":"repositories:go-to-issues","reactNav":{"appTarget":"repo","anchor":null},"turboNav":{"frame":"repo-content-turbo-frame"}},{"id":"pull-requests","icon":"git-pull-request","label":"Pull requests","href":"/abbodi1406/BatUtil/pulls","selectedLinks":["repo_pulls","checks"],"count":0,"popoverTarget":false,"commandId":"repositories:go-to-pull-requests","reactNav":{"appTarget":null,"anchor":null},"turboNav":{"frame":"repo-content-turbo-frame"}},{"id":"actions","icon":"play","label":"Actions","href":"/abbodi1406/BatUtil/actions","selectedLinks":["repo_actions"],"popoverTarget":false,"commandId":"repositories:go-to-actions","reactNav":{"appTarget":"repo","anchor":null},"turboNav":{"frame":"repo-content-turbo-frame"}},{"id":"projects","icon":"table","label":"Projects","href":"/abbodi1406/BatUtil/projects","selectedLinks":["repo_projects","new_repo_project","repo_project"],"popoverTarget":false,"commandId":"repositories:go-to-projects","reactNav":{"appTarget":"repo","anchor":null},"turboNav":{"frame":"repo-content-turbo-frame"}},{"id":"security-and-quality","icon":"shield","label":"Security and quality","href":"/abbodi1406/BatUtil/security","selectedLinks":["security","overview","alerts","policy","token_scanning","code_scanning"],"count":0,"popoverTarget":false,"commandId":"repositories:go-to-security","reactNav":{"appTarget":null,"anchor":null},"turboNav":{"frame":"repo-content-turbo-frame"}},{"id":"insights","icon":"graph","label":"Insights","href":"/abbodi1406/BatUtil/pulse","selectedLinks":["repo_graphs","repo_contributors","dependency_graph","dependabot_updates","pulse","people","community"],"popoverTarget":false,"commandId":"repositories:go-to-insights","reactNav":{"appTarget":null,"anchor":null},"turboNav":{"frame":"repo-content-turbo-frame"}}],"localNavigationUpdateChannel":null,"selectedLink":null,"currentPath":"/abbodi1406/BatUtil"},"owner":null,"headerLogo":{"href":"/","aria-label":"Homepage "},"notifications":{"indicatorMode":"disabled","websocketChannel":null,"fetchIndicatorSrc":"/notifications/indicator","fetchIndicatorEnabled":false},"issues":{"href":"/issues"},"pulls":{"href":"/pulls"},"contributedRepos":{"href":"/repos"},"copilot":{"show":false,"showAgentsButton":false,"showRelaunchAnnouncement":false,"licenseGrantNudge":null,"copilotChatUrl":null,"copilotApiUrl":"https://api.githubcopilot.com"},"search":{"show":true,"showCommandPalette":false,"isSearchPage":false,"isJumpToSearch":false,"searchContext":{"scope":"repo:abbodi1406/BatUtil","current_repo_name":"BatUtil","current_repo_nwo":"abbodi1406/BatUtil","user_id":"abbodi1406"}},"commandPalette":null,"enterpriseBar":{"show":false},"globalTransactionalMessage":[],"ipmNudgeDelivery":null,"payloadsUrl":"/_global-navigation/payloads.json?can_toggle_site_admin_and_employee_status=0\u0026is_admin_mode_on=0\u0026is_ui_opted_out=0\u0026show_ui_opt_out=0\u0026v=9","contextRegionUrl":null}}</script>
+  <div data-target="react-partial.reactRoot"><header aria-label="Global navigation menu" data-telemetry-action="global.header.region" data-component="Stack" class="GlobalNav appHeader__6OmbvL prc-Stack-Stack-UQ9k6" data-gap="none" data-direction="vertical" data-align="stretch" data-wrap="nowrap" data-justify="start" data-padding="none"><div data-component="Stack" class="prc-Stack-Stack-UQ9k6" data-direction="horizontal" data-align="center" data-wrap="nowrap" data-justify="center" data-padding="none"><div data-testid="top-nav-center" data-component="Stack" class="center__f1ujjY withLocalNavigation__FzpnU6 loggedOut__--dPuC prc-Stack-Stack-UQ9k6" data-gap="condensed" data-direction="horizontal" data-align="stretch" data-wrap="nowrap" data-justify="start" data-padding="normal"><nav class="contextRegion__Wb1-GR prc-Breadcrumbs-BreadcrumbsBase-3Gb-B" aria-label="Breadcrumbs" data-overflow="menu" data-variant="normal" data-component="Breadcrumbs"><ol class="prc-Breadcrumbs-BreadcrumbsList-BKjpe"><li class="prc-Breadcrumbs-ItemWrapper-k0NLn" data-index="0"><a class="contextCrumb__Q8nET8 prc-Breadcrumbs-Item-jcraJ" data-component="Breadcrumbs.Item" href="/abbodi1406" data-discover="true"><span class="">abbodi1406</span></a></li><li class="prc-Breadcrumbs-ItemWrapper-k0NLn" data-index="1"><a class="contextCrumb__Q8nET8 prc-Breadcrumbs-Item-jcraJ" data-component="Breadcrumbs.Item" href="/abbodi1406/BatUtil" data-discover="true"><span class="contextCrumbLast__l2P28s">BatUtil</span></a></li></ol></nav></div><div data-testid="top-nav-right" data-component="Stack" class="right__5m36ST withLocalNavigation__FzpnU6 rightWithResponsiveCreateButton__JePGAt prc-Stack-Stack-UQ9k6" data-gap="condensed" data-direction="horizontal" data-align="center" data-wrap="nowrap" data-justify="start" data-padding="normal"></div></div><h2 class="prc-src-InternalVisuallyHidden-2YaI6">Repository navigation</h2><nav class="prc-components-UnderlineWrapper-eT-Yj prc-UnderlineNav-UnderlineWrapper-GWONT LocalNavigation__QHRW7C" aria-label="Repository" data-variant="inset" data-overflow-mode="wrap" data-hide-icons-breakpoint="medium"><ul class="prc-UnderlineNav-ItemsList-oj8gN prc-components-UnderlineItemList-xKlKC" role="list"><li role="presentation" aria-hidden="true" class="prc-UnderlineNav-WrapSpacer--aLgz"></li><li class="prc-UnderlineNav-UnderlineNavItem-syRjR"><a aria-current="page" data-tab-item="code" data-react-nav="code-view" data-react-nav-anchor="code-view-repo-link" data-turbo-frame="repo-content-turbo-frame" class="prc-components-UnderlineItem-7fP-n" href="/abbodi1406/BatUtil" data-discover="true"><span data-component="icon"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-code" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z"></path></svg></span><span data-component="text" data-content="Code">Code</span></a></li><li class="prc-UnderlineNav-UnderlineNavItem-syRjR"><a data-tab-item="issues" data-react-nav="repo" data-turbo-frame="repo-content-turbo-frame" class="prc-components-UnderlineItem-7fP-n" href="/abbodi1406/BatUtil/issues" data-discover="true"><span data-component="icon"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-issue-opened" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"></path><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"></path></svg></span><span data-component="text" data-content="Issues">Issues</span><span data-component="counter"><span aria-hidden="true" data-variant="secondary" data-component="CounterLabel" class="prc-CounterLabel-CounterLabel-X-kRU">5</span><span class="prc-VisuallyHidden-VisuallyHidden-Q0qSB"> (<!-- -->5<!-- -->)</span></span></a></li><li class="prc-UnderlineNav-UnderlineNavItem-syRjR"><a data-tab-item="pull-requests" data-turbo-frame="repo-content-turbo-frame" class="prc-components-UnderlineItem-7fP-n" href="/abbodi1406/BatUtil/pulls" data-discover="true"><span data-component="icon"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-git-pull-request" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"></path></svg></span><span data-component="text" data-content="Pull requests">Pull requests</span></a></li><li class="prc-UnderlineNav-UnderlineNavItem-syRjR"><a data-tab-item="actions" data-react-nav="repo" data-turbo-frame="repo-content-turbo-frame" class="prc-components-UnderlineItem-7fP-n" href="/abbodi1406/BatUtil/actions" data-discover="true"><span data-component="icon"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-play" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"></path></svg></span><span data-component="text" data-content="Actions">Actions</span></a></li><li class="prc-UnderlineNav-UnderlineNavItem-syRjR"><a data-tab-item="projects" data-react-nav="repo" data-turbo-frame="repo-content-turbo-frame" class="prc-components-UnderlineItem-7fP-n" href="/abbodi1406/BatUtil/projects" data-discover="true"><span data-component="icon"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-table" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v12.5A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25ZM6.5 6.5v8h7.75a.25.25 0 0 0 .25-.25V6.5Zm8-1.5V1.75a.25.25 0 0 0-.25-.25H6.5V5Zm-13 1.5v7.75c0 .138.112.25.25.25H5v-8ZM5 5V1.5H1.75a.25.25 0 0 0-.25.25V5Z"></path></svg></span><span data-component="text" data-content="Projects">Projects</span></a></li><li class="prc-UnderlineNav-UnderlineNavItem-syRjR"><a data-tab-item="security-and-quality" data-turbo-frame="repo-content-turbo-frame" class="prc-components-UnderlineItem-7fP-n" href="/abbodi1406/BatUtil/security" data-discover="true"><span data-component="icon"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-shield" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M7.467.133a1.748 1.748 0 0 1 1.066 0l5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.855a1.697 1.697 0 0 1-1.33 0c-2.447-1.042-4.049-2.357-5.032-3.855C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667Zm.61 1.429a.25.25 0 0 0-.153 0l-5.25 1.68a.25.25 0 0 0-.174.238V7c0 1.358.275 2.666 1.057 3.86.784 1.194 2.121 2.34 4.366 3.297a.196.196 0 0 0 .154 0c2.245-.956 3.582-2.104 4.366-3.298C13.225 9.666 13.5 8.36 13.5 7V3.48a.251.251 0 0 0-.174-.237l-5.25-1.68ZM8.75 4.75v3a.75.75 0 0 1-1.5 0v-3a.75.75 0 0 1 1.5 0ZM9 10.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg></span><span data-component="text" data-content="Security and quality">Security and quality</span></a></li><li class="prc-UnderlineNav-UnderlineNavItem-syRjR"><a data-tab-item="insights" data-turbo-frame="repo-content-turbo-frame" class="prc-components-UnderlineItem-7fP-n" href="/abbodi1406/BatUtil/pulse" data-discover="true"><span data-component="icon"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-graph" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.5 1.75V13.5h13.75a.75.75 0 0 1 0 1.5H.75a.75.75 0 0 1-.75-.75V1.75a.75.75 0 0 1 1.5 0Zm14.28 2.53-5.25 5.25a.75.75 0 0 1-1.06 0L7 7.06 4.28 9.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.25-3.25a.75.75 0 0 1 1.06 0L10 7.94l4.72-4.72a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"></path></svg></span><span data-component="text" data-content="Insights">Insights</span></a></li></ul><div class="prc-UnderlineNav-MoreButtonContainer-Dnrq6"><div class="prc-UnderlineNav-MoreButtonDivider-dN0a-"></div><button data-component="overflow-menu-button" type="button" aria-haspopup="true" aria-expanded="false" tabindex="0" class="prc-Button-ButtonBase-9n-Xk prc-UnderlineNav-MoreButton-Y8soj" data-loading="false" data-size="medium" data-variant="invisible" id="_R_2ktp_"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="text" class="prc-Button-Label-FWkx3"><span>More<span class="prc-src-InternalVisuallyHidden-2YaI6"> items</span></span></span></span><span data-component="trailingAction" class="prc-Button-Visual-YNt2F prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-triangle-down" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"></path></svg></span></button></div></nav><div class="d-none"></div></header></div>
+</react-partial>
+
+
+  
+
+
+
+<turbo-frame id="repo-content-turbo-frame" target="_top" data-turbo-action="advance" class="">
+    <div id="repo-content-pjax-container" class="repository-content " >
+    
+
+
+
+    
+      
+    
+
+
+
+
+
+
+
+
+<react-app
+  app-name="code-view"
+  initial-path="/abbodi1406/BatUtil"
+  style="display: block; min-height: calc(100vh - 64px);"
+  data-attempted-ssr="true"
+  data-ssr="true"
+  data-lazy="false"
+  data-alternate="false"
+  data-data-router-enabled="true"
+  data-react-profiling="false"
+>
+  
+  <script type="application/json" data-target="react-app.embeddedData">{"payload":{"codeViewRepoRoute":{"path":"/","refInfo":{"name":"master","listCacheKey":"v0:1542260841.0","canEdit":false,"refType":"branch","currentOid":"9421f53a75b432b25fd96fde422fd70886b476c4"},"tree":{"items":[{"name":"ActionListUUP","path":"ActionListUUP","contentType":"directory"},{"name":"DirectX_Redist","path":"DirectX_Redist","contentType":"directory"},{"name":"ESD2CAB-CAB2ESD","path":"ESD2CAB-CAB2ESD","contentType":"directory"},{"name":"ESD2WIM-WIM2ESD","path":"ESD2WIM-WIM2ESD","contentType":"directory"},{"name":"EdgeChromiumInstaller","path":"EdgeChromiumInstaller","contentType":"directory"},{"name":"Office2007UpdtDowloader","path":"Office2007UpdtDowloader","contentType":"directory"},{"name":"OfficeC2R-R2V","path":"OfficeC2R-R2V","contentType":"directory"},{"name":"OfficeC2R_Extender","path":"OfficeC2R_Extender","contentType":"directory"},{"name":"OfficeMSPs","path":"OfficeMSPs","contentType":"directory"},{"name":"OfficeScrubber","path":"OfficeScrubber","contentType":"directory"},{"name":"OfficeUpdates","path":"OfficeUpdates","contentType":"directory"},{"name":"OfficeUpsourcer","path":"OfficeUpsourcer","contentType":"directory"},{"name":"PSFX_MSU","path":"PSFX_MSU","contentType":"directory"},{"name":"PSFX_Repack","path":"PSFX_Repack","contentType":"directory"},{"name":"Tel_W10_Block","path":"Tel_W10_Block","contentType":"directory"},{"name":"W10MUI","path":"W10MUI","contentType":"directory"},{"name":"W10UI","path":"W10UI","contentType":"directory"},{"name":"W7ESUI","path":"W7ESUI","contentType":"directory"},{"name":"W7MUI","path":"W7MUI","contentType":"directory"},{"name":"W8.1MUI","path":"W8.1MUI","contentType":"directory"},{"name":"W81ESUI","path":"W81ESUI","contentType":"directory"},{"name":"WHD-W7UI","path":"WHD-W7UI","contentType":"directory"},{"name":"WHD-W8.1UI","path":"WHD-W8.1UI","contentType":"directory"},{"name":"WMF30_Vista","path":"WMF30_Vista","contentType":"directory"},{"name":"Win81Bing","path":"Win81Bing","contentType":"directory"},{"name":"WinDLS","path":"WinDLS","contentType":"directory"},{"name":"YAOCTRI","path":"YAOCTRI","contentType":"directory"},{"name":"YAOCTRU","path":"YAOCTRU","contentType":"directory"},{"name":"dotNetFx48-W10_1507_1511","path":"dotNetFx48-W10_1507_1511","contentType":"directory"},{"name":"dotNetFx48-W8","path":"dotNetFx48-W8","contentType":"directory"},{"name":"esd-decrypter-wimlib","path":"esd-decrypter-wimlib","contentType":"directory"},{"name":"uup-converter-wimlib","path":"uup-converter-wimlib","contentType":"directory"},{"name":".gitattributes","path":".gitattributes","contentType":"file"},{"name":"README.md","path":"README.md","contentType":"file"}],"totalCount":34,"templateDirectorySuggestionUrl":null,"readme":null,"showBranchInfobar":false},"userNameDisplayConfiguration":null,"treeExpanded":false,"symbolsExpanded":false,"copilotSWEAgentEnabled":false,"copilotAccessAllowed":false,"isOverview":true,"overview":{"banners":{"shouldRecommendReadme":false,"isPersonalRepo":false,"showUseActionBanner":false,"actionSlug":null,"actionId":null,"showProtectBranchBanner":false,"requiredCustomPropertyValuesMissingCount":0,"transactionalMessageBanner":null,"publishBannersInfo":{"dismissActionNoticePath":"/settings/dismiss-notice/publish_action_from_repo","releasePath":"/abbodi1406/BatUtil/releases/new?marketplace=true","showPublishActionBanner":false},"interactionLimitBanner":null,"showInvitationBanner":false,"inviterName":null,"actionsMigrationBannerInfo":{"releaseTags":[],"showImmutableActionsMigrationBanner":false,"initialMigrationStatus":null},"copilotSurveyBanner":null,"showSpammyBanner":false,"blockedContributorsBanner":null,"codespacesSurveyBanner":null},"codeButton":{"contactPath":"/contact","isEnterprise":false,"local":{"protocolInfo":{"httpAvailable":true,"sshAvailable":null,"httpUrl":"https://github.com/abbodi1406/BatUtil.git","showCloneWarning":null,"sshUrl":null,"sshCertificatesRequired":null,"sshCertificatesAvailable":null,"ghCliUrl":"gh repo clone abbodi1406/BatUtil","defaultProtocol":"http","newSshKeyUrl":"/settings/ssh/new","setProtocolPath":"/users/set_protocol?protocol_type=clone"},"platformInfo":{"cloneUrl":"https://desktop.github.com","showVisualStudioCloneButton":false,"visualStudioCloneUrl":"https://windows.github.com","showXcodeCloneButton":false,"xcodeCloneUrl":"xcode://clone?repo=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil","zipballUrl":"/abbodi1406/BatUtil/archive/refs/heads/master.zip"}},"newCodespacePath":"/codespaces/new?hide_repo_select=true\u0026repo=157658064"},"popovers":{"rename":null,"renamedParentRepo":null},"commitCount":"210","overviewFiles":[{"displayName":"README.md","repoName":"BatUtil","refName":"master","path":"README.md","preferredFileType":"readme","tabName":"README","richText":"\u003carticle class=\"markdown-body entry-content container-lg\" itemprop=\"text\"\u003e\u003cdiv class=\"markdown-heading\" dir=\"auto\"\u003e\u003ch1 tabindex=\"-1\" class=\"heading-element\" dir=\"auto\"\u003eBatUtil\u003c/h1\u003e\u003ca id=\"user-content-batutil\" class=\"anchor\" aria-label=\"Permalink: BatUtil\" href=\"#batutil\"\u003e\u003csvg data-component=\"Octicon\" class=\"octicon octicon-link\" viewBox=\"0 0 16 16\" version=\"1.1\" width=\"16\" height=\"16\" aria-hidden=\"true\"\u003e\u003cpath d=\"m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z\"\u003e\u003c/path\u003e\u003c/svg\u003e\u003c/a\u003e\u003c/div\u003e\n\u003cul dir=\"auto\"\u003e\n\u003cli\u003e\n\u003cp dir=\"auto\"\u003eCollection of mostly batch scripts utilities for Microsoft Windows and Office.\u003c/p\u003e\n\u003c/li\u003e\n\u003cli\u003e\n\u003cp dir=\"auto\"\u003eReleases download mirrors:\u003c/p\u003e\n\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp dir=\"auto\"\u003e\u003ca href=\"https://github.com/abbodi1406/WHD/tree/master/scripts\"\u003eGitHub\u003c/a\u003e\u003cbr\u003e\n\u003ca href=\"https://app.box.com/s/t9yieu0odqy43wdc64ol9il82ufifigq\" rel=\"nofollow\"\u003eBox\u003c/a\u003e\u003cbr\u003e\n\u003ca href=\"https://mega.nz/folder/Twd2RKBA#gqbgugoOwxR59IiAkI0JGg/folder\" rel=\"nofollow\"\u003eMEGA\u003c/a\u003e\u003cbr\u003e\n\u003ca href=\"https://drive.google.com/drive/folders/1JrkT1_-W07IvOlfh-cgO1onX_La0B-VU\" rel=\"nofollow\"\u003eGDrive\u003c/a\u003e\u003cbr\u003e\n\u003ca href=\"https://download.ru/folders/541nMhgT\" rel=\"nofollow\"\u003eDownload.ru\u003c/a\u003e\u003c/p\u003e\n\u003cmarkdown-accessiblity-table\u003e\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eProject\u003c/th\u003e\n\u003cth\u003eDescription\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eW10UI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eWindows NT 10.0 Updates Installer. Install/integrate Windows NT 10.0 Updates\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eWHD-W8.1UI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eWindows 8.1 Updates Installer. Install/integrate Windows 8.1 Updates for WHDownloader repository\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eWHD-W7UI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eWindows 7 Updates Installer. Install/integrate Windows 7 Updates for WHDownloader repository\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eW81ESUI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eExtended Security Updates Installer for Windows 8.1 / Embedded / Server 2012 R2\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eW7ESUI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eExtended Security Updates Installer for Windows 7 / Embedded / Server 2008 R2\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eW10MUI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eWindows NT 10.0 Multilingual Distribution Creator. Add language packs to installation distribution\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eW8.1MUI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eWindows 8.1 Multilingual Distribution Creator. Add language packs to installation distribution\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eW7MUI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eWindows 7 Multilingual Distribution Creator. Add language packs to installation distribution\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003euup-converter-wimlib\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eUUP -\u0026gt; ISO Converter. Assemble and convert Windows segmented UUP files to usable WIM or ISO file\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eesd-decrypter-wimlib\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eESD -\u0026gt; ISO Decrypter. Decrypt and convert Windows complete ESD file to usable WIM or ISO file\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003ePSFX_MSU\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eCreate Windows 11 LCU MSU file out of the UUP update files\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003ePSFX_Repack\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eExtract PSFX format psf/cab files, and repackage into a full cab or esd file\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eYAOCTRI\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eYet Another Office Click-To-Run Installer, from offline source without using Office Deployment Tool\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eYAOCTRU\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eOffice Click-To-Run URL Generator. Generate download links for installation source files\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eOfficeScrubber\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eScrub/Remove Office (MSI or Click-to-Run), from 2003 to 2024\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eOfficeC2R-R2V\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eOffice Click-To-Run licensing converter from Retail to Volume\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eOfficeC2R_Extender\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eOffice Click-To-Run Extender for Windows 7/8.1 to bypass the version restriction\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eOfficeMSPs\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eOffice MSP Updates Organizer. Extract and prepare Office msp files from global exe/cab update files to a folder with meaningful names\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eOfficeUpdates\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eInstaller for Office MSI 2010/2013/2016 updates directly from exe/cab/msp files\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eOffice2007UpdtDowloader\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eOffice 2007 Updates Downloader. Download and arrange Office 2007 SP3 and updates files with meaningful names\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eOfficeUpsourcer\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eSlipstream patches for Office MSI 2007/2010/2013/2016 and rebuild setup source files\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eESD2CAB-CAB2ESD\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eConvert Windows 10/11 packages ESD files to CAB files and vice versa\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eESD2WIM-WIM2ESD\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eConvert Solid-compressed ESD file to Max-compressed WIM file and vice versa\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eTel_W10_Block\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eDisable related Windows 10 telemetry settings on Windows 7 and 8.1, and disable EOS notification\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003edotNetFx48-W8\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eMicrosoft .NET Framework 4.8 Installer for Windows 8 Client\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003edotNetFx48-W10_1507_1511\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eMicrosoft .NET Framework 4.8 Installer/Updater for Windows 10 Version 1507/1511\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eWMF30_Vista\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eWindows Management Framework 3.0 (KB2506146) Online Installer for Windows Vista\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eWinDLS\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eWindows Display Language Switcher. Install and change UI Language for non-multilingual Windows SKUs\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eWin81Bing\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eConvert Windows 8.1 with Bing OEM images to other language\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eActionListUUP\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eCreate ActionList.xml, used with WindowsUpdateBox.exe to directly Upgrade/Install from Windows 10 UUP set\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eEdgeChromiumInstaller\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eOffline installer for Microsoft Edge Chromium with working Edge Update\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003cstrong\u003eDirectX_Redist\u003c/strong\u003e\u003c/td\u003e\n\u003ctd\u003eINF-based installer/uninstaller for Microsoft DirectX End-User Runtime (June 2010) redistributable\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/markdown-accessiblity-table\u003e\n\u003chr\u003e\n\u003cp dir=\"auto\"\u003e\u003ca href=\"https://ko-fi.com/abbodi1406\" rel=\"nofollow\"\u003e\u003cimg src=\"https://camo.githubusercontent.com/a548a774fd50b232e10b24678b475eeaafcb450d519bfa616433a76a215357e6/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4b6f2d2d66692d4275795f4d655f615f436f666665652d463136303030\" alt=\"ko-fi.com\" data-canonical-src=\"https://img.shields.io/badge/Ko--fi-Buy_Me_a_Coffee-F16000\" style=\"max-width: 100%;\"\u003e\u003c/a\u003e\u003c/p\u003e\n\u003c/article\u003e","loaded":true,"timedOut":false,"errorMessage":null,"headerInfo":{"toc":[{"level":1,"text":"BatUtil","anchor":"batutil","htmlText":"BatUtil"}],"siteNavLoginPath":"/login?return_to=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil"}}],"overviewFilesProcessingTime":0,"copilotSWEAgentEnabled":false,"sidebarAboutData":{"description":"Collection of batch scripts utilities for Windows","formattedDescription":"Collection of batch scripts utilities for Windows","topics":[],"showInsights":true,"canOpenStargazersAndWatchers":false,"stargazerCount":1525,"watcherCount":62,"forksCount":287,"stargazersPath":"/abbodi1406/BatUtil/stargazers","watchersPath":"/abbodi1406/BatUtil/watchers","forkNetworkPath":"/abbodi1406/BatUtil/forks","activityPath":"/abbodi1406/BatUtil/activity","reportPath":"/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil\u0026report=abbodi1406+%28user%29","canEditMetadata":false,"ownerLogin":"abbodi1406","repoName":"BatUtil","isOrg":false,"sections":{"releases":{"releaseCount":0,"tagCount":1},"sponsors":false,"deployments":false,"packages":true,"usedBy":false,"contributors":true,"languages":true,"cta":false,"suggestedWorkflows":false},"hasCitation":false,"repo":{"ownerAvatarUrl":"https://avatars.githubusercontent.com/u/33669284?s=60\u0026v=4","ownerId":33669284,"isPrivate":false,"isTemplate":false,"isFork":false,"isMirror":false,"isArchived":false,"visibilityLabel":"Public","isAdvisoryWorkspace":false},"star":{"viewerHasStarred":false,"canStar":false},"fork":{"canFork":false,"forkabilityError":"not_logged_in"},"pin":{"canPin":false,"isPinned":true,"isOrgOwned":false,"pinItemsRemaining":3},"watch":{"canWatch":false,"watchData":{"repositoryId":"157658064","repositoryName":"abbodi1406/BatUtil","watchersCount":62,"subscriptionType":"none","subscribableThreadTypes":[{"name":"Issue","enabled":true,"subscribed":false},{"name":"PullRequest","enabled":true,"subscribed":false},{"name":"Release","enabled":true,"subscribed":false},{"name":"Discussion","enabled":false,"subscribed":false},{"name":"SecurityAlert","enabled":true,"subscribed":false}],"showLabelSubscriptions":false,"subscribedLabels":[]}},"viewer":{"isLoggedIn":false,"isSiteAdmin":false,"emuContributionBlocked":false},"showSponsorButton":false,"showTemplateButton":false,"showDemoNotification":false}}},"codeViewLayoutRoute":{"repo":{"id":157658064,"defaultBranch":"master","name":"BatUtil","ownerLogin":"abbodi1406","currentUserCanPush":false,"isFork":false,"isEmpty":false,"createdAt":"2018-11-15T05:41:47.000Z","ownerAvatar":"https://avatars.githubusercontent.com/u/33669284?v=4","public":true,"private":false,"isOrgOwned":false,"isArchived":false},"currentUser":null,"uploadToken":"md_cbYe9s21rOzJNpMNdn4IcA4hxEujrWnvouxtPsn1B43Ynf78HpWIY_gSW9YonRmRjon9JeRiCg71PVYczFw","allShortcutsEnabled":false,"treeExpanded":true,"path":"/","symbolsExpanded":false,"refInfo":{"name":"master","listCacheKey":"v0:1542260841.0","canEdit":false,"currentOid":"9421f53a75b432b25fd96fde422fd70886b476c4"},"helpUrl":"https://docs.github.com","githubDevUrl":null},"sidebarAbout":{"description":"Collection of batch scripts utilities for Windows","formattedDescription":"Collection of batch scripts utilities for Windows","topics":[],"showInsights":true,"canOpenStargazersAndWatchers":false,"stargazerCount":1525,"watcherCount":62,"forksCount":287,"stargazersPath":"/abbodi1406/BatUtil/stargazers","watchersPath":"/abbodi1406/BatUtil/watchers","forkNetworkPath":"/abbodi1406/BatUtil/forks","activityPath":"/abbodi1406/BatUtil/activity","reportPath":"/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil\u0026report=abbodi1406+%28user%29","canEditMetadata":false,"ownerLogin":"abbodi1406","repoName":"BatUtil","isOrg":false,"sections":{"releases":{"releaseCount":0,"tagCount":1},"sponsors":false,"deployments":false,"packages":true,"usedBy":false,"contributors":true,"languages":true,"cta":false,"suggestedWorkflows":false},"hasCitation":false,"repo":{"ownerAvatarUrl":"https://avatars.githubusercontent.com/u/33669284?s=60\u0026v=4","ownerId":33669284,"isPrivate":false,"isTemplate":false,"isFork":false,"isMirror":false,"isArchived":false,"visibilityLabel":"Public","isAdvisoryWorkspace":false},"star":{"viewerHasStarred":false,"canStar":false},"fork":{"canFork":false,"forkabilityError":"not_logged_in"},"pin":{"canPin":false,"isPinned":true,"isOrgOwned":false,"pinItemsRemaining":3},"watch":{"canWatch":false,"watchData":{"repositoryId":"157658064","repositoryName":"abbodi1406/BatUtil","watchersCount":62,"subscriptionType":"none","subscribableThreadTypes":[{"name":"Issue","enabled":true,"subscribed":false},{"name":"PullRequest","enabled":true,"subscribed":false},{"name":"Release","enabled":true,"subscribed":false},{"name":"Discussion","enabled":false,"subscribed":false},{"name":"SecurityAlert","enabled":true,"subscribed":false}],"showLabelSubscriptions":false,"subscribedLabels":[]}},"viewer":{"isLoggedIn":false,"isSiteAdmin":false,"emuContributionBlocked":false},"showSponsorButton":false,"showTemplateButton":false,"showDemoNotification":false},"csrf_tokens":{"/abbodi1406/BatUtil/branches":{"post":"FvDMZMe8kvpv68XtLDeYc0PTRUDGJQS0CmBVPEKgZSx6LWuJdEVSgDyKaZAT0mCR5F5Ij-ymLv_pihZES6rdFw"}}},"title":"GitHub - abbodi1406/BatUtil: Collection of batch scripts utilities for Windows","appPayload":{},"meta":{"title":"GitHub - abbodi1406/BatUtil: Collection of batch scripts utilities for Windows"}}</script>
+  <div data-target="react-app.reactRoot"><link rel="preload" as="image" href="https://avatars.githubusercontent.com/u/33669284?s=60&amp;v=4"/><meta name="github-code-view-meta-stats" id="github-code-view-meta-stats" data-hydrostats="publish"/> <!-- --> <a hidden="" id="code-view-repo-link" href="/abbodi1406/BatUtil" data-discover="true"></a> <div class="d-none"></div><div><div style="--spacing:var(--spacing-none)" class="prc-PageLayout-PageLayoutRoot--KH-d" data-component="SplitPageLayout"><div class="prc-PageLayout-PageLayoutWrapper-2BhU2" data-width="full"><div class="prc-PageLayout-PageLayoutContent-BneH9"><div data-component="SplitPageLayout.Content" class="prc-PageLayout-ContentWrapper-gR9eG" data-is-hidden-narrow="false"><div class="prc-PageLayout-Content-xWL-A" data-width="full" style="--spacing:var(--spacing-none)"><div class="content__cw9d2I" data-selector="repos-split-pane-content" id="repos-split-pane-content" tabindex="0"><div style="--spacing:var(--spacing-none)" class="prc-PageLayout-PageLayoutRoot--KH-d container-xl" data-component="SplitPageLayout"><div class="prc-PageLayout-PageLayoutWrapper-2BhU2" data-width="full"><header data-component="SplitPageLayout.Header" data-hidden="false" class="prc-PageLayout-Header-0of-R tmp-px-3 tmp-px-lg-5" style="--spacing:var(--spacing-none)"><div class="prc-PageLayout-HeaderContent-gdFfN" style="--spacing:var(--spacing-none)"><!--&--><div class="tmp-pt-3 tmp-pb-3 border-bottom color-border-muted"><div class="d-flex flex-wrap flex-items-center gapx-3 gapy-1"><div class="TitleWrapper__4f5JPQ"><div id="repo-title-component"><div class="d-flex flex-items-center f3 text-normal min-width-0"><img data-component="Avatar" class="mr-2 flex-shrink-0 prc-Avatar-Avatar-0xaUi" alt="abbodi1406" width="24" height="24" style="--avatarSize-regular:24px" src="https://avatars.githubusercontent.com/u/33669284?s=60&amp;v=4" data-testid="github-avatar"/><div itemProp="name" data-testid="repo-name-wrapper" class="mr-2 prc-Truncate-Truncate-2G1eo" data-inline="true" title="BatUtil" style="--truncate-max-width:100%"><strong><a class="color-fg-default prc-Link-Link-9ZwDx" data-component="Link" data-testid="repo-name-link" href="/abbodi1406/BatUtil" data-discover="true">BatUtil</a></strong></div><span class="mr-1 v-align-middle prc-Label-Label-qG-Zu" data-size="small" data-variant="secondary" data-testid="repo-visibility-label" data-component="Label">Public</span></div></div></div><div><ul class="list-style-none d-flex flex-shrink-0 flex-wrap flex-items-center gap-2 py-1 Actions__zFJ2t2" data-testid="repo-header-actions"><li><a data-component="Button" type="button" href="/login?return_to=%2Fabbodi1406%2FBatUtil" rel="nofollow" aria-label="You must be signed in to change notification settings" data-testid="notifications-sign-in-button" class="prc-Button-ButtonBase-9n-Xk" data-loading="false" data-size="small" data-variant="default" aria-describedby="_R_7abahlik5_"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-bell" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 16a2 2 0 0 0 1.985-1.75c.017-.137-.097-.25-.235-.25h-3.5c-.138 0-.252.113-.235.25A2 2 0 0 0 8 16ZM3 5a5 5 0 0 1 10 0v2.947c0 .05.015.098.042.139l1.703 2.555A1.519 1.519 0 0 1 13.482 13H2.518a1.516 1.516 0 0 1-1.263-2.36l1.703-2.554A.255.255 0 0 0 3 7.947Zm5-3.5A3.5 3.5 0 0 0 4.5 5v2.947c0 .346-.102.683-.294.97l-1.703 2.556a.017.017 0 0 0-.003.01l.001.006c0 .002.002.004.004.006l.006.004.007.001h10.964l.007-.001.006-.004.004-.006.001-.007a.017.017 0 0 0-.003-.01l-1.703-2.554a1.745 1.745 0 0 1-.294-.97V5A3.5 3.5 0 0 0 8 1.5Z"></path></svg></span><span data-component="text" class="prc-Button-Label-FWkx3">Notifications</span></span></a><span class="prc-TooltipV2-Tooltip-tLeuB" data-direction="s" data-component="Tooltip" role="tooltip" aria-hidden="true" id="_R_7abahlik5_">You must be signed in to change notification settings</span></li><li><a data-component="Button" type="button" href="/login?return_to=%2Fabbodi1406%2FBatUtil" data-testid="fork-button" aria-label="You must be signed in to fork a repository" class="prc-Button-ButtonBase-9n-Xk" data-loading="false" data-size="small" data-variant="default"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-repo-forked" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"></path></svg></span><span data-component="text" class="prc-Button-Label-FWkx3">Fork<span aria-hidden="true" data-variant="secondary" data-component="CounterLabel" class="ml-1 prc-CounterLabel-CounterLabel-X-kRU"><span>287</span></span><span class="prc-VisuallyHidden-VisuallyHidden-Q0qSB"> (<span>287</span>)</span></span></span></a></li><li><a data-component="Button" type="button" href="/login?return_to=%2Fabbodi1406%2FBatUtil" data-testid="star-button" class="prc-Button-ButtonBase-9n-Xk IconOnlyWhenNarrow__FbBSx0" data-loading="false" data-size="small" data-variant="default" aria-describedby="_R_babahlik5_"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-star" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"></path></svg></span><span data-component="text" class="prc-Button-Label-FWkx3">Star<span aria-hidden="true" data-variant="secondary" data-component="CounterLabel" class="ml-1 prc-CounterLabel-CounterLabel-X-kRU"><span>1.5k</span></span><span class="prc-VisuallyHidden-VisuallyHidden-Q0qSB"> (<span>1.5k</span>)</span></span></span></a><span class="prc-TooltipV2-Tooltip-tLeuB" data-direction="s" data-component="Tooltip" role="tooltip" aria-hidden="true" id="_R_babahlik5_">You must be signed in to star a repository</span></li></ul></div></div></div><div class="NarrowOnly__KfauzV border-bottom color-border-muted"><div class="sidebarSection__oqw6Y8 border-0"><h2 class="sectionHeading__4n11uG prc-Heading-Heading-MtWFE" data-variant="small" data-component="Heading"><span>About</span></h2><p class="description__ej4leF prc-Text-Text-9mHv3" data-component="Text">Collection of batch scripts utilities for Windows</p><h3 class="sr-only prc-Heading-Heading-MtWFE" data-component="Heading"><span>Resources</span></h3><div class="mt-2"><a class="prc-Link-Link-9ZwDx" data-component="Link" data-muted="true" href="#readme-ov-file"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-book mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"></path></svg><span>Readme</span></a></div><div class="insights__9SON7y"><div class="insightLinks__Vv5-fu"><div class="mt-2"><a class="prc-Link-Link-9ZwDx" data-component="Link" data-muted="true" href="/abbodi1406/BatUtil/activity" data-discover="true"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-pulse mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M6 2c.306 0 .582.187.696.471L10 10.731l1.304-3.26A.751.751 0 0 1 12 7h3.25a.75.75 0 0 1 0 1.5h-2.742l-1.812 4.528a.751.751 0 0 1-1.392 0L6 4.77 4.696 8.03A.75.75 0 0 1 4 8.5H.75a.75.75 0 0 1 0-1.5h2.742l1.812-4.529A.751.751 0 0 1 6 2Z"></path></svg><span>Activity</span></a></div></div><div class="insightStats__Z3jICr"><h3 class="sr-only prc-Heading-Heading-MtWFE" data-component="Heading"><span>Stars</span></h3><div class="mt-2 insightItem__0CLkke"><span class="socialStat__OaJfGy"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-star mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"></path></svg><strong>1.5k</strong> stars</span></div><h3 class="sr-only prc-Heading-Heading-MtWFE" data-component="Heading"><span>Watchers</span></h3><div class="mt-2 insightItem__0CLkke"><span class="socialStat__OaJfGy"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-eye mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.67 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2ZM1.679 7.932a.12.12 0 0 0 0 .136c.411.622 1.241 1.75 2.366 2.717C5.176 11.758 6.527 12.5 8 12.5c1.473 0 2.825-.742 3.955-1.715 1.124-.967 1.954-2.096 2.366-2.717a.12.12 0 0 0 0-.136c-.412-.621-1.242-1.75-2.366-2.717C10.824 4.242 9.473 3.5 8 3.5c-1.473 0-2.825.742-3.955 1.715-1.124.967-1.954 2.096-2.366 2.717ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z"></path></svg><strong>62</strong> watching</span></div><h3 class="sr-only prc-Heading-Heading-MtWFE" data-component="Heading"><span>Forks</span></h3><div class="mt-2 insightItem__0CLkke"><a class="prc-Link-Link-9ZwDx" data-component="Link" data-muted="true" href="/abbodi1406/BatUtil/forks" data-discover="true"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-repo-forked mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"></path></svg><span><strong>287</strong></span><span> forks</span></a></div></div></div><div class="mt-2"><a class="prc-Link-Link-9ZwDx" data-component="Link" data-muted="true" href="/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil&amp;report=abbodi1406+%28user%29" data-discover="true"><span>Report repository</span></a></div></div></div><!--/&--></div><div class="prc-PageLayout-HorizontalDivider-JLVqp prc-PageLayout-HeaderHorizontalDivider-odAHl" data-component="PageLayout.HorizontalDivider" data-variant="none" style="--spacing-divider:var(--spacing-none);--spacing:var(--spacing-none)"></div></header><div class="prc-PageLayout-PageLayoutContent-BneH9"><div data-component="SplitPageLayout.Content" class="prc-PageLayout-ContentWrapper-gR9eG" data-is-hidden="false"><div class="prc-PageLayout-Content-xWL-A" data-width="large" style="--spacing:var(--spacing-condensed)"><div class="Box__PalQtd tmp-pl-lg-3 mt-0"><div class="Box__uA826a"></div><div class="Box_1__424Y1a"><div class="Box_2__ya9av3"><div class="Box_3__YmizrJ"><button data-component="Button" type="button" aria-haspopup="true" aria-expanded="false" tabindex="0" style="min-width:0" aria-label="master branch" data-testid="anchor-button" class="prc-Button-ButtonBase-9n-Xk overview-ref-selector width-full RefSelectorOverlayBtn__KrS-QJ" data-loading="false" data-size="medium" data-variant="default" id="ref-picker-repos-header-ref-selector"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-git-branch" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"></path></svg></span><span data-component="text" class="prc-Button-Label-FWkx3"><div class="RefSelectorOverlayContainer__do_QsK"><div class="ref-selector-button-text-container RefSelectorBtnTextContainer__U9K7hH"><span class="RefSelectorText__DKi677">master</span></div></div></span><span data-component="trailingVisual" class="prc-Button-Visual-YNt2F prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-triangle-down" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"></path></svg></span></span></button><div class="d-none"></div></div><div class="Box_4__lMmroC"><a data-component="Button" type="button" href="/abbodi1406/BatUtil/branches" class="prc-Button-ButtonBase-9n-Xk Button__AyoG5z" data-loading="false" data-size="medium" data-variant="invisible"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-git-branch" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"></path></svg></span><span data-component="text" class="prc-Button-Label-FWkx3">Branches</span></span></a><a data-component="Button" type="button" href="/abbodi1406/BatUtil/tags" class="prc-Button-ButtonBase-9n-Xk Button__AyoG5z" data-loading="false" data-size="medium" data-variant="invisible"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-tag" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path></svg></span><span data-component="text" class="prc-Button-Label-FWkx3">Tags</span></span></a></div><div class="Box_5__ylF4xv"><a data-component="Button" type="button" aria-label="Go to Branches page" href="/abbodi1406/BatUtil/branches" class="prc-Button-ButtonBase-9n-Xk Button_1__fgoRfX" data-loading="false" data-no-visuals="true" data-size="medium" data-variant="invisible"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-git-branch" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"></path></svg></a><a data-component="Button" type="button" aria-label="Go to Tags page" href="/abbodi1406/BatUtil/tags" class="prc-Button-ButtonBase-9n-Xk Button_1__fgoRfX" data-loading="false" data-no-visuals="true" data-size="medium" data-variant="invisible"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-tag" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path></svg></a></div></div><div class="Box_6__yyTyGl"><div class="Box_7___EeUQ3"><div class="d-none"></div><div class="Box_8__HUWALD"><div class="FileResultsList__pEF5yB"><span class="d-flex FilesSearchBox__bU3lGO TextInput-wrapper prc-components-TextInputWrapper-Hpdqi prc-components-TextInputBaseWrapper-wY-n0" data-no-trailing-action="true" data-component="TextInput" data-leading-visual="true" data-trailing-visual="true" aria-busy="false"><span class="TextInput-icon" id="_R_2hidahlik5_" aria-hidden="true" data-component="TextInput.LeadingVisual"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-search" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path></svg></span><input type="text" aria-label="Go to file" role="combobox" aria-controls="file-results-list" aria-expanded="false" aria-haspopup="dialog" autoCorrect="off" spellCheck="false" placeholder="Go to file" aria-describedby="_R_2hidahlik5_ _R_2hidahlik5H1_" data-component="input" class="prc-components-Input-IwWrt" value=""/><span class="TextInput-icon" id="_R_2hidahlik5H1_" aria-hidden="true" data-component="TextInput.TrailingVisual"></span></span></div></div><div class="Box_9__oco6tt"><button data-component="Button" type="button" data-telemetry-action="repo.overview.open_file_search" class="prc-Button-ButtonBase-9n-Xk" data-loading="false" data-no-visuals="true" data-size="medium" data-variant="default"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="text" class="prc-Button-Label-FWkx3">Go to file</span></span></button></div></div><button data-component="Button" type="button" aria-haspopup="true" aria-expanded="false" tabindex="0" class="prc-Button-ButtonBase-9n-Xk" data-loading="false" data-size="medium" data-variant="primary" id="_R_3idahlik5_"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-code hide-sm" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z"></path></svg></span><span data-component="text" class="prc-Button-Label-FWkx3">Code</span><span data-component="trailingVisual" class="prc-Button-Visual-YNt2F prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-triangle-down" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"></path></svg></span></span></button><div class="Box_10__Oxn5mw"><button data-component="IconButton" type="button" aria-haspopup="true" aria-expanded="false" tabindex="0" class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7" data-loading="false" data-no-visuals="true" data-size="medium" data-variant="default" aria-labelledby="_R_3sidahlik5_" id="_R_4idahlik5_"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-kebab-horizontal" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM1.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm13 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"></path></svg></button><span class="prc-TooltipV2-Tooltip-tLeuB" data-direction="n" data-component="Tooltip" aria-hidden="true" id="_R_3sidahlik5_">Open more actions menu</span></div></div></div><div class="Box_11__e1F7PX"><div data-hpc="true" containertiming="hpc"><div class="d-none"></div><div class="Box_3__eg9tXU bgColor-muted p-1 border rounded-top-2"><div class="Box__B2eZet"><h2 class="sr-only userSelectNone__I6NSfK prc-Heading-Heading-MtWFE" data-component="Heading" data-testid="screen-reader-heading">Latest commit</h2><div style="width:120px" class="Skeleton Skeleton--text" data-testid="loading"> </div><div class="d-flex flex-shrink-0 gap-2"><div data-testid="latest-commit-details" class="d-none d-sm-flex flex-items-center"></div><div class="d-flex gap-2"><h2 class="sr-only userSelectNone__I6NSfK prc-Heading-Heading-MtWFE" data-component="Heading" data-testid="screen-reader-heading">History</h2><a data-component="LinkButton" href="/abbodi1406/BatUtil/commits/master/" class="prc-Button-ButtonBase-9n-Xk d-none d-lg-flex linkButton__rBg5F1 flex-items-center fgColor-default" data-loading="false" data-size="small" data-variant="invisible"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-history" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z"></path></svg></span><span data-component="text" class="prc-Button-Label-FWkx3"><span class="fgColor-default">210 Commits</span></span></span></a><div class="d-sm-none"></div><div class="d-flex d-lg-none"><a data-component="LinkButton" aria-label="View commit history for this file." href="/abbodi1406/BatUtil/commits/master/" class="prc-Button-ButtonBase-9n-Xk linkButton__rBg5F1 flex-items-center fgColor-default" data-loading="false" data-size="small" data-variant="invisible" aria-describedby="_R_2bacdahlik5_"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="leadingVisual" class="prc-Button-Visual-YNt2F prc-Button-LeadingVisual-UySKu prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-history" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z"></path></svg></span></span></a><span class="prc-TooltipV2-Tooltip-tLeuB" data-direction="s" data-component="Tooltip" role="tooltip" aria-hidden="true" id="_R_2bacdahlik5_">210 Commits</span></div></div></div></div></div><h2 class="sr-only userSelectNone__I6NSfK prc-Heading-Heading-MtWFE" data-component="Heading" data-testid="screen-reader-heading" id="folders-and-files">Folders and files</h2><div class="" data-testid="directory-content"><table class="Box__0K17vj OverviewTable__rPbUfl" aria-labelledby="folders-and-files"><thead class="OverviewHeaderRow__Z_ScMh Box_1__wW_V7a"><tr class="Box_2__2RzMbJ"><th colSpan="2" class="Box__l3IzCz"><span class="text-bold">Name</span></th><th colSpan="1" class="Box_1__vRncVq"><span class="text-bold">Name</span></th><th class="hide-sm"><div class="width-fit prc-Truncate-Truncate-2G1eo" data-inline="true" title="Last commit message" style="--truncate-max-width:125px"><span class="text-bold">Last commit message</span></div></th><th colSpan="1" class="Box_2__Sojj6x"><div class="width-fit prc-Truncate-Truncate-2G1eo" data-inline="true" title="Last commit date" style="--truncate-max-width:125px"><span class="text-bold">Last commit date</span></div></th></tr></thead><tbody class="OverviewTableBody__ZmULK8"><tr class="react-directory-row undefined" id="folder-row-0"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="ActionListUUP" aria-label="ActionListUUP, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/ActionListUUP" data-discover="true">ActionListUUP</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="ActionListUUP" aria-label="ActionListUUP, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/ActionListUUP" data-discover="true">ActionListUUP</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-1"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="DirectX_Redist" aria-label="DirectX_Redist, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/DirectX_Redist" data-discover="true">DirectX_Redist</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="DirectX_Redist" aria-label="DirectX_Redist, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/DirectX_Redist" data-discover="true">DirectX_Redist</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-2"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="ESD2CAB-CAB2ESD" aria-label="ESD2CAB-CAB2ESD, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/ESD2CAB-CAB2ESD" data-discover="true">ESD2CAB-CAB2ESD</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="ESD2CAB-CAB2ESD" aria-label="ESD2CAB-CAB2ESD, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/ESD2CAB-CAB2ESD" data-discover="true">ESD2CAB-CAB2ESD</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-3"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="ESD2WIM-WIM2ESD" aria-label="ESD2WIM-WIM2ESD, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/ESD2WIM-WIM2ESD" data-discover="true">ESD2WIM-WIM2ESD</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="ESD2WIM-WIM2ESD" aria-label="ESD2WIM-WIM2ESD, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/ESD2WIM-WIM2ESD" data-discover="true">ESD2WIM-WIM2ESD</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-4"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="EdgeChromiumInstaller" aria-label="EdgeChromiumInstaller, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/EdgeChromiumInstaller" data-discover="true">EdgeChromiumInstaller</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="EdgeChromiumInstaller" aria-label="EdgeChromiumInstaller, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/EdgeChromiumInstaller" data-discover="true">EdgeChromiumInstaller</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-5"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="Office2007UpdtDowloader" aria-label="Office2007UpdtDowloader, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/Office2007UpdtDowloader" data-discover="true">Office2007UpdtDowloader</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="Office2007UpdtDowloader" aria-label="Office2007UpdtDowloader, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/Office2007UpdtDowloader" data-discover="true">Office2007UpdtDowloader</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-6"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeC2R-R2V" aria-label="OfficeC2R-R2V, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeC2R-R2V" data-discover="true">OfficeC2R-R2V</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeC2R-R2V" aria-label="OfficeC2R-R2V, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeC2R-R2V" data-discover="true">OfficeC2R-R2V</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-7"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeC2R_Extender" aria-label="OfficeC2R_Extender, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeC2R_Extender" data-discover="true">OfficeC2R_Extender</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeC2R_Extender" aria-label="OfficeC2R_Extender, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeC2R_Extender" data-discover="true">OfficeC2R_Extender</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-8"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeMSPs" aria-label="OfficeMSPs, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeMSPs" data-discover="true">OfficeMSPs</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeMSPs" aria-label="OfficeMSPs, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeMSPs" data-discover="true">OfficeMSPs</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row undefined" id="folder-row-9"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeScrubber" aria-label="OfficeScrubber, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeScrubber" data-discover="true">OfficeScrubber</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeScrubber" aria-label="OfficeScrubber, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeScrubber" data-discover="true">OfficeScrubber</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-10"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeUpdates" aria-label="OfficeUpdates, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeUpdates" data-discover="true">OfficeUpdates</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeUpdates" aria-label="OfficeUpdates, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeUpdates" data-discover="true">OfficeUpdates</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-11"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeUpsourcer" aria-label="OfficeUpsourcer, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeUpsourcer" data-discover="true">OfficeUpsourcer</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="OfficeUpsourcer" aria-label="OfficeUpsourcer, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/OfficeUpsourcer" data-discover="true">OfficeUpsourcer</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-12"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="PSFX_MSU" aria-label="PSFX_MSU, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/PSFX_MSU" data-discover="true">PSFX_MSU</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="PSFX_MSU" aria-label="PSFX_MSU, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/PSFX_MSU" data-discover="true">PSFX_MSU</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-13"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="PSFX_Repack" aria-label="PSFX_Repack, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/PSFX_Repack" data-discover="true">PSFX_Repack</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="PSFX_Repack" aria-label="PSFX_Repack, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/PSFX_Repack" data-discover="true">PSFX_Repack</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-14"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="Tel_W10_Block" aria-label="Tel_W10_Block, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/Tel_W10_Block" data-discover="true">Tel_W10_Block</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="Tel_W10_Block" aria-label="Tel_W10_Block, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/Tel_W10_Block" data-discover="true">Tel_W10_Block</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-15"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W10MUI" aria-label="W10MUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W10MUI" data-discover="true">W10MUI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W10MUI" aria-label="W10MUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W10MUI" data-discover="true">W10MUI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-16"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W10UI" aria-label="W10UI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W10UI" data-discover="true">W10UI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W10UI" aria-label="W10UI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W10UI" data-discover="true">W10UI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-17"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W7ESUI" aria-label="W7ESUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W7ESUI" data-discover="true">W7ESUI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W7ESUI" aria-label="W7ESUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W7ESUI" data-discover="true">W7ESUI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-18"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W7MUI" aria-label="W7MUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W7MUI" data-discover="true">W7MUI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W7MUI" aria-label="W7MUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W7MUI" data-discover="true">W7MUI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-19"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W8.1MUI" aria-label="W8.1MUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W8.1MUI" data-discover="true">W8.1MUI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W8.1MUI" aria-label="W8.1MUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W8.1MUI" data-discover="true">W8.1MUI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-20"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W81ESUI" aria-label="W81ESUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W81ESUI" data-discover="true">W81ESUI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="W81ESUI" aria-label="W81ESUI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/W81ESUI" data-discover="true">W81ESUI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-21"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="WHD-W7UI" aria-label="WHD-W7UI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/WHD-W7UI" data-discover="true">WHD-W7UI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="WHD-W7UI" aria-label="WHD-W7UI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/WHD-W7UI" data-discover="true">WHD-W7UI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-22"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="WHD-W8.1UI" aria-label="WHD-W8.1UI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/WHD-W8.1UI" data-discover="true">WHD-W8.1UI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="WHD-W8.1UI" aria-label="WHD-W8.1UI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/WHD-W8.1UI" data-discover="true">WHD-W8.1UI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-23"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="WMF30_Vista" aria-label="WMF30_Vista, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/WMF30_Vista" data-discover="true">WMF30_Vista</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="WMF30_Vista" aria-label="WMF30_Vista, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/WMF30_Vista" data-discover="true">WMF30_Vista</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-24"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="Win81Bing" aria-label="Win81Bing, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/Win81Bing" data-discover="true">Win81Bing</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="Win81Bing" aria-label="Win81Bing, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/Win81Bing" data-discover="true">Win81Bing</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-25"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="WinDLS" aria-label="WinDLS, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/WinDLS" data-discover="true">WinDLS</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="WinDLS" aria-label="WinDLS, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/WinDLS" data-discover="true">WinDLS</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-26"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="YAOCTRI" aria-label="YAOCTRI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/YAOCTRI" data-discover="true">YAOCTRI</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="YAOCTRI" aria-label="YAOCTRI, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/YAOCTRI" data-discover="true">YAOCTRI</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-27"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="YAOCTRU" aria-label="YAOCTRU, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/YAOCTRU" data-discover="true">YAOCTRU</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="YAOCTRU" aria-label="YAOCTRU, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/YAOCTRU" data-discover="true">YAOCTRU</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-28"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="dotNetFx48-W10_1507_1511" aria-label="dotNetFx48-W10_1507_1511, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/dotNetFx48-W10_1507_1511" data-discover="true">dotNetFx48-W10_1507_1511</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="dotNetFx48-W10_1507_1511" aria-label="dotNetFx48-W10_1507_1511, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/dotNetFx48-W10_1507_1511" data-discover="true">dotNetFx48-W10_1507_1511</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-29"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="dotNetFx48-W8" aria-label="dotNetFx48-W8, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/dotNetFx48-W8" data-discover="true">dotNetFx48-W8</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="dotNetFx48-W8" aria-label="dotNetFx48-W8, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/dotNetFx48-W8" data-discover="true">dotNetFx48-W8</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-30"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="esd-decrypter-wimlib" aria-label="esd-decrypter-wimlib, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/esd-decrypter-wimlib" data-discover="true">esd-decrypter-wimlib</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="esd-decrypter-wimlib" aria-label="esd-decrypter-wimlib, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/esd-decrypter-wimlib" data-discover="true">esd-decrypter-wimlib</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-31"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="uup-converter-wimlib" aria-label="uup-converter-wimlib, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/uup-converter-wimlib" data-discover="true">uup-converter-wimlib</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="uup-converter-wimlib" aria-label="uup-converter-wimlib, (Directory)" class="Link--primary" href="/abbodi1406/BatUtil/tree/master/uup-converter-wimlib" data-discover="true">uup-converter-wimlib</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-32"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file color-fg-muted" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title=".gitattributes" aria-label=".gitattributes, (File)" class="Link--primary" href="/abbodi1406/BatUtil/blob/master/.gitattributes" data-discover="true">.gitattributes</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file color-fg-muted" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title=".gitattributes" aria-label=".gitattributes, (File)" class="Link--primary" href="/abbodi1406/BatUtil/blob/master/.gitattributes" data-discover="true">.gitattributes</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="react-directory-row truncate-for-mobile" id="folder-row-33"><td class="react-directory-row-name-cell-small-screen" colSpan="2"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file color-fg-muted" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="README.md" aria-label="README.md, (File)" class="Link--primary" href="/abbodi1406/BatUtil/blob/master/README.md" data-discover="true">README.md</a></div></div></div></div></td><td class="react-directory-row-name-cell-large-screen" colSpan="1"><div class="react-directory-filename-column"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-file color-fg-muted" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"></path></svg><div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate"><a title="README.md" aria-label="README.md, (File)" class="Link--primary" href="/abbodi1406/BatUtil/blob/master/README.md" data-discover="true">README.md</a></div></div></div></div></td><td class="react-directory-row-commit-cell"><div class="Skeleton Skeleton--text"> </div></td><td><div class="react-directory-commit-age"><div class="Skeleton Skeleton--text"> </div></div></td></tr><tr class="show-for-mobile Box_4__B4qtNd" data-testid="view-all-files-row"><td colSpan="3" class="Box_5__pr2sgM"><div><button class="prc-Link-Link-9ZwDx" data-component="Link">View all files</button></div></td></tr></tbody></table></div></div><div class="Box_1__CzsAnb"><div class="Box_2__zaRucd"><div itemScope="" itemType="https://schema.org/abstract" class="Box_3__Na7qEQ"><h2 class="prc-src-InternalVisuallyHidden-2YaI6">Repository files navigation</h2><nav class="prc-components-UnderlineWrapper-eT-Yj prc-UnderlineNav-UnderlineWrapper-GWONT UnderlineNav__9sm8Cc" aria-label="Repository files" data-variant="inset" data-overflow-mode="wrap" data-hide-icons-breakpoint="medium"><ul class="prc-UnderlineNav-ItemsList-oj8gN prc-components-UnderlineItemList-xKlKC" role="list"><li role="presentation" aria-hidden="true" class="prc-UnderlineNav-WrapSpacer--aLgz"></li><li class="prc-UnderlineNav-UnderlineNavItem-syRjR"><a href="#" aria-current="page" data-telemetry-action="repo.overview.view_readme" class="prc-components-UnderlineItem-7fP-n"><span data-component="icon"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-book" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"></path></svg></span><span data-component="text" data-content="README">README</span></a></li></ul><div class="prc-UnderlineNav-MoreButtonContainer-Dnrq6"><div class="prc-UnderlineNav-MoreButtonDivider-dN0a-"></div><button data-component="overflow-menu-button" type="button" aria-haspopup="true" aria-expanded="false" tabindex="0" class="prc-Button-ButtonBase-9n-Xk prc-UnderlineNav-MoreButton-Y8soj" data-loading="false" data-size="medium" data-variant="invisible" id="_R_1a5kdahlik5_"><span data-component="buttonContent" data-align="center" class="prc-Button-ButtonContent-Iohp5"><span data-component="text" class="prc-Button-Label-FWkx3"><span>More<span class="prc-src-InternalVisuallyHidden-2YaI6"> items</span></span></span></span><span data-component="trailingAction" class="prc-Button-Visual-YNt2F prc-Button-VisualWrap-E4cnq"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-triangle-down" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z"></path></svg></span></button></div></nav><div class="readmeHeaderSlot__EGBTUW"></div></div><div class="js-snippet-clipboard-copy-unpositioned SharedMarkdownContent__JRRdYK" data-hpc="true" containertiming="hpc"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 tabindex="-1" class="heading-element" dir="auto">BatUtil</h1><a id="user-content-batutil" class="anchor" aria-label="Permalink: BatUtil" href="#batutil"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">Collection of mostly batch scripts utilities for Microsoft Windows and Office.</p>
+</li>
+<li>
+<p dir="auto">Releases download mirrors:</p>
+</li>
+</ul>
+<p dir="auto"><a href="https://github.com/abbodi1406/WHD/tree/master/scripts">GitHub</a><br>
+<a href="https://app.box.com/s/t9yieu0odqy43wdc64ol9il82ufifigq" rel="nofollow">Box</a><br>
+<a href="https://mega.nz/folder/Twd2RKBA#gqbgugoOwxR59IiAkI0JGg/folder" rel="nofollow">MEGA</a><br>
+<a href="https://drive.google.com/drive/folders/1JrkT1_-W07IvOlfh-cgO1onX_La0B-VU" rel="nofollow">GDrive</a><br>
+<a href="https://download.ru/folders/541nMhgT" rel="nofollow">Download.ru</a></p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>W10UI</strong></td>
+<td>Windows NT 10.0 Updates Installer. Install/integrate Windows NT 10.0 Updates</td>
+</tr>
+<tr>
+<td><strong>WHD-W8.1UI</strong></td>
+<td>Windows 8.1 Updates Installer. Install/integrate Windows 8.1 Updates for WHDownloader repository</td>
+</tr>
+<tr>
+<td><strong>WHD-W7UI</strong></td>
+<td>Windows 7 Updates Installer. Install/integrate Windows 7 Updates for WHDownloader repository</td>
+</tr>
+<tr>
+<td><strong>W81ESUI</strong></td>
+<td>Extended Security Updates Installer for Windows 8.1 / Embedded / Server 2012 R2</td>
+</tr>
+<tr>
+<td><strong>W7ESUI</strong></td>
+<td>Extended Security Updates Installer for Windows 7 / Embedded / Server 2008 R2</td>
+</tr>
+<tr>
+<td><strong>W10MUI</strong></td>
+<td>Windows NT 10.0 Multilingual Distribution Creator. Add language packs to installation distribution</td>
+</tr>
+<tr>
+<td><strong>W8.1MUI</strong></td>
+<td>Windows 8.1 Multilingual Distribution Creator. Add language packs to installation distribution</td>
+</tr>
+<tr>
+<td><strong>W7MUI</strong></td>
+<td>Windows 7 Multilingual Distribution Creator. Add language packs to installation distribution</td>
+</tr>
+<tr>
+<td><strong>uup-converter-wimlib</strong></td>
+<td>UUP -&gt; ISO Converter. Assemble and convert Windows segmented UUP files to usable WIM or ISO file</td>
+</tr>
+<tr>
+<td><strong>esd-decrypter-wimlib</strong></td>
+<td>ESD -&gt; ISO Decrypter. Decrypt and convert Windows complete ESD file to usable WIM or ISO file</td>
+</tr>
+<tr>
+<td><strong>PSFX_MSU</strong></td>
+<td>Create Windows 11 LCU MSU file out of the UUP update files</td>
+</tr>
+<tr>
+<td><strong>PSFX_Repack</strong></td>
+<td>Extract PSFX format psf/cab files, and repackage into a full cab or esd file</td>
+</tr>
+<tr>
+<td><strong>YAOCTRI</strong></td>
+<td>Yet Another Office Click-To-Run Installer, from offline source without using Office Deployment Tool</td>
+</tr>
+<tr>
+<td><strong>YAOCTRU</strong></td>
+<td>Office Click-To-Run URL Generator. Generate download links for installation source files</td>
+</tr>
+<tr>
+<td><strong>OfficeScrubber</strong></td>
+<td>Scrub/Remove Office (MSI or Click-to-Run), from 2003 to 2024</td>
+</tr>
+<tr>
+<td><strong>OfficeC2R-R2V</strong></td>
+<td>Office Click-To-Run licensing converter from Retail to Volume</td>
+</tr>
+<tr>
+<td><strong>OfficeC2R_Extender</strong></td>
+<td>Office Click-To-Run Extender for Windows 7/8.1 to bypass the version restriction</td>
+</tr>
+<tr>
+<td><strong>OfficeMSPs</strong></td>
+<td>Office MSP Updates Organizer. Extract and prepare Office msp files from global exe/cab update files to a folder with meaningful names</td>
+</tr>
+<tr>
+<td><strong>OfficeUpdates</strong></td>
+<td>Installer for Office MSI 2010/2013/2016 updates directly from exe/cab/msp files</td>
+</tr>
+<tr>
+<td><strong>Office2007UpdtDowloader</strong></td>
+<td>Office 2007 Updates Downloader. Download and arrange Office 2007 SP3 and updates files with meaningful names</td>
+</tr>
+<tr>
+<td><strong>OfficeUpsourcer</strong></td>
+<td>Slipstream patches for Office MSI 2007/2010/2013/2016 and rebuild setup source files</td>
+</tr>
+<tr>
+<td><strong>ESD2CAB-CAB2ESD</strong></td>
+<td>Convert Windows 10/11 packages ESD files to CAB files and vice versa</td>
+</tr>
+<tr>
+<td><strong>ESD2WIM-WIM2ESD</strong></td>
+<td>Convert Solid-compressed ESD file to Max-compressed WIM file and vice versa</td>
+</tr>
+<tr>
+<td><strong>Tel_W10_Block</strong></td>
+<td>Disable related Windows 10 telemetry settings on Windows 7 and 8.1, and disable EOS notification</td>
+</tr>
+<tr>
+<td><strong>dotNetFx48-W8</strong></td>
+<td>Microsoft .NET Framework 4.8 Installer for Windows 8 Client</td>
+</tr>
+<tr>
+<td><strong>dotNetFx48-W10_1507_1511</strong></td>
+<td>Microsoft .NET Framework 4.8 Installer/Updater for Windows 10 Version 1507/1511</td>
+</tr>
+<tr>
+<td><strong>WMF30_Vista</strong></td>
+<td>Windows Management Framework 3.0 (KB2506146) Online Installer for Windows Vista</td>
+</tr>
+<tr>
+<td><strong>WinDLS</strong></td>
+<td>Windows Display Language Switcher. Install and change UI Language for non-multilingual Windows SKUs</td>
+</tr>
+<tr>
+<td><strong>Win81Bing</strong></td>
+<td>Convert Windows 8.1 with Bing OEM images to other language</td>
+</tr>
+<tr>
+<td><strong>ActionListUUP</strong></td>
+<td>Create ActionList.xml, used with WindowsUpdateBox.exe to directly Upgrade/Install from Windows 10 UUP set</td>
+</tr>
+<tr>
+<td><strong>EdgeChromiumInstaller</strong></td>
+<td>Offline installer for Microsoft Edge Chromium with working Edge Update</td>
+</tr>
+<tr>
+<td><strong>DirectX_Redist</strong></td>
+<td>INF-based installer/uninstaller for Microsoft DirectX End-User Runtime (June 2010) redistributable</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<p dir="auto"><a href="https://ko-fi.com/abbodi1406" rel="nofollow"><img src="https://camo.githubusercontent.com/a548a774fd50b232e10b24678b475eeaafcb450d519bfa616433a76a215357e6/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4b6f2d2d66692d4275795f4d655f615f436f666665652d463136303030" alt="ko-fi.com" data-canonical-src="https://img.shields.io/badge/Ko--fi-Buy_Me_a_Coffee-F16000" style="max-width: 100%;"></a></p>
+</article></div></div></div></div></div></div></div><div class="prc-PageLayout-PaneWrapper-pHPop pr-2" style="--offset-header:0px;--spacing-row:var(--spacing-none);--spacing-column:var(--spacing-none)" data-is-hidden="false" data-position="end"><div class="prc-PageLayout-HorizontalDivider-JLVqp prc-PageLayout-PaneHorizontalDivider-9tbnE" data-component="PageLayout.HorizontalDivider" data-variant-narrow="none" data-variant-regular="none" data-position="end" style="--spacing-divider:var(--spacing-none);--spacing:var(--spacing-none)"></div><div class="prc-PageLayout-Pane-AyzHK" data-component="SplitPageLayout.Pane" style="--spacing:var(--spacing-normal);--pane-min-width:256px;--pane-max-width:calc(100vw - var(--pane-max-width-diff));--pane-width-size:var(--pane-width-large);--pane-width:320px"><!--&--><div class="borderGrid__VCnF9i"><div class="sidebarSection__oqw6Y8 HideWhenNarrow__nfGOuR border-0"><h2 class="sectionHeading__4n11uG prc-Heading-Heading-MtWFE" data-variant="small" data-component="Heading"><span>About</span></h2><p class="description__ej4leF prc-Text-Text-9mHv3" data-component="Text">Collection of batch scripts utilities for Windows</p><h3 class="sr-only prc-Heading-Heading-MtWFE" data-component="Heading"><span>Resources</span></h3><div class="mt-2"><a class="prc-Link-Link-9ZwDx" data-component="Link" data-muted="true" href="#readme-ov-file"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-book mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"></path></svg><span>Readme</span></a></div><div class="insights__9SON7y"><div class="insightLinks__Vv5-fu"><div class="mt-2"><a class="prc-Link-Link-9ZwDx" data-component="Link" data-muted="true" href="/abbodi1406/BatUtil/activity" data-discover="true"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-pulse mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M6 2c.306 0 .582.187.696.471L10 10.731l1.304-3.26A.751.751 0 0 1 12 7h3.25a.75.75 0 0 1 0 1.5h-2.742l-1.812 4.528a.751.751 0 0 1-1.392 0L6 4.77 4.696 8.03A.75.75 0 0 1 4 8.5H.75a.75.75 0 0 1 0-1.5h2.742l1.812-4.529A.751.751 0 0 1 6 2Z"></path></svg><span>Activity</span></a></div></div><div class="insightStats__Z3jICr"><h3 class="sr-only prc-Heading-Heading-MtWFE" data-component="Heading"><span>Stars</span></h3><div class="mt-2 insightItem__0CLkke"><span class="socialStat__OaJfGy"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-star mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"></path></svg><strong>1.5k</strong> stars</span></div><h3 class="sr-only prc-Heading-Heading-MtWFE" data-component="Heading"><span>Watchers</span></h3><div class="mt-2 insightItem__0CLkke"><span class="socialStat__OaJfGy"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-eye mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.67 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2ZM1.679 7.932a.12.12 0 0 0 0 .136c.411.622 1.241 1.75 2.366 2.717C5.176 11.758 6.527 12.5 8 12.5c1.473 0 2.825-.742 3.955-1.715 1.124-.967 1.954-2.096 2.366-2.717a.12.12 0 0 0 0-.136c-.412-.621-1.242-1.75-2.366-2.717C10.824 4.242 9.473 3.5 8 3.5c-1.473 0-2.825.742-3.955 1.715-1.124.967-1.954 2.096-2.366 2.717ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z"></path></svg><strong>62</strong> watching</span></div><h3 class="sr-only prc-Heading-Heading-MtWFE" data-component="Heading"><span>Forks</span></h3><div class="mt-2 insightItem__0CLkke"><a class="prc-Link-Link-9ZwDx" data-component="Link" data-muted="true" href="/abbodi1406/BatUtil/forks" data-discover="true"><svg data-component="Octicon" aria-hidden="true" focusable="false" class="octicon octicon-repo-forked mr-2" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"></path></svg><span><strong>287</strong></span><span> forks</span></a></div></div></div><div class="mt-2"><a class="prc-Link-Link-9ZwDx" data-component="Link" data-muted="true" href="/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fabbodi1406%2FBatUtil&amp;report=abbodi1406+%28user%29" data-discover="true"><span>Report repository</span></a></div></div><!--$!--><template data-dgst=""></template><div class="sidebarSection__oqw6Y8"><h2 class="sectionHeading__4n11uG prc-Heading-Heading-MtWFE" data-variant="small" data-component="Heading"><span>Releases</span></h2><div data-text-skeleton-size="bodyMedium" class="prc-SkeletonText-SkeletonText--DvUT prc-Skeleton-skeleton-Hkezl" style="width:100%" data-component="SkeletonText"></div><div data-text-skeleton-size="bodyMedium" class="prc-SkeletonText-SkeletonText--DvUT prc-Skeleton-skeleton-Hkezl" style="width:100%" data-component="SkeletonText"></div></div><!--/$--><!--$!--><template data-dgst=""></template><div class="sidebarSection__oqw6Y8"><h2 class="sectionHeading__4n11uG prc-Heading-Heading-MtWFE" data-variant="small" data-component="Heading"><span>Packages</span></h2><div data-text-skeleton-size="bodyMedium" class="prc-SkeletonText-SkeletonText--DvUT prc-Skeleton-skeleton-Hkezl" style="width:100%" data-component="SkeletonText"></div></div><!--/$--><!--$!--><template data-dgst=""></template><div class="sidebarSection__oqw6Y8"><h2 class="sectionHeading__4n11uG prc-Heading-Heading-MtWFE" data-variant="small" data-component="Heading"><span>Contributors</span></h2><div data-text-skeleton-size="bodyMedium" class="prc-SkeletonText-SkeletonText--DvUT prc-Skeleton-skeleton-Hkezl" style="width:100%" data-component="SkeletonText"></div></div><!--/$--><!--$!--><template data-dgst=""></template><div class="sidebarSection__oqw6Y8"><h2 class="sectionHeading__4n11uG prc-Heading-Heading-MtWFE" data-variant="small" data-component="Heading"><span>Languages</span></h2><div data-text-skeleton-size="bodyMedium" class="prc-SkeletonText-SkeletonText--DvUT prc-Skeleton-skeleton-Hkezl" style="width:100%" data-component="SkeletonText"></div></div><!--/$--></div><!--/&--></div><div class="prc-PageLayout-VerticalDivider-9QRmK prc-PageLayout-PaneVerticalDivider-le57g" data-component="PageLayout.VerticalDivider" data-variant-narrow="none" data-variant-regular="none" data-position="end" style="--spacing:var(--spacing-none)"></div></div></div></div></div></div></div></div></div></div></div><div class="scrollMarksContainer__STmjRv" id="find-result-marks-container"></div><div class="d-none"></div><div class="d-none"></div></div> <!-- --> <!-- --> </div>
+</react-app>
+
+
+
+
+  </div>
+
+</turbo-frame>
+
+    </main>
+  </div>
+
+  </div>
+
+  
+            <footer class="footer f6 color-fg-muted color-border-subtle tmp-pt-7 tmp-pb-6 p-responsive" role="contentinfo"  >
+  <h2 class='sr-only'>Footer</h2>
+
+  
+
+
+  <div class="d-flex flex-justify-center flex-items-center flex-column-reverse flex-lg-row flex-wrap flex-lg-nowrap">
+    <div class="d-flex flex-items-center flex-shrink-0 mx-2">
+      <a aria-label="GitHub Homepage" class="footer-octicon mr-2" href="https://github.com">
+        <svg aria-hidden="true" data-component="Octicon" height="24" viewBox="0 0 24 24" version="1.1" width="24" data-view-component="true" class="octicon octicon-mark-github">
+    <path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path>
+</svg>
+</a>
+      <span>
+        &copy; 2026 GitHub,&nbsp;Inc.
+      </span>
+    </div>
+
+    <nav aria-label="Footer">
+      <h3 class="sr-only" id="sr-footer-heading">Footer navigation</h3>
+
+      <ul class="list-style-none d-flex flex-justify-center flex-wrap mb-2 mb-lg-0" aria-labelledby="sr-footer-heading">
+
+
+          <li class="mx-2">
+            <a data-analytics-event="{&quot;category&quot;:&quot;Footer&quot;,&quot;action&quot;:&quot;go to Terms&quot;,&quot;label&quot;:&quot;text:terms&quot;}" href="https://docs.github.com/site-policy/github-terms/github-terms-of-service" data-view-component="true" class="Link--secondary Link">Terms</a>
+          </li>
+
+          <li class="mx-2">
+            <a data-analytics-event="{&quot;category&quot;:&quot;Footer&quot;,&quot;action&quot;:&quot;go to privacy&quot;,&quot;label&quot;:&quot;text:privacy&quot;}" href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement" data-view-component="true" class="Link--secondary Link">Privacy</a>
+          </li>
+
+
+            <li class="mx-2">
+              <a data-analytics-event="{&quot;category&quot;:&quot;Footer&quot;,&quot;action&quot;:&quot;go to security&quot;,&quot;label&quot;:&quot;text:security&quot;}" href="https://github.com/security" data-view-component="true" class="Link--secondary Link">Security</a>
+            </li>
+
+            <li class="mx-2">
+              <a data-analytics-event="{&quot;category&quot;:&quot;Footer&quot;,&quot;action&quot;:&quot;go to status&quot;,&quot;label&quot;:&quot;text:status&quot;}" href="https://www.githubstatus.com/" data-view-component="true" class="Link--secondary Link">Status</a>
+            </li>
+
+          <li class="mx-2">
+            <a data-analytics-event="{&quot;category&quot;:&quot;Footer&quot;,&quot;action&quot;:&quot;go to community&quot;,&quot;label&quot;:&quot;text:community&quot;}" href="https://github.community/" data-view-component="true" class="Link--secondary Link">Community</a>
+          </li>
+
+          <li class="mx-2">
+            <a data-analytics-event="{&quot;category&quot;:&quot;Footer&quot;,&quot;action&quot;:&quot;go to docs&quot;,&quot;label&quot;:&quot;text:docs&quot;}" href="https://docs.github.com/" data-view-component="true" class="Link--secondary Link">Docs</a>
+          </li>
+
+          <li class="mx-2">
+            <a data-analytics-event="{&quot;category&quot;:&quot;Footer&quot;,&quot;action&quot;:&quot;go to contact&quot;,&quot;label&quot;:&quot;text:contact&quot;}" href="https://support.github.com?tags=dotcom-footer" data-view-component="true" class="Link--secondary Link">Contact</a>
+          </li>
+
+          
+<li class="mx-2" >
+  <cookie-consent-link>
+    <button
+      type="button"
+      class="Link--secondary underline-on-hover border-0 p-0 color-bg-transparent"
+      data-action="click:cookie-consent-link#showConsentManagement"
+      data-analytics-event="{&quot;location&quot;:&quot;footer&quot;,&quot;action&quot;:&quot;cookies&quot;,&quot;context&quot;:&quot;subfooter&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;label&quot;:&quot;cookies_link_subfooter_footer&quot;}"
+    >
+      Manage cookies
+    </button>
+  </cookie-consent-link>
+</li>
+
+  <li class="mx-2">
+    <cookie-consent-link>
+      <button
+        type="button"
+        class="Link--secondary underline-on-hover border-0 p-0 color-bg-transparent text-left"
+        data-action="click:cookie-consent-link#showConsentManagement"
+        data-analytics-event="{&quot;location&quot;:&quot;footer&quot;,&quot;action&quot;:&quot;dont_share_info&quot;,&quot;context&quot;:&quot;subfooter&quot;,&quot;tag&quot;:&quot;link&quot;,&quot;label&quot;:&quot;dont_share_info_link_subfooter_footer&quot;}"
+      >
+        Do not share my personal information
+      </button>
+    </cookie-consent-link>
+  </li>
+
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+
+
+    <ghcc-consent id="ghcc" class="position-fixed bottom-0 left-0" style="z-index: 999999"
+      data-locale="en"
+      data-initial-cookie-consent-allowed=""
+      data-cookie-consent-required="false"
+    ></ghcc-consent>
+
+
+
+
+  <div id="ajax-error-message" class="ajax-error-message flash flash-error" hidden>
+    <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-alert">
+    <path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path>
+</svg>
+    <button type="button" class="flash-close js-ajax-error-dismiss" aria-label="Dismiss error">
+      <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-x">
+    <path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"></path>
+</svg>
+    </button>
+    You can’t perform that action at this time.
+  </div>
+
+    <template id="site-details-dialog">
+  <details class="details-reset details-overlay details-overlay-dark lh-default color-fg-default hx_rsm" open>
+    <summary role="button" aria-label="Close dialog"></summary>
+    <details-dialog class="Box Box--overlay d-flex flex-column anim-fade-in fast hx_rsm-dialog hx_rsm-modal">
+      <button class="Box-btn-octicon m-0 btn-octicon position-absolute right-0 top-0" type="button" aria-label="Close dialog" data-close-dialog>
+        <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-x">
+    <path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"></path>
+</svg>
+      </button>
+      <div class="octocat-spinner tmp-my-6 js-details-dialog-spinner"></div>
+    </details-dialog>
+  </details>
+</template>
+
+    <div class="Popover js-hovercard-content position-absolute" style="display: none; outline: none;">
+  <div class="Popover-message Popover-message--bottom-left Popover-message--large Box color-shadow-large" style="width:360px;">
+  </div>
+</div>
+
+    <template id="snippet-clipboard-copy-button">
+  <div class="zeroclipboard-container position-absolute right-0 top-0">
+    <clipboard-copy aria-label="Copy code to clipboard" class="ClipboardButton btn js-clipboard-copy m-2 p-0" data-copy-feedback="Copied!" data-tooltip-direction="w">
+      <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-copy js-clipboard-copy-icon m-2 tmp-m-2">
+    <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path>
+</svg>
+      <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-check js-clipboard-check-icon color-fg-success d-none m-2 tmp-m-2">
+    <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path>
+</svg>
+    </clipboard-copy>
+  </div>
+</template>
+<template id="snippet-clipboard-copy-button-unpositioned">
+  <div class="zeroclipboard-container">
+    <clipboard-copy aria-label="Copy code to clipboard" class="ClipboardButton btn btn-invisible js-clipboard-copy m-2 p-0 d-flex flex-justify-center flex-items-center" data-copy-feedback="Copied!" data-tooltip-direction="w">
+      <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-copy js-clipboard-copy-icon">
+    <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path>
+</svg>
+      <svg aria-hidden="true" data-component="Octicon" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-check js-clipboard-check-icon color-fg-success d-none">
+    <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path>
+</svg>
+    </clipboard-copy>
+  </div>
+</template>
+
+
+
+
+    </div>
+    <div id="js-global-screen-reader-notice" class="sr-only mt-n1" aria-live="polite" aria-atomic="true" ></div>
+    <div id="js-global-screen-reader-notice-assertive" class="sr-only mt-n1" aria-live="assertive" aria-atomic="true"></div>
+  </body>
+</html>
+
