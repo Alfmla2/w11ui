@@ -20,13 +20,12 @@ jobs:
         run: |
           curl -sSL https://github.com/abbodi1406/BatUtil -o W10UI.cmd
           curl -sSL https://github.com/abbodi1406/BatUtil -o W10UI.ini
-          curl -sSL https://github.com/abbodi1406/BatUtil -o ReadMe.txt
 
       - name: Сохраняем изменения, если они есть
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@://github.com"
-          git add W10UI.cmd W10UI.ini ReadMe.txt
+          git add W10UI.cmd W10UI.ini
           if ! git diff --staged --quiet; then
             git commit -m "Update original W10UI files from abbodi1406"
             git push
