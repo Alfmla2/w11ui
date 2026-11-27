@@ -21,13 +21,31 @@ jobs:
           curl -fsSL https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.cmd -o W10UI.cmd
           curl -fsSL https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.ini -o W10UI.ini
 
+      - name: Скачиваем и распаковываем актуальный wimlib (x64) с wimlib.net
+        run: |
+          WIMLIB_PATH=$(curl -fsSL https://wimlib.net | grep -oE 'downloads/wimlib-[^"]+windows-x86_64-bin\.zip' | head -n 1)
+
+          if [ -n "$WIMLIB_PATH" ]; then
+            curl -fsSL "https://wimlib.net$WIMLIB_PATH" -o /tmp/wimlib.zip
+            mkdir -p /tmp/wimlib_extract
+            unzip -q /tmp/wimlib.zip -d /tmp/wimlib_extract
+
+            # Копируем wimlib-imagex.exe и библиотеку DLL прямо в корень репозитория
+            cp /tmp/wimlib_extract/wimlib-imagex.exe ./
+            cp /tmp/wimlib_extract/libwim-*.dll ./
+            rm -rf /tmp/wimlib.zip /tmp/wimlib_extract
+          else
+            echo "Не удалось найти ссылку на wimlib"
+            exit 1
+          fi
+
       - name: Сохраняем изменения, если они есть
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@://github.com"
-          git add W10UI.cmd W10UI.ini
+          git add W10UI.cmd W10UI.ini wimlib-imagex.exe libwim-*.dll
           if ! git diff --staged --quiet; then
-            git commit -m "Update original W10UI files from abbodi1406"
+            git commit -m "Update original W10UI and wimlib"
             git push
           else
             echo "Новых обновлений нет"
