@@ -18,8 +18,8 @@ jobs:
 
       - name: Скачиваем актуальные файлы W10UI от abbodi1406
         run: |
-          curl -sSL https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.cmd -o W10UI.cmd
-          curl -sSL https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.ini -o W10UI.ini
+          curl -fsSL https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.cmd -o W10UI.cmd
+          curl -fsSL https://github.com/abbodi1406/BatUtil/raw/refs/heads/master/W10UI/W10UI.ini -o W10UI.ini
 
       - name: Сохраняем изменения, если они есть
         run: |
