@@ -23,7 +23,7 @@ jobs:
 
       - name: Скачиваем и распаковываем актуальный wimlib (x64) с wimlib.net
         run: |
-          WIMLIB_PATH=$(curl -fsSL https://wimlib.net | grep -oE 'downloads/wimlib-[^"]+windows-x86_64-bin\.zip' | head -n 1)
+          WIMLIB_PATH=$(curl -fsSL https://wimlib.net | grep -oE '/downloads/wimlib-[^"]+windows-x86_64-bin\.zip' | head -n 1)
 
           if [ -n "$WIMLIB_PATH" ]; then
             curl -fsSL "https://wimlib.net$WIMLIB_PATH" -o /tmp/wimlib.zip
