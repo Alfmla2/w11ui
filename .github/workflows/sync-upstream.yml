@@ -23,14 +23,14 @@ jobs:
 
       - name: Скачиваем и распаковываем актуальный wimlib (x64) с wimlib.net
         run: |
-          WIMLIB_PATH=$(curl -fsSL https://wimlib.net | grep -oE '/downloads/wimlib-[^"]+windows-x86_64-bin\.zip' | head -n 1)
+          WIMLIB_REL=$(curl -fsSL https://wimlib.net/ | grep -oE 'downloads/wimlib-[^"'\'']+windows-x86_64-bin\.zip' | head -n 1)
 
-          if [ -n "$WIMLIB_PATH" ]; then
-            curl -fsSL "https://wimlib.net$WIMLIB_PATH" -o /tmp/wimlib.zip
+          if [ -n "$WIMLIB_REL" ]; then
+            echo "Найдена ссылка: https://wimlib.net"
+            curl -fsSL "https://wimlib.net" -o /tmp/wimlib.zip
             mkdir -p /tmp/wimlib_extract
             unzip -q /tmp/wimlib.zip -d /tmp/wimlib_extract
 
-            # Копируем wimlib-imagex.exe и библиотеку DLL прямо в корень репозитория
             cp /tmp/wimlib_extract/wimlib-imagex.exe ./
             cp /tmp/wimlib_extract/libwim-*.dll ./
             rm -rf /tmp/wimlib.zip /tmp/wimlib_extract
