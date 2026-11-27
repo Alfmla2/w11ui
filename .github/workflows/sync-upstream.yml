@@ -1,0 +1,35 @@
+﻿name: Sync W10UI from abbodi1406
+
+on:
+  schedule:
+    # Проверять обновления раз в сутки в 06:00 UTC (09:00 МСК)
+    - cron: '0 6 * * *'
+  workflow_dispatch: # Позволяет запускать проверку вручную кнопкой на GitHub
+
+permissions:
+  contents: write # Разрешаем боту записывать обновления в ваш репозиторий
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Клонируем ваш репозиторий
+        uses: actions/checkout@v4
+
+      - name: Скачиваем актуальные файлы W10UI от abbodi1406
+        run: |
+          curl -sSL https://githubusercontent.com -o W10UI.cmd
+          curl -sSL https://githubusercontent.com -o W10UI.ini
+          curl -sSL https://githubusercontent.com -o ReadMe.txt
+
+      - name: Сохраняем изменения, если они есть
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@://github.com"
+          git add W10UI.cmd W10UI.ini ReadMe.txt
+          if ! git diff --staged --quiet; then
+            git commit -m "Update original W10UI files from abbodi1406"
+            git push
+          else
+            echo "Новых обновлений нет"
+          fi
